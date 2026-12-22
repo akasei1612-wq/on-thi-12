@@ -1933,6 +1933,49 @@
       .vocab-word-item.en-vocab-hint-glow { animation: none; }
     }
 
+  
+    /* Battle Mode 1vs1 & Global Challenge Notification Popup */
+    .battle-invite-toast {
+      position: fixed;
+      right: 14px;
+      bottom: 18px;
+      z-index: 9992;
+      width: min(330px, calc(100vw - 28px));
+      border-radius: 1.25rem;
+      border: 1.5px solid rgba(244, 63, 94, 0.55);
+      background: linear-gradient(155deg, rgba(255,255,255,0.98), rgba(255,241,242,0.96));
+      box-shadow: 0 20px 44px -16px rgba(225, 29, 72, 0.45), 0 4px 12px rgba(15, 23, 42, 0.12);
+      padding: 14px 16px;
+      color: #0f172a;
+      animation: battleToastIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dark .battle-invite-toast {
+      border-color: rgba(251, 113, 133, 0.55);
+      background: linear-gradient(155deg, rgba(30,41,59,0.98), rgba(76,5,25,0.92));
+      color: #f8fafc;
+      box-shadow: 0 22px 48px -16px rgba(0, 0, 0, 0.78);
+    }
+    @keyframes battleToastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .battle-live-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 9999px;
+      background: #e11d48;
+      box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.7);
+      animation: battleDotPulse 1.4s ease-out infinite;
+    }
+    @keyframes battleDotPulse {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .battle-invite-toast, .battle-live-dot { animation: none; }
+    }
+
   </style>
   <script src="./tts-engine.js" defer></script>
 </head>
@@ -12838,6 +12881,22 @@ Bài:${draft.slice(0, 700)}`;
         quizSelectedExamId: null,
         practiceQIdx: 0,
         timedQIdx: 0,
+        battleQCount: 10,
+        battleBotDiff: 'medium',
+        battleRoomId: null,
+        battleRole: null,
+        battleIsBot: false,
+        battleSubjectId: null,
+        battleQuestions: [],
+        battleAnswers: {},
+        battleQIdx: 0,
+        battleMyScore: 0,
+        battleMyDone: 0,
+        battleOppScore: 0,
+        battleOppDone: 0,
+        battleOppName: '',
+        battleStatus: 'idle',
+        battleBotCorrectRate: 0.72,
         lastResult: null,
         history: loadFromStorage(STORAGE_KEYS.HISTORY, {})
       };
@@ -14290,6 +14349,11 @@ Bài:${draft.slice(0, 700)}`;
           case 'shuffle-setup': html = renderShuffleSetupView(); break;
           case 'so-setup': html = renderSoSetupView(); break;
           case 'hoa-spec': html = renderHoaSpecView(); break;
+          case 'battle-hub': html = renderBattleHubView(); break;
+          case 'battle-bot-setup': html = renderBattleBotSetupView(); break;
+          case 'battle-pvp-lobby': html = renderBattlePvpLobbyView(); break;
+          case 'battle-match': html = renderBattleMatchView(); break;
+          case 'battle-result': html = renderBattleResultView(); break;
           default: html = renderHomeView();
         }
 
@@ -14299,6 +14363,7 @@ Bài:${draft.slice(0, 700)}`;
         const _enterCls = _skipAnim ? "" : (window.__afterSubjectDissolve ? "view-enter-after-dissolve" : "view-enter");
         window.__afterSubjectDissolve = false;
         root.innerHTML = `<div class="${_enterCls}">${html}</div>`;
+        if (state.view === 'timed-exam') removeBattleInviteToast();
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           window.lucide.createIcons();
         }
@@ -15806,12 +15871,24 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                 <span class="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 text-sm">Tạo đề ngay <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
               </div>
             </button>
+            <button type="button" data-nav="battle-hub" class="md:col-span-2 card-hover text-left rounded-2xl border-2 border-fuchsia-300/80 dark:border-fuchsia-800/80 bg-gradient-to-br from-fuchsia-50/80 via-white to-rose-50/50 dark:from-fuchsia-950/35 dark:via-slate-900 dark:to-rose-950/25 p-6 sm:p-7 shadow-sm hover:shadow-md hover:border-fuchsia-500 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div>
+                <div class="w-12 h-12 rounded-xl bg-fuchsia-100 dark:bg-fuchsia-950 text-fuchsia-600 dark:text-fuchsia-300 flex items-center justify-center mb-4"><i data-lucide="swords" class="w-6 h-6"></i></div>
+                <div class="text-xs font-extrabold uppercase tracking-wide text-fuchsia-600 dark:text-fuchsia-400 mb-1">Mục 4 • Đối kháng 1vs1</div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white">Thi đấu</h3>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Chọn <strong>Đấu với máy</strong> (tự chọn độ khó &amp; số câu) hoặc <strong>Đấu với người</strong> để ghép trận trực tiếp với người đang có mặt trên web.</p>
+              </div>
+              <div class="flex sm:flex-col sm:items-end items-center justify-between gap-2 shrink-0 pt-4 sm:pt-0 border-t sm:border-t-0 border-fuchsia-200/60 dark:border-fuchsia-900/50 text-xs font-medium">
+                <span class="text-slate-500 dark:text-slate-400">2 chế độ • Trực tuyến</span>
+                <span class="inline-flex items-center gap-1 rounded-xl bg-fuchsia-600 text-white font-bold text-sm px-4 py-2 shadow-sm">Vào đấu <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+              </div>
+            </button>
             ${subj.id === 'hoa-hoc' ? `
             <button type="button" data-nav="hoa-spec" class="spec-card-shine md:col-span-2 card-hover text-left rounded-2xl border-2 border-emerald-300 dark:border-emerald-700/80 bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/60 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30 p-6 sm:p-7 shadow-sm hover:shadow-md hover:border-emerald-500 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div class="flex items-center gap-2 mb-2">
                   <span class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center"><i data-lucide="clipboard-check" class="w-5 h-5"></i></span>
-                  <span class="text-xs font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Mục 4 • Đặc tả riêng Hóa 12 (2026–2027)</span>
+                  <span class="text-xs font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Mục 5 • Đặc tả riêng Hóa 12 (2026–2027)</span>
                 </div>
                 <h3 class="text-xl font-bold text-slate-900 dark:text-white">Kiểm tra theo đặc tả Cuối kì 1</h3>
                 <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Bám sát ma trận chính thức 45 phút (10 điểm): 12 câu P1 (3đ) • 2 câu Đ/S P2 (2đ) • 4 câu TLN P3 (2đ) • 3 câu Tự luận P4 (3đ). Rút ngẫu nhiên đúng từng chương &amp; mức độ, chấm điểm tự động bằng AI cục bộ.</p>
@@ -17370,6 +17447,663 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         `;
       }
 
+      const BATTLE_COLLECTION = 'battle_rooms';
+      const BATTLE_DEVICE_ID_KEY = 'on_thi_12_battle_device_id_v1';
+      const BATTLE_LOCAL_ROOMS_KEY = 'on_thi_12_battle_local_rooms_v1';
+      const _dismissedBattleIds = new Set();
+      let _battlePollTimer = null;
+      let _battleMatchPollTimer = null;
+      let _battleBotTimer = null;
+      let _battleChannel = null;
+      let _activeInviteRoom = null;
+      let _inviteAutoHideTimer = null;
+      let _inviteTakenMode = false;
+
+      try {
+        if ('BroadcastChannel' in window) {
+          _battleChannel = new BroadcastChannel('on_thi_12_battle_v1');
+          _battleChannel.onmessage = (ev) => {
+            const msg = ev && ev.data;
+            if (!msg) return;
+            if (msg.type === 'room_update' && msg.room) {
+              saveLocalBattleRoom(msg.room);
+              handleIncomingBattleRooms([msg.room]);
+              if (state.battleRoomId === msg.room.roomId) {
+                syncBattleRoomIntoState(msg.room);
+              }
+            }
+          };
+        }
+      } catch (_) {}
+
+      function getBattleDeviceName() {
+        const ua = navigator.userAgent || '';
+        if (/iPhone/i.test(ua)) return 'Thiết bị iPhone';
+        if (/iPad/i.test(ua)) return 'Thiết bị iPad';
+        if (/Android/i.test(ua)) return 'Thiết bị Android';
+        if (/Windows/i.test(ua)) return 'Thiết bị Windows';
+        if (/Mac OS X|Macintosh/i.test(ua)) return 'Thiết bị Mac';
+        return 'Thiết bị Web';
+      }
+
+      function getBattlePlayerIdentity() {
+        let devId = '';
+        try {
+          devId = localStorage.getItem(BATTLE_DEVICE_ID_KEY) || '';
+          if (!devId) {
+            devId = `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+            localStorage.setItem(BATTLE_DEVICE_ID_KEY, devId);
+          }
+        } catch (_) {
+          devId = `dev_${Math.random().toString(36).slice(2, 9)}`;
+        }
+        const rec = typeof getCurrentUserRecord === 'function' ? getCurrentUserRecord() : null;
+        if (rec) {
+          const uname = String(rec.displayName || rec.fullName || rec.name || rec.username || '').trim();
+          const uid = String(rec.userKey || getCurrentUserKey() || devId);
+          return { id: uid, name: uname || getBattleDeviceName() };
+        }
+        return { id: devId, name: getBattleDeviceName() };
+      }
+
+      function loadLocalBattleRooms() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(BATTLE_LOCAL_ROOMS_KEY) || '[]');
+          return Array.isArray(raw) ? raw : [];
+        } catch (_) { return []; }
+      }
+
+      function saveLocalBattleRoom(room) {
+        if (!room || !room.roomId) return;
+        try {
+          const rooms = loadLocalBattleRooms().filter((r) => r.roomId !== room.roomId);
+          rooms.unshift(room);
+          const now = Date.now();
+          const fresh = rooms.filter((r) => now - (Number(r.createdAt) || 0) < 30 * 60 * 1000).slice(0, 20);
+          localStorage.setItem(BATTLE_LOCAL_ROOMS_KEY, JSON.stringify(fresh));
+        } catch (_) {}
+      }
+
+      async function saveBattleRoom(room) {
+        if (!room || !room.roomId) return false;
+        saveLocalBattleRoom(room);
+        try { _battleChannel?.postMessage({ type: 'room_update', room }); } catch (_) {}
+        return await fsUpsertDoc(BATTLE_COLLECTION, room.roomId, room);
+      }
+
+      function collectSubjectBattlePool(subjectId) {
+        const exams = getExams(subjectId) || [];
+        const pool = [];
+        exams.forEach((ex) => {
+          (ex.part1 || []).forEach((q) => {
+            pool.push({
+              ...q,
+              _battleKey: `${ex.id}__${q.id}`,
+              _examTitle: ex.title || ''
+            });
+          });
+        });
+        return pool;
+      }
+
+      function pickRandomBattleQuestions(subjectId, count) {
+        const pool = collectSubjectBattlePool(subjectId);
+        const copy = pool.slice();
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy.slice(0, Math.max(1, Math.min(copy.length, count)));
+      }
+
+      function resolveBattleQuestionsFromKeys(subjectId, keysJson) {
+        let keys = [];
+        try { keys = JSON.parse(keysJson || '[]'); } catch (_) { keys = []; }
+        if (!Array.isArray(keys) || !keys.length) return [];
+        const pool = collectSubjectBattlePool(subjectId);
+        const map = new Map(pool.map((q) => [q._battleKey, q]));
+        return keys.map((k) => map.get(k)).filter(Boolean);
+      }
+
+      function stopBattleTimers() {
+        if (_battleMatchPollTimer) { clearInterval(_battleMatchPollTimer); _battleMatchPollTimer = null; }
+        if (_battleBotTimer) { clearInterval(_battleBotTimer); _battleBotTimer = null; }
+      }
+
+      function removeBattleInviteToast() {
+        if (_inviteAutoHideTimer) { clearTimeout(_inviteAutoHideTimer); _inviteAutoHideTimer = null; }
+        const el = document.getElementById('battleInviteToast');
+        if (el) el.remove();
+        _activeInviteRoom = null;
+        _inviteTakenMode = false;
+      }
+
+      function showBattleTakenMessage(roomId) {
+        const el = document.getElementById('battleInviteToast');
+        if (!el) return;
+        if (_inviteAutoHideTimer) clearTimeout(_inviteAutoHideTimer);
+        _inviteTakenMode = true;
+        if (roomId) _dismissedBattleIds.add(roomId);
+        el.innerHTML = `<div class="py-3 text-center text-sm font-extrabold text-rose-700 dark:text-rose-200">đã có người thách thức</div>`;
+        _inviteAutoHideTimer = setTimeout(() => {
+          removeBattleInviteToast();
+        }, 2000);
+      }
+
+      function renderBattleInviteToast(room) {
+        if (!room || !room.roomId) return;
+        if (state.view === 'timed-exam') { removeBattleInviteToast(); return; }
+        if (_dismissedBattleIds.has(room.roomId)) return;
+        const me = getBattlePlayerIdentity();
+        if (room.hostId === me.id) return;
+        if (state.view === 'battle-match' && state.battleRoomId === room.roomId) return;
+        if (_activeInviteRoom && _activeInviteRoom.roomId === room.roomId) {
+          // If room got filled while toast was open
+          if (Number(room.players) >= 2 || room.status !== 'waiting') {
+            if (!_inviteTakenMode) showBattleTakenMessage(room.roomId);
+          }
+          return;
+        }
+        if (Number(room.players) >= 2 || room.status !== 'waiting') return;
+
+        removeBattleInviteToast();
+        _activeInviteRoom = room;
+        const el = document.createElement('div');
+        el.id = 'battleInviteToast';
+        el.className = 'battle-invite-toast';
+        el.setAttribute('role', 'alert');
+        el.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-rose-600 dark:text-rose-300">
+              <span class="battle-live-dot"></span>
+              <span>ai đó đang thách thức bạn • đang ghép</span>
+            </div>
+            <button type="button" id="battleInviteCloseBtn" class="shrink-0 w-6 h-6 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white flex items-center justify-center" title="Ẩn thông báo" aria-label="Ẩn thông báo">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="text-center space-y-1 text-xs sm:text-sm">
+            <div class="font-extrabold text-slate-900 dark:text-white">${escapeHtml(room.subjectName || 'Môn thi')} - ${escapeHtml(room.hostName || 'Thiết bị Web')}</div>
+            <div class="text-slate-600 dark:text-slate-300 font-semibold">${Number(room.questionCount) || 10} câu - ngẫu nhiên trong đề</div>
+            <div class="text-xs font-extrabold text-rose-600 dark:text-rose-300 pt-0.5">1/2 • người</div>
+          </div>
+          <div class="mt-3 flex items-center justify-center gap-2">
+            <button type="button" id="battleInviteJoinBtn" class="flex-1 min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white text-sm font-extrabold shadow-sm transition-all">Tham gia ?</button>
+            <button type="button" id="battleInviteHideBtn" class="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100">Ẩn</button>
+          </div>
+        `;
+        document.body.appendChild(el);
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+        const dismiss = () => {
+          _dismissedBattleIds.add(room.roomId);
+          removeBattleInviteToast();
+        };
+        document.getElementById('battleInviteCloseBtn')?.addEventListener('click', dismiss);
+        document.getElementById('battleInviteHideBtn')?.addEventListener('click', dismiss);
+        document.getElementById('battleInviteJoinBtn')?.addEventListener('click', () => attemptJoinBattleRoom(room));
+      }
+
+      function handleIncomingBattleRooms(rooms) {
+        if (state.view === 'timed-exam') { removeBattleInviteToast(); return; }
+        const now = Date.now();
+        const me = getBattlePlayerIdentity();
+        // If current toast's room just filled, flip to "đã có người thách thức"
+        if (_activeInviteRoom && !_inviteTakenMode) {
+          const updated = rooms.find((r) => r && r.roomId === _activeInviteRoom.roomId);
+          if (updated && (Number(updated.players) >= 2 || updated.status !== 'waiting')) {
+            showBattleTakenMessage(updated.roomId);
+            return;
+          }
+        }
+        const waiting = rooms
+          .filter((r) => r && r.roomId && r.status === 'waiting' && Number(r.players) < 2 && r.hostId !== me.id && !_dismissedBattleIds.has(r.roomId) && (now - (Number(r.createdAt) || 0) < 10 * 60 * 1000))
+          .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+        if (waiting.length > 0 && !_inviteTakenMode) {
+          renderBattleInviteToast(waiting[0]);
+        }
+      }
+
+      async function pollGlobalBattleInvites() {
+        if (state.view === 'timed-exam') { removeBattleInviteToast(); return; }
+        const localRooms = loadLocalBattleRooms();
+        let allRooms = localRooms.slice();
+        try {
+          const cloudDocs = await fsListCollection(BATTLE_COLLECTION);
+          const cloudRooms = cloudDocs.map((d) => ({ roomId: d.id, ...(d.data || {}) }));
+          const merged = new Map();
+          localRooms.forEach((r) => { if (r && r.roomId) merged.set(r.roomId, r); });
+          cloudRooms.forEach((r) => { if (r && r.roomId) merged.set(r.roomId, r); });
+          allRooms = Array.from(merged.values());
+        } catch (_) {}
+        handleIncomingBattleRooms(allRooms);
+      }
+
+      function startGlobalBattleWatcher() {
+        if (_battlePollTimer) return;
+        pollGlobalBattleInvites();
+        _battlePollTimer = setInterval(pollGlobalBattleInvites, 3500);
+      }
+
+      async function attemptJoinBattleRoom(room) {
+        if (!room || !room.roomId) return;
+        const me = getBattlePlayerIdentity();
+        // Verify latest status from Firestore (if reachable) + local cache
+        let latest = room;
+        try {
+          const remote = await fsGetDoc(BATTLE_COLLECTION, room.roomId);
+          if (remote) latest = { roomId: room.roomId, ...remote };
+        } catch (_) {
+          const loc = loadLocalBattleRooms().find((r) => r.roomId === room.roomId);
+          if (loc) latest = loc;
+        }
+        if (Number(latest.players) >= 2 || latest.status !== 'waiting') {
+          showBattleTakenMessage(room.roomId);
+          return;
+        }
+        const joinedRoom = {
+          ...latest,
+          players: 2,
+          status: 'playing',
+          guestId: me.id,
+          guestName: me.name,
+          guestScore: 0,
+          guestDone: 0,
+          startedAt: Date.now()
+        };
+        await saveBattleRoom(joinedRoom);
+        removeBattleInviteToast();
+        _dismissedBattleIds.add(joinedRoom.roomId);
+        state.subjectId = joinedRoom.subjectId || state.subjectId;
+        state.battleRoomId = joinedRoom.roomId;
+        state.battleRole = 'guest';
+        state.battleIsBot = false;
+        state.battleSubjectId = joinedRoom.subjectId;
+        state.battleQuestions = resolveBattleQuestionsFromKeys(joinedRoom.subjectId, joinedRoom.questionIdsJson);
+        state.battleAnswers = {};
+        state.battleQIdx = 0;
+        state.battleMyScore = 0;
+        state.battleMyDone = 0;
+        state.battleOppScore = Number(joinedRoom.hostScore) || 0;
+        state.battleOppDone = Number(joinedRoom.hostDone) || 0;
+        state.battleOppName = joinedRoom.hostName || 'Đối thủ';
+        state.battleStatus = 'playing';
+        state.view = 'battle-match';
+        startBattleMatchPolling();
+        render();
+      }
+
+      function syncBattleRoomIntoState(room) {
+        if (!room || room.roomId !== state.battleRoomId) return;
+        if (state.view === 'battle-pvp-lobby' && room.status === 'playing' && Number(room.players) >= 2) {
+          state.battleStatus = 'playing';
+          state.battleOppName = room.guestName || 'Đối thủ';
+          state.battleOppScore = Number(room.guestScore) || 0;
+          state.battleOppDone = Number(room.guestDone) || 0;
+          state.battleAnswers = {};
+          state.battleQIdx = 0;
+          state.battleMyScore = 0;
+          state.battleMyDone = 0;
+          state.view = 'battle-match';
+          render();
+          return;
+        }
+        if (state.view === 'battle-match') {
+          if (state.battleRole === 'host') {
+            state.battleOppScore = Number(room.guestScore) || 0;
+            state.battleOppDone = Number(room.guestDone) || 0;
+            if (room.guestName) state.battleOppName = room.guestName;
+          } else if (state.battleRole === 'guest') {
+            state.battleOppScore = Number(room.hostScore) || 0;
+            state.battleOppDone = Number(room.hostDone) || 0;
+            if (room.hostName) state.battleOppName = room.hostName;
+          }
+          renderSilent();
+        }
+      }
+
+      function startBattleMatchPolling() {
+        stopBattleTimers();
+        _battleMatchPollTimer = setInterval(async () => {
+          if (!state.battleRoomId || (state.view !== 'battle-pvp-lobby' && state.view !== 'battle-match')) {
+            stopBattleTimers();
+            return;
+          }
+          try {
+            const remote = await fsGetDoc(BATTLE_COLLECTION, state.battleRoomId);
+            if (remote) syncBattleRoomIntoState({ roomId: state.battleRoomId, ...remote });
+          } catch (_) {
+            const loc = loadLocalBattleRooms().find((r) => r.roomId === state.battleRoomId);
+            if (loc) syncBattleRoomIntoState(loc);
+          }
+        }, 2200);
+      }
+
+      async function createPvpBattleRoom() {
+        const subj = getSubject(state.subjectId);
+        if (!subj) return;
+        const pool = collectSubjectBattlePool(subj.id);
+        if (!pool.length) { showToast('Môn này chưa có câu hỏi trắc nghiệm để thi đấu.'); return; }
+        const count = Math.max(3, Math.min(pool.length, Number(state.battleQCount) || 10));
+        const qs = pickRandomBattleQuestions(subj.id, count);
+        const me = getBattlePlayerIdentity();
+        const roomId = `room_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+        const room = {
+          roomId,
+          subjectId: subj.id,
+          subjectName: subj.name,
+          hostId: me.id,
+          hostName: me.name,
+          guestId: '',
+          guestName: '',
+          questionCount: qs.length,
+          questionIdsJson: JSON.stringify(qs.map((q) => q._battleKey)),
+          players: 1,
+          status: 'waiting',
+          hostScore: 0,
+          hostDone: 0,
+          guestScore: 0,
+          guestDone: 0,
+          createdAt: Date.now()
+        };
+        state.battleRoomId = roomId;
+        state.battleRole = 'host';
+        state.battleIsBot = false;
+        state.battleSubjectId = subj.id;
+        state.battleQuestions = qs;
+        state.battleAnswers = {};
+        state.battleQIdx = 0;
+        state.battleMyScore = 0;
+        state.battleMyDone = 0;
+        state.battleOppScore = 0;
+        state.battleOppDone = 0;
+        state.battleOppName = 'Đang tìm đối thủ...';
+        state.battleStatus = 'waiting';
+        _dismissedBattleIds.add(roomId);
+        await saveBattleRoom(room);
+        state.view = 'battle-pvp-lobby';
+        startBattleMatchPolling();
+        render();
+      }
+
+      async function cancelPvpBattleRoom() {
+        if (state.battleRoomId) {
+          const cancelled = { roomId: state.battleRoomId, status: 'cancelled', players: 0, updatedAt: Date.now() };
+          await saveBattleRoom(cancelled);
+        }
+        stopBattleTimers();
+        state.battleRoomId = null;
+        state.battleRole = null;
+        state.battleStatus = 'idle';
+        state.view = 'battle-hub';
+        render();
+      }
+
+      function startBotBattleMatch() {
+        const subj = getSubject(state.subjectId);
+        if (!subj) return;
+        const pool = collectSubjectBattlePool(subj.id);
+        if (!pool.length) { showToast('Môn này chưa có câu hỏi trắc nghiệm để thi đấu.'); return; }
+        const count = Math.max(3, Math.min(pool.length, Number(state.battleQCount) || 10));
+        const qs = pickRandomBattleQuestions(subj.id, count);
+        const diffMap = { easy: { name: 'Bot Dễ', acc: 0.5, ms: 5800 }, medium: { name: 'Bot Trung bình', acc: 0.72, ms: 4200 }, hard: { name: 'Bot Khó', acc: 0.9, ms: 2900 } };
+        const cfg = diffMap[state.battleBotDiff] || diffMap.medium;
+        stopBattleTimers();
+        state.battleRoomId = null;
+        state.battleRole = 'host';
+        state.battleIsBot = true;
+        state.battleSubjectId = subj.id;
+        state.battleQuestions = qs;
+        state.battleAnswers = {};
+        state.battleQIdx = 0;
+        state.battleMyScore = 0;
+        state.battleMyDone = 0;
+        state.battleOppScore = 0;
+        state.battleOppDone = 0;
+        state.battleOppName = cfg.name;
+        state.battleBotCorrectRate = cfg.acc;
+        state.battleStatus = 'playing';
+        state.view = 'battle-match';
+        _battleBotTimer = setInterval(() => {
+          if (state.view !== 'battle-match' || !state.battleIsBot) { stopBattleTimers(); return; }
+          if (state.battleOppDone >= state.battleQuestions.length) {
+            clearInterval(_battleBotTimer); _battleBotTimer = null; return;
+          }
+          state.battleOppDone += 1;
+          if (Math.random() < state.battleBotCorrectRate) state.battleOppScore += 1;
+          renderSilent();
+        }, cfg.ms);
+        render();
+      }
+
+      async function answerBattleQuestion(qKey, optIdx) {
+        if (state.battleAnswers[qKey] !== undefined) return;
+        const q = (state.battleQuestions || []).find((x) => x._battleKey === qKey);
+        if (!q) return;
+        state.battleAnswers[qKey] = optIdx;
+        state.battleMyDone += 1;
+        if (optIdx === q.correctIndex) state.battleMyScore += 1;
+
+        if (!state.battleIsBot && state.battleRoomId) {
+          const patch = state.battleRole === 'host'
+            ? { hostScore: state.battleMyScore, hostDone: state.battleMyDone }
+            : { guestScore: state.battleMyScore, guestDone: state.battleMyDone };
+          const loc = loadLocalBattleRooms().find((r) => r.roomId === state.battleRoomId) || { roomId: state.battleRoomId };
+          await saveBattleRoom({ ...loc, ...patch, roomId: state.battleRoomId });
+        }
+        renderSilent();
+      }
+
+      function renderBattleHubView() {
+        const subj = getSubject(state.subjectId);
+        if (!subj) return renderHomeView();
+        const poolLen = collectSubjectBattlePool(subj.id).length;
+        return `
+          ${renderSubHeader(`Thi đấu — ${subj.name}`, `Chọn chế độ đối kháng 1vs1 (${poolLen} câu hỏi trắc nghiệm sẵn sàng)`, 'subject', `Quay lại ${subj.name}`)}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <button type="button" data-nav="battle-bot-setup" class="card-hover text-left rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-sm hover:shadow-md hover:border-indigo-400 flex flex-col justify-between gap-5">
+              <div>
+                <div class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4"><i data-lucide="bot" class="w-6 h-6"></i></div>
+                <div class="text-xs font-bold uppercase tracking-wide text-indigo-600 dark:text-indigo-400 mb-1">Chế độ 1 • Luyện phản xạ</div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white">Đấu với máy</h3>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Chọn số câu và độ khó của Bot (Dễ / Trung bình / Khó) rồi so tốc độ &amp; điểm số trực tiếp.</p>
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                <span>Vào ngay • Offline</span>
+                <span class="inline-flex items-center gap-1">Chọn cấu hình <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+              </div>
+            </button>
+            <button type="button" data-nav="battle-pvp-lobby" class="card-hover text-left rounded-2xl border-2 border-rose-300/80 dark:border-rose-800/80 bg-gradient-to-br from-rose-50/75 via-white to-orange-50/40 dark:from-rose-950/35 dark:via-slate-900 dark:to-slate-900 p-6 sm:p-7 shadow-sm hover:shadow-md hover:border-rose-500 flex flex-col justify-between gap-5">
+              <div>
+                <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4"><i data-lucide="users" class="w-6 h-6"></i></div>
+                <div class="text-xs font-bold uppercase tracking-wide text-rose-600 dark:text-rose-400 mb-1">Chế độ 2 • Trực tuyến</div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white">Đấu với người</h3>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Phát lời thách đấu đến tất cả người đang mở web. Ai bấm <strong>Tham gia ?</strong> đầu tiên sẽ vào đấu chung đề ngẫu nhiên ngay.</p>
+              </div>
+              <div class="pt-3 border-t border-rose-200/60 dark:border-rose-900/50 flex items-center justify-between text-xs font-bold text-rose-600 dark:text-rose-400">
+                <span>Ghép trận 1/2 người</span>
+                <span class="inline-flex items-center gap-1">Ghép trận ngay <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+              </div>
+            </button>
+          </div>
+        `;
+      }
+
+      function renderBattleBotSetupView() {
+        const subj = getSubject(state.subjectId);
+        if (!subj) return renderHomeView();
+        const poolLen = Math.max(1, collectSubjectBattlePool(subj.id).length);
+        const curCount = Math.max(3, Math.min(poolLen, Number(state.battleQCount) || 10));
+        state.battleQCount = curCount;
+        const diffs = [
+          { id: 'easy', label: 'Dễ', desc: 'Bot đúng ~50%' },
+          { id: 'medium', label: 'Trung bình', desc: 'Bot đúng ~72%' },
+          { id: 'hard', label: 'Khó', desc: 'Bot đúng ~90%' }
+        ];
+        return `
+          ${renderSubHeader(`Đấu với máy — ${subj.name}`, 'Chọn số lượng câu và độ khó của máy', 'battle-hub', 'Quay lại Thi đấu')}
+          <div class="max-w-xl mx-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-5">
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wide text-slate-500">Số lượng câu (tối đa ${poolLen})</div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${[5, 10, 15, 20].filter((n) => n <= poolLen).map((n) => `<button type="button" data-battle-count="${n}" class="px-4 py-2 rounded-xl text-sm font-bold border transition-colors ${curCount === n ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-200 dark:border-slate-700 hover:border-indigo-400'}">${n} câu</button>`).join('')}
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wide text-slate-500">Độ khó máy</div>
+              <div class="grid grid-cols-3 gap-2.5">
+                ${diffs.map((d) => `<button type="button" data-battle-diff="${d.id}" class="p-3 rounded-xl border text-center transition-all ${state.battleBotDiff === d.id ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-200 ring-1 ring-indigo-500/30' : 'border-slate-200 dark:border-slate-700 hover:border-indigo-300'}"><div class="text-sm font-extrabold">${d.label}</div><div class="text-[11px] opacity-75 mt-0.5">${d.desc}</div></button>`).join('')}
+              </div>
+            </div>
+            <button type="button" data-action="start-bot-battle" class="w-full min-h-[48px] px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-md">
+              <i data-lucide="swords" class="w-4 h-4"></i> Bắt đầu đấu (${curCount} câu)
+            </button>
+          </div>
+        `;
+      }
+
+      function renderBattlePvpLobbyView() {
+        const subj = getSubject(state.subjectId);
+        if (!subj) return renderHomeView();
+        const poolLen = Math.max(1, collectSubjectBattlePool(subj.id).length);
+        const curCount = Math.max(3, Math.min(poolLen, Number(state.battleQCount) || 10));
+        state.battleQCount = curCount;
+        const me = getBattlePlayerIdentity();
+
+        if (state.battleStatus === 'waiting' && state.battleRoomId) {
+          return `
+            ${renderSubHeader(`Đấu với người — ${subj.name}`, 'Đang phát lời thách đấu tới mọi người trên web', 'battle-hub', 'Quay lại Thi đấu')}
+            <div class="max-w-lg mx-auto rounded-3xl border-2 border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-lg text-center space-y-4">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-300 flex items-center justify-center">
+                <i data-lucide="radio" class="w-8 h-8 animate-pulse"></i>
+              </div>
+              <div class="space-y-1">
+                <h3 class="text-lg font-black text-slate-900 dark:text-white">Đang ghép trận...</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-300"><strong>${escapeHtml(subj.name)}</strong> - ${escapeHtml(me.name)}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${curCount} câu - ngẫu nhiên trong đề</p>
+              </div>
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm font-extrabold">
+                <span class="battle-live-dot"></span> 1/2 • người
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Thông báo đang hiện ở tất cả mọi người đang mở web (trừ mục kiểm tra tính giờ).</p>
+              <button type="button" data-action="cancel-pvp-battle" class="min-h-[42px] px-5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Hủy ghép trận</button>
+            </div>
+          `;
+        }
+
+        return `
+          ${renderSubHeader(`Đấu với người — ${subj.name}`, 'Chỉ định số câu ngẫu nhiên rồi bấm Ghép trận', 'battle-hub', 'Quay lại Thi đấu')}
+          <div class="max-w-xl mx-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-5">
+            <div class="rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-900/60 p-3.5 text-xs sm:text-sm text-rose-900 dark:text-rose-200">
+              Người thách đấu hiển thị: <strong>${escapeHtml(me.name)}</strong>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wide text-slate-500">Chỉ định số lượng câu (tối đa ${poolLen})</div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${[5, 10, 15, 20].filter((n) => n <= poolLen).map((n) => `<button type="button" data-battle-count="${n}" class="px-4 py-2 rounded-xl text-sm font-bold border transition-colors ${curCount === n ? 'bg-rose-600 text-white border-rose-600' : 'border-slate-200 dark:border-slate-700 hover:border-rose-400'}">${n} câu</button>`).join('')}
+              </div>
+            </div>
+            <button type="button" data-action="create-pvp-battle" class="w-full min-h-[48px] px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-md">
+              <i data-lucide="swords" class="w-4 h-4"></i> Ghép trận (${curCount} câu)
+            </button>
+          </div>
+        `;
+      }
+
+      function renderBattleMatchView() {
+        const qs = state.battleQuestions || [];
+        if (!qs.length) return renderBattleHubView();
+        const curIdx = Math.max(0, Math.min(qs.length - 1, Number(state.battleQIdx) || 0));
+        state.battleQIdx = curIdx;
+        const q = qs[curIdx];
+        const chosen = state.battleAnswers[q._battleKey];
+        const answered = chosen !== undefined;
+        const allMyDone = state.battleMyDone >= qs.length;
+        const me = getBattlePlayerIdentity();
+
+        return `
+          <div class="mb-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-sm space-y-3">
+            <div class="grid grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-900/60 p-2.5">
+                <div class="flex items-center justify-between gap-1 font-extrabold text-indigo-700 dark:text-indigo-300">
+                  <span class="truncate">${escapeHtml(me.name)}</span>
+                  <span>${state.battleMyScore}đ</span>
+                </div>
+                <div class="mt-1.5 h-2 rounded-full bg-indigo-100 dark:bg-indigo-900/60 overflow-hidden"><div class="h-full bg-indigo-600 transition-all" style="width:${Math.round((state.battleMyDone / qs.length) * 100)}%"></div></div>
+                <div class="text-[11px] text-slate-500 mt-1">${state.battleMyDone}/${qs.length} câu</div>
+              </div>
+              <div class="rounded-xl bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900/60 p-2.5">
+                <div class="flex items-center justify-between gap-1 font-extrabold text-rose-700 dark:text-rose-300">
+                  <span class="truncate">${escapeHtml(state.battleOppName || 'Đối thủ')}</span>
+                  <span>${state.battleOppScore}đ</span>
+                </div>
+                <div class="mt-1.5 h-2 rounded-full bg-rose-100 dark:bg-rose-900/60 overflow-hidden"><div class="h-full bg-rose-600 transition-all" style="width:${Math.round((state.battleOppDone / qs.length) * 100)}%"></div></div>
+                <div class="text-[11px] text-slate-500 mt-1">${state.battleOppDone}/${qs.length} câu</div>
+              </div>
+            </div>
+          </div>
+
+          <article class="single-q-enter rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-950 dark:text-fuchsia-300">Câu ${curIdx + 1}/${qs.length}</span>
+              <span class="text-xs text-slate-400 truncate">${escapeHtml(q._examTitle || '')}</span>
+            </div>
+            <div class="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 leading-relaxed ${state.subjectId === 'tieng-anh' ? 'en-lookup-scope' : ''}">${formatQuestionBody(q.question)}</div>
+            ${renderQuestionImage(q.image)}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${(q.options || []).map((opt, oi) => {
+                let cls = 'border-slate-200 dark:border-slate-700 hover:border-fuchsia-400 bg-white dark:bg-slate-900/50';
+                let bCls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                if (answered) {
+                  if (oi === q.correctIndex) { cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 font-medium'; bCls = 'bg-emerald-600 text-white'; }
+                  else if (oi === chosen) { cls = 'border-rose-400 bg-rose-50 dark:bg-rose-950/50'; bCls = 'bg-rose-600 text-white'; }
+                  else cls = 'border-slate-200 dark:border-slate-800 opacity-55';
+                }
+                return `<button type="button" data-battle-q-key="${escapeHtml(q._battleKey)}" data-battle-opt="${oi}" ${answered ? 'disabled' : ''} class="exam-opt-btn text-left rounded-xl border p-3.5 flex items-start gap-2.5 ${cls}"><span class="w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${bCls}">${OPTION_LABELS[oi] || oi + 1}</span><span class="text-sm leading-snug ${state.subjectId === 'tieng-anh' ? 'en-lookup-scope' : ''}">${formatMathChem(opt)}</span></button>`;
+              }).join('')}
+            </div>
+            ${answered && q.explanation ? `<div class="rounded-xl p-3 text-xs sm:text-sm border ${chosen === q.correctIndex ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-200' : 'bg-rose-50/80 border-rose-200 text-rose-900 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-200'}">${formatMathChem(q.explanation)}</div>` : ''}
+          </article>
+
+          <div class="mt-4 flex items-center justify-between gap-3">
+            <button type="button" data-battle-step="-1" ${curIdx <= 0 ? 'disabled' : ''} class="min-h-[44px] px-4 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold disabled:opacity-35 inline-flex items-center gap-1"><i data-lucide="chevron-left" class="w-4 h-4"></i> Lùi</button>
+            ${allMyDone ? `<button type="button" data-action="finish-battle" class="min-h-[44px] px-5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm">Xem kết quả</button>` : `<button type="button" data-action="leave-battle" class="min-h-[44px] px-4 py-2 rounded-2xl text-xs font-bold text-slate-500 hover:text-rose-600">Rời trận</button>`}
+            <button type="button" data-battle-step="1" ${curIdx >= qs.length - 1 ? 'disabled' : ''} class="min-h-[44px] px-4 py-2 rounded-2xl bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-sm font-bold disabled:opacity-35 inline-flex items-center gap-1">Tiếp <i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          </div>
+        `;
+      }
+
+      function renderBattleResultView() {
+        const qs = state.battleQuestions || [];
+        const total = qs.length;
+        const my = state.battleMyScore;
+        const opp = state.battleOppScore;
+        const me = getBattlePlayerIdentity();
+        const verdict = my > opp ? 'Bạn chiến thắng!' : my < opp ? 'Đối thủ thắng trận này!' : 'Hòa nhau!';
+        const vCls = my > opp ? 'text-emerald-600 dark:text-emerald-400' : my < opp ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400';
+        return `
+          ${renderSubHeader('Kết quả Thi đấu 1vs1', `${total} câu hỏi ngẫu nhiên`, 'battle-hub', 'Quay lại Thi đấu')}
+          <div class="max-w-xl mx-auto rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-md text-center space-y-5">
+            <h3 class="text-2xl font-black ${vCls}">${verdict}</h3>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-950/40 p-4">
+                <div class="text-xs font-bold text-indigo-600 dark:text-indigo-300 truncate">${escapeHtml(me.name)}</div>
+                <div class="mt-1 text-3xl font-black text-slate-900 dark:text-white">${my}/${total}</div>
+              </div>
+              <div class="rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50/70 dark:bg-rose-950/40 p-4">
+                <div class="text-xs font-bold text-rose-600 dark:text-rose-300 truncate">${escapeHtml(state.battleOppName || 'Đối thủ')}</div>
+                <div class="mt-1 text-3xl font-black text-slate-900 dark:text-white">${opp}/${total}</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button type="button" data-nav="battle-hub" class="min-h-[44px] px-5 py-2.5 rounded-2xl bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-sm font-extrabold">Đấu trận mới</button>
+              <button type="button" data-nav="subject" class="min-h-[44px] px-5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm font-bold">Về trang môn học</button>
+            </div>
+          </div>
+        `;
+      }
+
       function renderQuizHubView() {
         const subj = getSubject(state.subjectId);
         if (!subj) return renderHomeView();
@@ -18470,6 +19204,22 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         document.querySelectorAll('[data-start-hoa-spec]').forEach((b) => b.addEventListener('click', () => {
           generateHoaSpecExam();
         }));
+        document.querySelectorAll('[data-battle-count]').forEach((b) => b.addEventListener('click', () => {
+          state.battleQCount = Number(b.getAttribute('data-battle-count')) || 10;
+          renderSilent();
+        }));
+        document.querySelectorAll('[data-battle-diff]').forEach((b) => b.addEventListener('click', () => {
+          state.battleBotDiff = b.getAttribute('data-battle-diff') || 'medium';
+          renderSilent();
+        }));
+        document.querySelectorAll('[data-battle-q-key]').forEach((b) => b.addEventListener('click', () => {
+          answerBattleQuestion(b.getAttribute('data-battle-q-key'), Number(b.getAttribute('data-battle-opt')));
+        }));
+        document.querySelectorAll('[data-battle-step]').forEach((b) => b.addEventListener('click', () => {
+          const step = Number(b.getAttribute('data-battle-step')) || 0;
+          state.battleQIdx = Math.max(0, Math.min((state.battleQuestions || []).length - 1, (Number(state.battleQIdx) || 0) + step));
+          renderSilent();
+        }));
         document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => navigate(b.getAttribute('data-nav'))));
         document.querySelectorAll('[data-pick-material-exam]').forEach((b) => b.addEventListener('click', () => { state.selectedExamId = b.getAttribute('data-pick-material-exam'); state.materialSection = 'all'; state.materialPickerOpen = false; render(); }));
         const matViewport = document.getElementById('mat3dViewport');
@@ -19151,6 +19901,11 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           if (action === 'close-mat-picker') { state.materialPickerOpen = false; renderSilent(); }
           if (action === 'open-en-theory-picker') { state.enTheoryPickerOpen = true; renderSilent(); }
           if (action === 'close-en-theory-picker') { state.enTheoryPickerOpen = false; renderSilent(); }
+          if (action === 'start-bot-battle') startBotBattleMatch();
+          if (action === 'create-pvp-battle') createPvpBattleRoom();
+          if (action === 'cancel-pvp-battle') cancelPvpBattleRoom();
+          if (action === 'finish-battle') { stopBattleTimers(); state.view = 'battle-result'; render(); }
+          if (action === 'leave-battle') { stopBattleTimers(); state.battleRoomId = null; state.view = 'battle-hub'; render(); }
           if (action === 'open-quiz-picker') { state.quizPickerOpen = true; renderSilent(); }
           if (action === 'close-quiz-picker') { state.quizPickerOpen = false; renderSilent(); }
           if (action === 'open-submit-confirm') { state.examNavOpen = false; state.submitConfirmOpen = true; renderSilent(); }
@@ -19493,6 +20248,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         syncAiQuotaFromCloud();
         initScrollAndTapEffects();
       render();
+      startGlobalBattleWatcher();
       }
       document.addEventListener('DOMContentLoaded', init);
     })();
