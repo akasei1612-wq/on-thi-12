@@ -21298,6 +21298,18 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
       let _roomMicStates = {}; // { [memberId]: { on, speaking, updatedAt } }
       let _roomMicLastBroadcastTs = 0;
 
+      // WebRTC real voice chat (Firestore signaling + STUN, bundled ICE)
+      const STUDY_RTC_COL = 'room_rtc_signals';
+      const RTC_CONFIG = {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+      };
+      let _rtcPeers = new Map();
+      let _rtcSignalTimer = null;
+      let _rtcSignalBusy = false;
+
       function getStudyChannel() {
         if (!_studyRoomChannel && typeof BroadcastChannel !== 'undefined') {
           try {
@@ -21394,6 +21406,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         stopRoomExamTimer();
         _roomExamState = null;
         stopRoomMic();
+        closeAllRtcPeers();
         closeStudyInviteModal();
         closeEmojiThrowPopover();
         closeRoomLeaderboardModal();
@@ -22681,8 +22694,216 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           _roomMicCtx = null;
         }
         _roomMicAnalyser = null;
+        syncLocalTrackToAllRtcPeers();
         broadcastMyMicState(true);
         applyRoomMicVisuals();
+      }
+
+      function getRemoteAudioContainer() {
+        let el = document.getElementById('roomRemoteAudios');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'roomRemoteAudios';
+          el.style.display = 'none';
+          document.body.appendChild(el);
+        }
+        return el;
+      }
+
+      function waitForIceGathering(pc, timeoutMs = 2500) {
+        return new Promise((resolve) => {
+          if (pc.iceGatheringState === 'complete') return resolve();
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            pc.removeEventListener('icegatheringstatechange', onChange);
+            clearTimeout(timer);
+            resolve();
+          };
+          const onChange = () => {
+            if (pc.iceGatheringState === 'complete') finish();
+          };
+          pc.addEventListener('icegatheringstatechange', onChange);
+          const timer = setTimeout(finish, timeoutMs);
+        });
+      }
+
+      function rtcSignalDocId(roomId, fromId, toId, kind) {
+        return `${roomId}__${fromId}__${toId}__${kind}`;
+      }
+
+      function ensureRtcPeer(peerId) {
+        if (_rtcPeers.has(peerId)) return _rtcPeers.get(peerId);
+        const pc = new RTCPeerConnection(RTC_CONFIG);
+        const transceiver = pc.addTransceiver('audio', { direction: 'sendrecv' });
+        const entry = {
+          pc,
+          sender: transceiver.sender,
+          remoteStream: null,
+          audioEl: null,
+          ctx: null,
+          analyser: null,
+          speaking: false,
+          remoteOfferTs: 0,
+          remoteAnswerTs: 0
+        };
+
+        if (_roomMicOn && _roomMicStream) {
+          const track = _roomMicStream.getAudioTracks()[0];
+          if (track) entry.sender.replaceTrack(track).catch(() => {});
+        }
+
+        pc.ontrack = (ev) => {
+          const stream = ev.streams && ev.streams[0] ? ev.streams[0] : new MediaStream([ev.track]);
+          entry.remoteStream = stream;
+          if (!entry.audioEl) {
+            const audio = document.createElement('audio');
+            audio.autoplay = true;
+            audio.playsInline = true;
+            audio.setAttribute('playsinline', '');
+            audio.setAttribute('data-rtc-peer', peerId);
+            getRemoteAudioContainer().appendChild(audio);
+            entry.audioEl = audio;
+          }
+          entry.audioEl.srcObject = stream;
+          entry.audioEl.play().catch(() => {});
+
+          try {
+            if (!entry.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              entry.ctx = new AudioCtx();
+              const src = entry.ctx.createMediaStreamSource(stream);
+              const analyser = entry.ctx.createAnalyser();
+              analyser.fftSize = 256;
+              src.connect(analyser);
+              entry.analyser = analyser;
+            }
+          } catch (_) {}
+        };
+
+        pc.onconnectionstatechange = () => {
+          if (pc.connectionState === 'failed') {
+            closeRtcPeer(peerId);
+          }
+        };
+
+        _rtcPeers.set(peerId, entry);
+        return entry;
+      }
+
+      function closeRtcPeer(peerId) {
+        const entry = _rtcPeers.get(peerId);
+        if (!entry) return;
+        try { entry.pc.close(); } catch (_) {}
+        try { entry.audioEl?.remove(); } catch (_) {}
+        try { entry.ctx?.close(); } catch (_) {}
+        _rtcPeers.delete(peerId);
+      }
+
+      function closeAllRtcPeers() {
+        Array.from(_rtcPeers.keys()).forEach((pid) => closeRtcPeer(pid));
+      }
+
+      function syncLocalTrackToAllRtcPeers() {
+        const track = (_roomMicOn && _roomMicStream) ? (_roomMicStream.getAudioTracks()[0] || null) : null;
+        _rtcPeers.forEach((entry) => {
+          try {
+            if (entry.sender) entry.sender.replaceTrack(track).catch(() => {});
+          } catch (_) {}
+        });
+      }
+
+      function sampleRemoteSpeakingLevels() {
+        let changed = false;
+        _rtcPeers.forEach((entry, peerId) => {
+          if (!entry.analyser) return;
+          const dataArr = new Uint8Array(entry.analyser.frequencyBinCount);
+          entry.analyser.getByteFrequencyData(dataArr);
+          let sum = 0;
+          for (let i = 0; i < dataArr.length; i++) sum += dataArr[i];
+          const avg = sum / dataArr.length;
+          const nowSpeaking = avg > 12;
+          if (nowSpeaking !== entry.speaking) {
+            entry.speaking = nowSpeaking;
+            _roomMicStates[peerId] = { on: true, speaking: nowSpeaking, updatedAt: Date.now() };
+            changed = true;
+          }
+        });
+        if (changed && state.view === 'room-lobby') {
+          applyRoomMicVisuals();
+        }
+      }
+
+      async function pollRtcSignaling() {
+        if (_rtcSignalBusy) return;
+        if ((state.view !== 'room-lobby' && state.view !== 'room-exam') || !_studyCurrentRoom) return;
+        const room = _studyCurrentRoom;
+        const me = getRoomMe();
+        const roomId = room.roomId;
+        const memberIds = new Set((room.members || []).map((m) => m.id));
+
+        Array.from(_rtcPeers.keys()).forEach((pid) => {
+          if (!memberIds.has(pid)) closeRtcPeer(pid);
+        });
+
+        _rtcSignalBusy = true;
+        try {
+          for (const member of (room.members || [])) {
+            const peerId = member.id;
+            if (!peerId || peerId === me.id) continue;
+
+            if (me.id < peerId) {
+              const entry = ensureRtcPeer(peerId);
+              if (entry.pc.signalingState === 'stable' && !entry.pc.remoteDescription && entry.remoteOfferTs === 0) {
+                const offer = await entry.pc.createOffer();
+                await entry.pc.setLocalDescription(offer);
+                await waitForIceGathering(entry.pc, 2500);
+                entry.remoteOfferTs = Date.now();
+                await fsUpsertDoc(STUDY_RTC_COL, rtcSignalDocId(roomId, me.id, peerId, 'offer'), {
+                  roomId,
+                  fromId: me.id,
+                  toId: peerId,
+                  kind: 'offer',
+                  sdp: JSON.stringify(entry.pc.localDescription),
+                  updatedAt: entry.remoteOfferTs
+                });
+              }
+              if (entry.pc.signalingState === 'have-local-offer') {
+                const ansDoc = await fsGetDoc(STUDY_RTC_COL, rtcSignalDocId(roomId, peerId, me.id, 'answer'));
+                if (ansDoc && ansDoc.sdp && Number(ansDoc.updatedAt) > entry.remoteAnswerTs) {
+                  const ansDesc = JSON.parse(ansDoc.sdp);
+                  await entry.pc.setRemoteDescription(new RTCSessionDescription(ansDesc));
+                  entry.remoteAnswerTs = Number(ansDoc.updatedAt);
+                }
+              }
+            } else {
+              const offerDoc = await fsGetDoc(STUDY_RTC_COL, rtcSignalDocId(roomId, peerId, me.id, 'offer'));
+              if (!offerDoc || !offerDoc.sdp) continue;
+              const entry = ensureRtcPeer(peerId);
+              const offerTs = Number(offerDoc.updatedAt) || 0;
+              if (offerTs > entry.remoteOfferTs) {
+                const offerDesc = JSON.parse(offerDoc.sdp);
+                await entry.pc.setRemoteDescription(new RTCSessionDescription(offerDesc));
+                const answer = await entry.pc.createAnswer();
+                await entry.pc.setLocalDescription(answer);
+                await waitForIceGathering(entry.pc, 2500);
+                entry.remoteOfferTs = offerTs;
+                await fsUpsertDoc(STUDY_RTC_COL, rtcSignalDocId(roomId, me.id, peerId, 'answer'), {
+                  roomId,
+                  fromId: me.id,
+                  toId: peerId,
+                  kind: 'answer',
+                  sdp: JSON.stringify(entry.pc.localDescription),
+                  updatedAt: Date.now()
+                });
+              }
+            }
+          }
+        } catch (_) {
+        } finally {
+          _rtcSignalBusy = false;
+        }
       }
 
       async function toggleRoomMic() {
@@ -22707,9 +22928,11 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           _roomMicAnalyser = analyser;
           _roomMicOn = true;
           _roomMicSpeaking = false;
+          syncLocalTrackToAllRtcPeers();
           broadcastMyMicState(true);
+          pollRtcSignaling();
           applyRoomMicVisuals();
-          showToast('Đã bật mic — khi nói sẽ sáng vòng quanh thẻ');
+          showToast('Đã bật mic — mọi người trong phòng đã có thể nghe thấy bạn');
 
           const dataArr = new Uint8Array(analyser.frequencyBinCount);
           if (_roomMicPollTimer) clearInterval(_roomMicPollTimer);
@@ -22820,6 +23043,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         stopRoomExamTimer();
         _roomExamState = null;
         stopRoomMic();
+        closeAllRtcPeers();
         removeHostConfigWidget();
         closeStudyInviteModal();
         closeEmojiThrowPopover();
@@ -23593,6 +23817,12 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
 
         window.addEventListener('pagehide', closeRoomByHostUnload);
         window.addEventListener('beforeunload', closeRoomByHostUnload);
+        document.addEventListener('pointerdown', () => {
+          _rtcPeers.forEach((entry) => {
+            if (entry.audioEl && entry.audioEl.paused) entry.audioEl.play().catch(() => {});
+            if (entry.ctx && entry.ctx.state === 'suspended') entry.ctx.resume().catch(() => {});
+          });
+        }, { passive: true });
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible' && (state.view === 'room-lobby' || state.view === 'room-exam')) {
             hostRoomHeartbeat();
@@ -23621,6 +23851,17 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             pollRoomEmojis();
           }
         });
+
+        if (_rtcSignalTimer) clearInterval(_rtcSignalTimer);
+        _rtcSignalTimer = setInterval(() => {
+          if ((state.view === 'room-lobby' || state.view === 'room-exam') && state.studyRoomId) {
+            pollRtcSignaling();
+            sampleRemoteSpeakingLevels();
+          }
+        }, 2200);
+        setInterval(() => {
+          if (state.view === 'room-lobby' && _rtcPeers.size > 0) sampleRemoteSpeakingLevels();
+        }, 120);
 
         sendStudyPresenceHeartbeat();
         if (_studyPresenceTimer) clearInterval(_studyPresenceTimer);
