@@ -21555,13 +21555,19 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         clean.updatedAt = Date.now();
         saveLocalStudyRoom(clean);
         try {
-          await fsUpsertDoc(STUDY_ROOMS_COL, clean.roomId, buildRoomFirestorePayload(clean));
-        } catch (_) {}
+          const ok = await fsUpsertDoc(STUDY_ROOMS_COL, clean.roomId, buildRoomFirestorePayload(clean));
+          if (!ok && _fbSyncStatus) {
+            console.warn('[StudyRoom] Firestore sync failed:', _fbSyncStatus);
+          }
+        } catch (err) {
+          console.warn('[StudyRoom] Firestore sync error:', err);
+        }
         broadcastStudyEvent({ type: 'rooms_updated', roomId: clean.roomId });
         return clean;
       }
 
-      function closeRoomByHostUnload() {
+      function closeRoomByHostUnload(ev) {
+        if (ev && ev.persisted) return;
         const room = _studyCurrentRoom;
         if (!room || (state.view !== 'room-lobby' && state.view !== 'room-exam')) return;
         const me = getRoomMe();
@@ -21647,7 +21653,13 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             if (now - nr.updatedAt > STUDY_ROOM_TTL_MS) return;
             map.set(nr.roomId, nr);
           });
-        } catch (_) {}
+        } catch (err) {
+          window.__lastRoomsFetchErr = String(err?.message || 'Lỗi kết nối Firebase');
+          const list = Array.from(map.values()).sort((a, b) => b.updatedAt - a.updatedAt);
+          _studyRoomsCache = list;
+          return list;
+        }
+        window.__lastRoomsFetchErr = '';
         const list = Array.from(map.values()).sort((a, b) => b.updatedAt - a.updatedAt);
         _studyRoomsCache = list;
         return list;
@@ -23019,7 +23031,11 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         _hostWidgetBoundForRoom = saved.roomId;
         closeStudyRoomModal();
         navigate('room-lobby', { studyRoomId: saved.roomId });
-        showToast(`Đã tạo phòng "${saved.name}"`);
+        if (typeof _fbSyncStatus === 'string' && _fbSyncStatus.startsWith('Lỗi ghi Firebase')) {
+          showToast(`${_fbSyncStatus} (người khác chưa thấy phòng)`);
+        } else {
+          showToast(`Đã tạo phòng "${saved.name}"`);
+        }
         return saved;
       }
 
@@ -23446,10 +23462,11 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         if (!container) return;
         const rooms = await fetchAllStudyRooms();
         if (!rooms.length) {
+          const errMsg = window.__lastRoomsFetchErr || '';
           container.innerHTML = `
-            <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-2">
-              <div class="text-sm font-bold text-slate-700 dark:text-slate-300">Chưa có phòng nào đang mở</div>
-              <p class="text-xs text-slate-500">Bạn có thể bấm Quay lại và chọn Tạo phòng để mở phòng mới.</p>
+            <div class="rounded-2xl border border-dashed ${errMsg ? 'border-rose-300 dark:border-rose-800 bg-rose-50/60 dark:bg-rose-950/20' : 'border-slate-300 dark:border-slate-700'} p-8 text-center space-y-2">
+              <div class="text-sm font-bold ${errMsg ? 'text-rose-700 dark:text-rose-300' : 'text-slate-700 dark:text-slate-300'}">${errMsg ? 'Không tải được phòng từ Firebase' : 'Chưa có phòng nào đang mở'}</div>
+              <p class="text-xs ${errMsg ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500'}">${errMsg ? escapeHtml(errMsg + ' — kiểm tra Firestore Rules hoặc mạng') : 'Bạn có thể bấm Quay lại và chọn Tạo phòng để mở phòng mới.'}</p>
             </div>
           `;
           return;
@@ -23911,6 +23928,10 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         if (_studyRoomPollTimer) clearInterval(_studyRoomPollTimer);
         _studyRoomPollTimer = setInterval(() => {
           checkIncomingStudyInvites();
+          const modalOpen = !document.getElementById('studyRoomModal')?.classList.contains('hidden');
+          if (modalOpen && _studyRoomModalMode === 'join') {
+            loadAndRenderJoinRooms();
+          }
           if ((state.view === 'room-lobby' || state.view === 'room-exam') && state.studyRoomId) {
             hostRoomHeartbeat();
             refreshActiveStudyRoom();
