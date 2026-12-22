@@ -11062,6 +11062,8 @@
       };
       const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
       let _fbSyncStatus = 'Đang kết nối Firebase...';
+      let _fbConsecutiveFailures = 0;
+      let _fbLastOkAt = 0;
       let _fbFetching = false;
 
       function toSafeDocId(raw) {
@@ -11102,6 +11104,7 @@
         for (const [k, v] of Object.entries(dataObj || {})) {
           fields[k] = fsEncodeVal(v);
         }
+        const isEphemeral = (collection === 'room_presence' || collection === 'room_rtc_signals' || collection === 'room_emojis');
         try {
           const resp = await fetch(url, {
             method: 'PATCH',
@@ -11109,13 +11112,27 @@
             body: JSON.stringify({ fields })
           });
           if (!resp.ok) {
-            _fbSyncStatus = `Lỗi ghi Firebase (HTTP ${resp.status}) — kiểm tra Firestore Rules`;
+            if (!isEphemeral && document.visibilityState !== 'hidden') {
+              _fbConsecutiveFailures += 1;
+              if ((resp.status >= 400 && resp.status < 500) || _fbConsecutiveFailures >= 3) {
+                _fbSyncStatus = `Lỗi ghi Firebase (HTTP ${resp.status}) — kiểm tra Firestore Rules`;
+              }
+            }
             return false;
           }
-          _fbSyncStatus = `Đã đồng bộ Firebase (${FIREBASE_CONFIG.projectId})`;
+          _fbConsecutiveFailures = 0;
+          _fbLastOkAt = Date.now();
+          if (!isEphemeral) {
+            _fbSyncStatus = `Đã đồng bộ trực tiếp • Firebase (${FIREBASE_CONFIG.projectId})`;
+          }
           return true;
         } catch (e) {
-          _fbSyncStatus = 'Đang lưu cục bộ (chưa kết nối mạng/Firebase)';
+          if (!isEphemeral && document.visibilityState !== 'hidden') {
+            _fbConsecutiveFailures += 1;
+            if (_fbConsecutiveFailures >= 3 && (Date.now() - _fbLastOkAt > 10000)) {
+              _fbSyncStatus = 'Đang lưu cục bộ (chưa kết nối mạng/Firebase)';
+            }
+          }
           return false;
         }
       }
@@ -11239,13 +11256,21 @@
           store.totalVisits = Math.max(Number(store.totalVisits) || 0, sumUsersVisits + sumGuestsVisits);
           saveUserStore(store);
 
+          _fbConsecutiveFailures = 0;
+          _fbLastOkAt = Date.now();
           _fbSyncStatus = `Đã đồng bộ trực tiếp • Firebase (${FIREBASE_CONFIG.projectId})`;
           const modal = document.getElementById('adminStatsModal');
           if (modal && !modal.classList.contains('hidden')) {
             renderAdminStats(true);
           }
         } catch (err) {
-          _fbSyncStatus = `Không đọc được Firebase (${err.message || err}) — kiểm tra Firestore Rules`;
+          if (document.visibilityState !== 'hidden') {
+            _fbConsecutiveFailures += 1;
+            const isHttpAuth = /HTTP\s*4\d\d/.test(String(err?.message || ''));
+            if (isHttpAuth || (_fbConsecutiveFailures >= 3 && Date.now() - _fbLastOkAt > 10000)) {
+              _fbSyncStatus = `Không đọc được Firebase (${err.message || err}) — kiểm tra Firestore Rules`;
+            }
+          }
         } finally {
           _fbFetching = false;
         }
@@ -23882,6 +23907,9 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           });
         }, { passive: true });
         document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            _fbConsecutiveFailures = 0;
+          }
           if (document.visibilityState === 'visible' && (state.view === 'room-lobby' || state.view === 'room-exam')) {
             hostRoomHeartbeat();
             refreshActiveStudyRoom();
