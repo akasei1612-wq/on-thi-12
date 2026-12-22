@@ -11064,6 +11064,7 @@
       let _fbSyncStatus = 'Đang kết nối Firebase...';
       let _fbConsecutiveFailures = 0;
       let _fbLastOkAt = 0;
+      let _fbRateLimitedUntil = 0;
       let _fbFetching = false;
 
       function toSafeDocId(raw) {
@@ -11098,6 +11099,7 @@
       }
 
       async function fsUpsertDoc(collection, docId, dataObj) {
+        if (Date.now() < _fbRateLimitedUntil) return false;
         const safeId = toSafeDocId(docId);
         const url = `${FIRESTORE_BASE}/${collection}/${encodeURIComponent(safeId)}?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
         const fields = {};
@@ -11112,6 +11114,11 @@
             body: JSON.stringify({ fields })
           });
           if (!resp.ok) {
+            if (resp.status === 429) {
+              _fbRateLimitedUntil = Date.now() + 25000;
+              _fbSyncStatus = 'Firebase tạm giới hạn lượt truy cập (HTTP 429) — đợi vài giây...';
+              return false;
+            }
             if (!isEphemeral && document.visibilityState !== 'hidden') {
               _fbConsecutiveFailures += 1;
               if ((resp.status >= 400 && resp.status < 500) || _fbConsecutiveFailures >= 3) {
@@ -11138,8 +11145,14 @@
       }
 
       async function fsListCollection(collection) {
-        const url = `${FIRESTORE_BASE}/${collection}?pageSize=200&key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+        if (Date.now() < _fbRateLimitedUntil) throw new Error('HTTP 429');
+        const url = `${FIRESTORE_BASE}/${collection}?pageSize=100&key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
         const resp = await fetch(url);
+        if (resp.status === 429) {
+          _fbRateLimitedUntil = Date.now() + 25000;
+          _fbSyncStatus = 'Firebase tạm giới hạn lượt truy cập (HTTP 429) — đợi vài giây...';
+          throw new Error('HTTP 429');
+        }
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const json = await resp.json();
         const docs = Array.isArray(json.documents) ? json.documents : [];
@@ -11150,10 +11163,16 @@
       }
 
       async function fsGetDoc(collection, docId) {
+        if (Date.now() < _fbRateLimitedUntil) throw new Error('HTTP 429');
         const safeId = toSafeDocId(docId);
         const url = `${FIRESTORE_BASE}/${collection}/${encodeURIComponent(safeId)}?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
         const resp = await fetch(url);
         if (resp.status === 404) return null;
+        if (resp.status === 429) {
+          _fbRateLimitedUntil = Date.now() + 25000;
+          _fbSyncStatus = 'Firebase tạm giới hạn lượt truy cập (HTTP 429) — đợi vài giây...';
+          throw new Error('HTTP 429');
+        }
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const json = await resp.json();
         return fsDecodeFields(json.fields);
@@ -11267,7 +11286,9 @@
           if (document.visibilityState !== 'hidden') {
             _fbConsecutiveFailures += 1;
             const isHttpAuth = /HTTP\s*4\d\d/.test(String(err?.message || ''));
-            if (isHttpAuth || (_fbConsecutiveFailures >= 3 && Date.now() - _fbLastOkAt > 10000)) {
+            if (/429/.test(String(err?.message || ''))) {
+              _fbSyncStatus = 'Firebase tạm giới hạn lượt truy cập (HTTP 429) — đợi vài giây...';
+            } else if (isHttpAuth || (_fbConsecutiveFailures >= 3 && Date.now() - _fbLastOkAt > 10000)) {
               _fbSyncStatus = `Không đọc được Firebase (${err.message || err}) — kiểm tra Firestore Rules`;
             }
           }
@@ -15518,6 +15539,10 @@ Bài:${draft.slice(0, 700)}`;
             <div class="subject-toolbar">
               <h2 id="subject-heading">Danh sách môn học <span>${SUBJECTS.length}</span></h2>
               <div class="subject-toolbar-actions">
+                <button type="button" id="checkInvitesManualBtn" class="inline-flex items-center gap-1.5 rounded-[14px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-300 font-bold text-sm px-3.5 py-2.5 shadow-sm transition cursor-pointer" title="Tải lại lời mời vào phòng">
+                  <i data-lucide="bell" class="w-4 h-4"></i>
+                  <span>Lời mời</span>
+                </button>
                 <button type="button" id="openStudyRoomBtn" class="home-room-btn">
                   <i data-lucide="plus-square"></i>
                   <span>Tạo phòng</span>
@@ -20189,6 +20214,12 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
 
       function bindViewEvents() {
         document.getElementById('openStudyRoomBtn')?.addEventListener('click', () => openStudyRoomModal('menu'));
+        document.getElementById('checkInvitesManualBtn')?.addEventListener('click', async () => {
+          const btn = document.getElementById('checkInvitesManualBtn');
+          if (btn) btn.classList.add('opacity-70');
+          await checkIncomingStudyInvites(true);
+          if (btn) btn.classList.remove('opacity-70');
+        });
         document.getElementById('studyRoomLeaveBtn')?.addEventListener('click', () => leaveCurrentStudyRoom());
         document.getElementById('studyRoomRefreshBtn')?.addEventListener('click', () => refreshActiveStudyRoom());
         document.getElementById('studyRoomFabInviteBtn')?.addEventListener('click', () => openStudyInviteModal());
@@ -21882,7 +21913,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         });
       }
 
-      async function checkIncomingStudyInvites() {
+      async function checkIncomingStudyInvites(manual = false) {
         const me = getRoomMe();
         const now = Date.now();
         const candidates = [];
@@ -21905,7 +21936,11 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
 
         candidates.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
         const nextInv = candidates.find((inv) => !_studyDismissedInvites.has(inv.inviteId));
-        if (nextInv) showStudyRoomInviteToast(nextInv);
+        if (nextInv) {
+          showStudyRoomInviteToast(nextInv);
+        } else if (manual) {
+          showToast('Chưa có lời mời nào mới');
+        }
       }
 
       // ---- Chat thu gọn trong phòng ----
@@ -23940,36 +23975,38 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
 
         if (_rtcSignalTimer) clearInterval(_rtcSignalTimer);
         _rtcSignalTimer = setInterval(() => {
+          if (document.visibilityState === 'hidden' || Date.now() < _fbRateLimitedUntil) return;
           if ((state.view === 'room-lobby' || state.view === 'room-exam') && state.studyRoomId) {
             pollRtcSignaling();
             sampleRemoteSpeakingLevels();
           }
-        }, 2200);
+        }, 2000);
         setInterval(() => {
           if (state.view === 'room-lobby' && _rtcPeers.size > 0) sampleRemoteSpeakingLevels();
-        }, 120);
+        }, 150);
 
+        // Chỉ gửi tín hiệu online 1 lần khi mở web (và khi người dùng bấm thủ công), không tự động spam Firebase
+        if (_studyPresenceTimer) { clearInterval(_studyPresenceTimer); _studyPresenceTimer = null; }
         sendStudyPresenceHeartbeat();
-        if (_studyPresenceTimer) clearInterval(_studyPresenceTimer);
-        _studyPresenceTimer = setInterval(sendStudyPresenceHeartbeat, 15000);
 
+        let _studyPollTick = 0;
         if (_studyRoomPollTimer) clearInterval(_studyRoomPollTimer);
         _studyRoomPollTimer = setInterval(() => {
-          checkIncomingStudyInvites();
+          if (document.visibilityState === 'hidden' || Date.now() < _fbRateLimitedUntil) return;
+          _studyPollTick += 1;
           const modalOpen = !document.getElementById('studyRoomModal')?.classList.contains('hidden');
           if (modalOpen && _studyRoomModalMode === 'join') {
             loadAndRenderJoinRooms();
           }
           if ((state.view === 'room-lobby' || state.view === 'room-exam') && state.studyRoomId) {
-            hostRoomHeartbeat();
+            if (_studyPollTick % 2 === 0) hostRoomHeartbeat();
             refreshActiveStudyRoom();
             if (state.view === 'room-lobby') {
               pollRoomChatMessages();
               pollRoomEmojis();
             }
           }
-        }, 2500);
-        checkIncomingStudyInvites();
+        }, 5500);
       }
 
       function init() {
@@ -24111,10 +24148,10 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
   <div id="studyInviteModal" class="modal-overlay hidden fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
     <div class="modal-panel w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2.5">
           <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Mời người tham gia</h2>
-          <button type="button" id="studyInviteRefreshBtn" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Làm mới
+          <button type="button" id="studyInviteRefreshBtn" class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold px-3 py-1.5 shadow-sm transition cursor-pointer">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tải lại online
           </button>
         </div>
         <button type="button" id="closeStudyInviteModalBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Đóng">
