@@ -1907,7 +1907,34 @@
       .single-q-enter { animation: none; }
     }
 
+  
+    /* Vocab double-tap hint & pronunciation modal */
+    .vocab-word-item {
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+    }
+    .vocab-word-item:active { transform: scale(0.985); }
+    .vocab-word-item.en-vocab-hint-glow {
+      position: relative;
+      z-index: 30;
+      border-color: #38bdf8 !important;
+      background: linear-gradient(135deg, #e0f2fe, #bae6fd) !important;
+      color: #0c4a6e !important;
+      box-shadow: 0 8px 22px rgba(14, 165, 233, 0.42), 0 0 0 3px rgba(56, 189, 248, 0.25);
+      animation: enHintFloat 1.8s ease-in-out infinite;
+    }
+    .dark .vocab-word-item.en-vocab-hint-glow {
+      background: linear-gradient(135deg, #075985, #0369a1) !important;
+      color: #f0f9ff !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .vocab-word-item.en-vocab-hint-glow { animation: none; }
+    }
+
   </style>
+  <script src="./tts-engine.js" defer></script>
 </head>
 <body class="text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
   <div id="scrollProgressBar" aria-hidden="true"></div>
@@ -15799,6 +15826,446 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         `;
       }
 
+      const EN_VOCAB_IPA = {
+        'admire': '/ədˈmaɪə(r)/',
+        'account': '/əˈkaʊnt/',
+        'achievement': '/əˈtʃiːvmənt/',
+        'adopt': '/əˈdɒpt/',
+        'ambitious': '/æmˈbɪʃəs/',
+        'animated': '/ˈænɪmeɪtɪd/',
+        'army': '/ˈɑːmi/',
+        'attend': '/əˈtend/',
+        'battle': '/ˈbætl/',
+        'biography': '/baɪˈɒɡrəfi/',
+        'biological': '/ˌbaɪəˈlɒdʒɪkl/',
+        'bond': '/bɒnd/',
+        'cancer': '/ˈkænsə(r)/',
+        'carry out': '/ˈkæri aʊt/',
+        'childhood': '/ˈtʃaɪldhʊd/',
+        'creative': '/kriˈeɪtɪv/',
+        'cutting-edge': '/ˌkʌtɪŋ ˈedʒ/',
+        'dedication': '/ˌdedɪˈkeɪʃn/',
+        'defeat': '/dɪˈfiːt/',
+        'determination': '/dɪˌtɜːmɪˈneɪʃn/',
+        'devote (sth to)': '/dɪˈvəʊt tə/',
+        'diagnose (with)': '/ˌdaɪəɡˈnəʊz wɪð/',
+        'diary': '/ˈdaɪəri/',
+        'drop out (of)': '/drɒp aʊt əv/',
+        'duty': '/ˈdjuːti/',
+        'enemy': '/ˈenəmi/',
+        'field hospital': '/ˈfiːld ˌhɒspɪtl/',
+        'genius': '/ˈdʒiːniəs/',
+        'hero': '/ˈhɪərəʊ/',
+        'impressive': '/ɪmˈpresɪv/',
+        'marriage': '/ˈmærɪdʒ/',
+        'military': '/ˈmɪlətri/',
+        'operate (on)': '/ˈɒpəreɪt ɒn/',
+        'pass away': '/pɑːs əˈweɪ/',
+        'perseverance': '/ˌpɜːsɪˈvɪərəns/',
+        'resign': '/rɪˈzaɪn/',
+        'resistance war': '/rɪˈzɪstəns wɔː(r)/',
+        'rule': '/ruːl/',
+        'soldier': '/ˈsəʊldʒə(r)/',
+        'surgeon': '/ˈsɜːdʒən/',
+        'visionary': '/ˈvɪʒənri/',
+        'volunteer': '/ˌvɒlənˈtɪə(r)/',
+        'youth': '/juːθ/',
+        'anxiety': '/æŋˈzaɪəti/',
+        'appreciate': '/əˈpriːʃieɪt/',
+        'autograph': '/ˈɔːtəɡrɑːf/',
+        'bamboo dancing': '/ˌbæmˈbuː ˈdɑːnsɪŋ/',
+        'barrier': '/ˈbæriə(r)/',
+        'belief': '/bɪˈliːf/',
+        'blend': '/blend/',
+        'booth / stall': '/buːð/ • /stɔːl/',
+        'captivate': '/ˈkæptɪveɪt/',
+        'characteristic': '/ˌkærəktəˈrɪstɪk/',
+        'confusion': '/kənˈfjuːʒn/',
+        'cross-cultural': '/ˌkrɒs ˈkʌltʃərəl/',
+        'cuisine': '/kwɪˈziːn/',
+        'cultural diversity': '/ˈkʌltʃərəl daɪˈvɜːsəti/',
+        'culture shock': '/ˈkʌltʃə ʃɒk/',
+        'custom': '/ˈkʌstəm/',
+        'diverse': '/daɪˈvɜːs/',
+        'element': '/ˈelɪmənt/',
+        'extracurricular': '/ˌekstrəkəˈrɪkjələ(r)/',
+        'festivity / festival': '/feˈstɪvəti/ • /ˈfestɪvl/',
+        'globalisation': '/ˌɡləʊbəlaɪˈzeɪʃn/',
+        'identity': '/aɪˈdentəti/',
+        'illegal': '/ɪˈliːɡl/',
+        'insulting': '/ɪnˈsʌltɪŋ/',
+        'interact (with)': '/ˌɪntərˈækt wɪð/',
+        'keep up with': '/kiːp ʌp wɪð/',
+        'mystery': '/ˈmɪstri/',
+        'open mind': '/ˌəʊpən ˈmaɪnd/',
+        'origin': '/ˈɒrɪdʒɪn/',
+        'popularity': '/ˌpɒpjuˈlærəti/',
+        'promote': '/prəˈməʊt/',
+        'reflect': '/rɪˈflekt/',
+        'separate': '/ˈseprət/ (adj) • /ˈsepəreɪt/ (v)',
+        'specialty': '/ˈspeʃəlti/',
+        'spicy': '/ˈspaɪsi/',
+        'taste / tasty': '/teɪst/ • /ˈteɪsti/',
+        'tradition': '/trəˈdɪʃn/',
+        'trend': '/trend/',
+        'tug of war': '/ˌtʌɡ əv ˈwɔː(r)/',
+        'unfamiliar': '/ˌʌnfəˈmɪliə(r)/',
+        'awareness': '/əˈweənəs/',
+        'carbon footprint': '/ˌkɑːbən ˈfʊtprɪnt/',
+        'cardboard': '/ˈkɑːdbɔːd/',
+        'clean up': '/kliːn ʌp/',
+        'compost': '/ˈkɒmpɒst/',
+        'container': '/kənˈteɪnə(r)/',
+        'contaminated': '/kənˈtæmɪneɪtɪd/',
+        'decompose': '/ˌdiːkəmˈpəʊz/',
+        'eco-friendly': '/ˌiːkəʊ ˈfrendli/',
+        'ecotourism': '/ˈiːkəʊtʊərɪzəm/',
+        'efficiently': '/ɪˈfɪʃntli/',
+        'emission': '/ɪˈmɪʃn/',
+        'fruit peel': '/ˈfruːt piːl/',
+        'household waste': '/ˈhaʊshəʊld weɪst/',
+        'landfill': '/ˈlændfɪl/',
+        'layer': '/ˈleɪə(r)/',
+        'leftover': '/ˈleftəʊvə(r)/',
+        'packaging': '/ˈpækɪdʒɪŋ/',
+        'pile': '/paɪl/',
+        'recyclable': '/ˌriːˈsaɪkləbl/',
+        'recycle': '/ˌriːˈsaɪkl/',
+        'release': '/rɪˈliːs/',
+        'resource': '/rɪˈsɔːs/',
+        'reusable': '/ˌriːˈjuːzəbl/',
+        'reuse': '/ˌriːˈjuːz/',
+        'rinse out': '/rɪns aʊt/',
+        'single-use': '/ˌsɪŋɡl ˈjuːs/',
+        'sort': '/sɔːt/',
+        'sustainable': '/səˈsteɪnəbl/',
+        'waste': '/weɪst/',
+        'afford': '/əˈfɔːd/',
+        'affordable': '/əˈfɔːdəbl/',
+        'architecture': '/ˈɑːkɪtektʃə(r)/',
+        'coastal': '/ˈkəʊstl/',
+        'colonial': '/kəˈləʊniəl/',
+        'comfortable': '/ˈkʌmftəbl/',
+        'complain / complaint': '/kəmˈpleɪn/ • /kəmˈpleɪnt/',
+        'concern': '/kənˈsɜːn/',
+        'convenient': '/kənˈviːniənt/',
+        'crowded': '/ˈkraʊdɪd/',
+        'decrease': '/dɪˈkriːs/ (v) • /ˈdiːkriːs/ (n)',
+        'expand': '/ɪkˈspænd/',
+        'facility': '/fəˈsɪləti/',
+        'go up': '/ɡəʊ ʌp/',
+        'gradually': '/ˈɡrædʒuəli/',
+        'high-rise': '/ˈhaɪ raɪz/',
+        'housing': '/ˈhaʊzɪŋ/',
+        'immigrant': '/ˈɪmɪɡrənt/',
+        'increase': '/ɪnˈkriːs/ (v) • /ˈɪŋkriːs/ (n)',
+        'infrastructure': '/ˈɪnfrəstrʌktʃə(r)/',
+        'inhabitant': '/ɪnˈhæbɪtənt/',
+        'leisure activity': '/ˈleʒə ækˈtɪvəti/',
+        'low-rise': '/ˈləʊ raɪz/',
+        'modernise': '/ˈmɒdənaɪz/',
+        'neighbourhood': '/ˈneɪbəhʊd/',
+        'proportion': '/prəˈpɔːʃn/',
+        'rapidly': '/ˈræpɪdli/',
+        'reliable': '/rɪˈlaɪəbl/',
+        'resident': '/ˈrezɪdənt/',
+        'rural': '/ˈrʊərəl/',
+        'rush hour': '/ˈrʌʃ aʊə(r)/',
+        'seek': '/siːk/',
+        'skyscraper': '/ˈskaɪskreɪpə(r)/',
+        'statistics': '/stəˈtɪstɪks/',
+        'steadily': '/ˈstedɪli/',
+        'traffic jam': '/ˈtræfɪk dʒæm/',
+        'unemployment': '/ˌʌnɪmˈplɔɪmənt/',
+        'urban planner': '/ˌɜːbən ˈplænə(r)/',
+        'urbanisation': '/ˌɜːbənaɪˈzeɪʃn/'
+      };
+
+      function normalizeSpokenVocab(raw) {
+        return String(raw || '')
+          .replace(/\bsth\b/gi, 'something')
+          .replace(/[()]/g, ' ')
+          .replace(/\s*\/\s*/g, ', ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      let _vocabAudioEl = null;
+
+      function setVocabAudioStatus(msg, isError = false) {
+        const el = document.getElementById('vocabAudioStatus');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = isError
+          ? 'text-[11px] font-semibold text-amber-600 dark:text-amber-400'
+          : 'text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold';
+      }
+
+      function stopVocabAudio() {
+        if (window.OnThiTTS && typeof window.OnThiTTS.stop === 'function') {
+          window.OnThiTTS.stop();
+        }
+        if (_vocabAudioEl) {
+          try { _vocabAudioEl.pause(); _vocabAudioEl.src = ''; } catch (_) {}
+          _vocabAudioEl = null;
+        }
+        if (window.speechSynthesis) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+      }
+
+      function speakWithSpeechSynthesis(clean, rate) {
+        if (!('speechSynthesis' in window)) {
+          setVocabAudioStatus('Khung xem trước hiện chặn âm thanh — hãy mở file trên trình duyệt/GitHub Pages để nghe.', true);
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          if (window.speechSynthesis.resume) window.speechSynthesis.resume();
+          const utter = new SpeechSynthesisUtterance(clean);
+          utter.lang = 'en-GB';
+          utter.rate = rate;
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const picked = voices.find((v) => /^en[-_]GB/i.test(v.lang)) || voices.find((v) => /^en[-_]US/i.test(v.lang)) || voices.find((v) => /^en/i.test(v.lang));
+          if (picked) utter.voice = picked;
+          utter.onstart = () => setVocabAudioStatus(`Đang phát (${String(rate).replace('.', ',')}×)...`);
+          utter.onend = () => setVocabAudioStatus(`Đã phát xong (${String(rate).replace('.', ',')}×)`);
+          utter.onerror = () => setVocabAudioStatus('Khung xem trước không hỗ trợ giọng đọc — mở trên trình duyệt ngoài để nghe nhé.', true);
+          window.speechSynthesis.speak(utter);
+        } catch (_) {
+          setVocabAudioStatus('Không phát được âm thanh trong khung xem trước này.', true);
+        }
+      }
+
+      function speakEnglishVocab(word, rate = 0.75) {
+        const clean = normalizeSpokenVocab(word);
+        if (!clean) return;
+        if (window.OnThiTTS && typeof window.OnThiTTS.play === 'function') {
+          window.OnThiTTS.play(clean, {
+            rate,
+            onStatus: (msg, isErr) => setVocabAudioStatus(msg, isErr)
+          });
+          return;
+        }
+        stopVocabAudio();
+        setVocabAudioStatus(`Đang tải âm thanh (${String(rate).replace('.', ',')}×)...`);
+        try {
+          const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en-GB&client=tw-ob&q=${encodeURIComponent(clean)}`;
+          const audio = new Audio();
+          audio.preload = 'auto';
+          audio.crossOrigin = 'anonymous';
+          audio.src = url;
+          audio.playbackRate = rate;
+          if ('preservesPitch' in audio) audio.preservesPitch = true;
+          else if ('mozPreservesPitch' in audio) audio.mozPreservesPitch = true;
+          else if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
+          _vocabAudioEl = audio;
+          let fellBack = false;
+          const fallback = () => {
+            if (fellBack) return;
+            fellBack = true;
+            if (_vocabAudioEl === audio) _vocabAudioEl = null;
+            speakWithSpeechSynthesis(clean, rate);
+          };
+          audio.addEventListener('playing', () => {
+            audio.playbackRate = rate;
+            setVocabAudioStatus(`Đang phát (${String(rate).replace('.', ',')}×)...`);
+          });
+          audio.addEventListener('ended', () => {
+            setVocabAudioStatus(`Đã phát xong (${String(rate).replace('.', ',')}×)`);
+          });
+          audio.addEventListener('error', fallback);
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') p.catch(fallback);
+        } catch (_) {
+          speakWithSpeechSynthesis(clean, rate);
+        }
+      }
+
+      function closeVocabDetailModal() {
+        const existing = document.getElementById('vocabDetailModal');
+        if (existing) existing.remove();
+        stopVocabAudio();
+      }
+
+      function openVocabDetailModal(word, pos, vi, unit) {
+        closeVocabDetailModal();
+        const ipa = EN_VOCAB_IPA[word] || '';
+        const wrap = document.createElement('div');
+        wrap.id = 'vocabDetailModal';
+        wrap.className = 'exam-overlay-backdrop flex items-center justify-center p-4';
+        wrap.setAttribute('role', 'dialog');
+        wrap.setAttribute('aria-modal', 'true');
+        wrap.setAttribute('aria-label', `Phát âm và nghĩa của ${word}`);
+        wrap.innerHTML = `
+          <div class="w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-5 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded-md bg-white/20 text-[11px] font-extrabold shrink-0">${escapeHtml(unit || 'Từ vựng')}</span>
+                <span class="text-xs font-bold text-emerald-100 truncate">Phát âm chuẩn • Tốc độ 0,75×</span>
+              </div>
+              <button type="button" id="vocabModalCloseBtn" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0" aria-label="Đóng">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="p-5 space-y-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-2xl font-black text-slate-900 dark:text-white tracking-tight break-words">${escapeHtml(word)}</div>
+                  <div class="mt-1 flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">${escapeHtml(pos)}</span>
+                    ${ipa ? `<span class="font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-300">${escapeHtml(ipa)}</span>` : ''}
+                  </div>
+                </div>
+                <button type="button" id="vocabReplayBtn" class="shrink-0 min-h-[44px] px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-md transition-all" aria-label="Đọc lại tốc độ 0,75x">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                  <span>Đọc lại</span>
+                </button>
+              </div>
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-1">
+                <div class="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Nghĩa từ điển</div>
+                <div class="text-base font-bold text-slate-900 dark:text-slate-100 leading-relaxed">${escapeHtml(vi)}</div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                  <span>Âm thanh gốc: <strong class="text-slate-700 dark:text-slate-200">0,75×</strong> (chậm rõ dễ nghe)</span>
+                  <div class="flex items-center gap-3">
+                    <button type="button" id="vocabNormalSpeedBtn" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Nghe 1,0×</button>
+                    <button type="button" id="vocabDownloadAudioBtn" class="font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Tải MP3</button>
+                  </div>
+                </div>
+                <div id="vocabAudioStatus" class="text-[11px] text-slate-400">Sẵn sàng phát âm</div>
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(wrap);
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons({ attrs: { width: '16', height: '16' } });
+        }
+        wrap.addEventListener('click', closeVocabDetailModal);
+        document.getElementById('vocabModalCloseBtn')?.addEventListener('click', closeVocabDetailModal);
+        document.getElementById('vocabReplayBtn')?.addEventListener('click', () => speakEnglishVocab(word, 0.75));
+        document.getElementById('vocabNormalSpeedBtn')?.addEventListener('click', () => speakEnglishVocab(word, 1.0));
+        document.getElementById('vocabDownloadAudioBtn')?.addEventListener('click', () => {
+          if (window.OnThiTTS && typeof window.OnThiTTS.downloadSentenceAudio === 'function') {
+            window.OnThiTTS.downloadSentenceAudio(word);
+          } else {
+            const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en-GB&client=tw-ob&q=${encodeURIComponent(normalizeSpokenVocab(word))}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+          }
+        });
+        // Auto-play at 0.75x as base pronunciation audio
+        speakEnglishVocab(word, 0.75);
+      }
+
+      let _vocabHintHideTimer = null;
+      let _vocabHintTipEl = null;
+      let _vocabHintGlowEl = null;
+      let _vocabHintObserver = null;
+      let _vocabHintShowing = false;
+      let _vocabHintInView = false;
+
+      function clearVocabHint() {
+        if (_vocabHintHideTimer) { clearTimeout(_vocabHintHideTimer); _vocabHintHideTimer = null; }
+        if (_vocabHintGlowEl) { _vocabHintGlowEl.classList.remove('en-vocab-hint-glow'); _vocabHintGlowEl = null; }
+        if (_vocabHintTipEl) { _vocabHintTipEl.remove(); _vocabHintTipEl = null; }
+        _vocabHintShowing = false;
+      }
+
+      function showVocabDoubleTapHint() {
+        const card = document.getElementById('enVocabSectionCard');
+        if (!card || _vocabHintShowing) return;
+        const firstWord = card.querySelector('.vocab-word-item');
+        if (!firstWord) return;
+        clearVocabHint();
+        _vocabHintShowing = true;
+        _vocabHintGlowEl = firstWord;
+        firstWord.classList.add('en-vocab-hint-glow');
+
+        const tip = document.createElement('div');
+        tip.className = 'en-hint-tooltip';
+        tip.textContent = 'Bấm 2 lần vào từ để xem phát âm & nghe đọc 0,75×';
+        document.body.appendChild(tip);
+        _vocabHintTipEl = tip;
+
+        const positionTip = () => {
+          if (!_vocabHintTipEl || !_vocabHintGlowEl || !document.body.contains(_vocabHintGlowEl)) {
+            clearVocabHint();
+            return;
+          }
+          const wr = _vocabHintGlowEl.getBoundingClientRect();
+          const tr = _vocabHintTipEl.getBoundingClientRect();
+          const left = Math.max(12, Math.min(window.innerWidth - tr.width - 12, wr.left + wr.width / 2 - tr.width / 2));
+          const top = Math.max(12, wr.top - tr.height - 12);
+          _vocabHintTipEl.style.left = `${left}px`;
+          _vocabHintTipEl.style.top = `${top}px`;
+        };
+        positionTip();
+        const onScrollReposition = () => {
+          if (!_vocabHintShowing) return;
+          positionTip();
+        };
+        window.addEventListener('scroll', onScrollReposition, { passive: true, once: false });
+
+        _vocabHintHideTimer = setTimeout(() => {
+          window.removeEventListener('scroll', onScrollReposition);
+          clearVocabHint();
+        }, 5000);
+      }
+
+      let _synAntHintTimer = null;
+      let _synAntHintTipEl = null;
+      let _synAntHintGlowEl = null;
+      let _synAntHintObserver = null;
+      let _synAntHintShowing = false;
+      let _synAntHintInView = false;
+
+      function clearSynAntHint() {
+        if (_synAntHintTimer) { clearTimeout(_synAntHintTimer); _synAntHintTimer = null; }
+        if (_synAntHintGlowEl) { _synAntHintGlowEl.classList.remove('en-vocab-hint-glow'); _synAntHintGlowEl = null; }
+        if (_synAntHintTipEl) { _synAntHintTipEl.remove(); _synAntHintTipEl = null; }
+        _synAntHintShowing = false;
+      }
+
+      function showSynAntHint() {
+        const box = document.getElementById('enSynAntBox');
+        if (!box || _synAntHintShowing) return;
+        const firstChip = box.querySelector('.syn-ant-chip');
+        if (!firstChip) return;
+        clearSynAntHint();
+        _synAntHintShowing = true;
+        _synAntHintGlowEl = firstChip;
+        firstChip.classList.add('en-vocab-hint-glow');
+
+        const tip = document.createElement('div');
+        tip.className = 'en-hint-tooltip';
+        tip.textContent = 'Bấm 2 lần vào từ bất kỳ để dịch nghĩa';
+        document.body.appendChild(tip);
+        _synAntHintTipEl = tip;
+
+        const positionTip = () => {
+          if (!_synAntHintTipEl || !_synAntHintGlowEl || !document.body.contains(_synAntHintGlowEl)) {
+            clearSynAntHint();
+            return;
+          }
+          const wr = _synAntHintGlowEl.getBoundingClientRect();
+          const tr = _synAntHintTipEl.getBoundingClientRect();
+          const left = Math.max(12, Math.min(window.innerWidth - tr.width - 12, wr.left + wr.width / 2 - tr.width / 2));
+          const top = Math.max(12, wr.top - tr.height - 12);
+          _synAntHintTipEl.style.left = `${left}px`;
+          _synAntHintTipEl.style.top = `${top}px`;
+        };
+        positionTip();
+        const onScrollPos = () => { if (_synAntHintShowing) positionTip(); };
+        window.addEventListener('scroll', onScrollPos, { passive: true });
+
+        _synAntHintTimer = setTimeout(() => {
+          window.removeEventListener('scroll', onScrollPos);
+          clearSynAntHint();
+        }, 5000);
+      }
+
       const EN_THEORY_TOPICS = [
         { id: 'all', label: 'Tất cả chuyên đề', sub: 'Xem toàn bộ 8 chuyên đề lý thuyết & từ vựng' },
         { id: 'tenses', label: 'Chia thì & Bị động', sub: '9 thì cốt lõi, điều kiện, bị động, V-ing / to V' },
@@ -16281,28 +16748,43 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                   </ul>
                 </div>
               </div>
-              <div class="rounded-xl border border-indigo-200/70 dark:border-indigo-900/60 bg-indigo-50/40 dark:bg-indigo-950/20 p-3.5 space-y-2">
-                <div class="text-xs font-extrabold uppercase text-indigo-700 dark:text-indigo-300">Kho Đồng nghĩa (≈) &amp; Trái nghĩa (≠) tần suất cao (THPTQG)</div>
-                <div class="flex flex-wrap gap-1.5 text-xs recall-target">
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">crucial ≈ essential / vital</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">ubiquitous ≈ commonplace</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">genuine ≈ sincere / authentic</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">tirelessly ≈ diligently</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">sensible ≈ reasonable</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">rewarding ≈ satisfying</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">dominant ≈ leading / major</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">enhance ≈ improve / boost</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">rapid ≈ swift / fast</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">significant ≈ considerable</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">worsen ≠ improve</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">lower ≠ increase / raise</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">contaminated ≠ unspoiled / pure</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">flexibility ≠ rigidity</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">mandatory ≠ optional</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">temporary ≠ permanent</span>
-                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">preserve ≠ destroy / harm</span>
+              <div id="enSynAntBox" class="en-lookup-scope rounded-xl border border-indigo-200/70 dark:border-indigo-900/60 bg-indigo-50/40 dark:bg-indigo-950/20 p-3.5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-xs font-extrabold uppercase text-indigo-700 dark:text-indigo-300">Kho Đồng nghĩa (≈) &amp; Trái nghĩa (≠) Unit 1–4 &amp; THPTQG</div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">Bấm 2 lần vào từ để dịch</span>
                 </div>
-              </div>
+                <div class="space-y-3">
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">Unit 1 • Life stories we admire</div>
+                    <div class="flex flex-wrap gap-1.5 text-xs recall-target">
+                      <span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">admire ≈ look up to / respect</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">admire ≠ look down on / despise</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">devote ≈ dedicate / commit</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">achievement ≈ accomplishment / success</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">determined ≈ resolute / persistent</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">determined ≠ hesitant / uncertain</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">impressive ≈ remarkable / striking</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">impressive ≠ ordinary / unimpressive</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">pass away ≈ die</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">drop out ≈ quit / withdraw</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">defeat ≈ beat / overcome</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">defeat ≠ lose to / surrender</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">creative ≈ innovative / imaginative</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">visionary ≈ far-sighted</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-extrabold text-violet-700 dark:text-violet-300">Unit 2 • A multicultural world</div>
+                    <div class="flex flex-wrap gap-1.5 text-xs recall-target">
+                      <span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">diverse ≈ varied / different</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">diverse ≠ uniform / identical</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">appreciate ≈ value / cherish</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">appreciate ≠ underestimate / ignore</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">captivate ≈ fascinate / attract</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">captivate ≠ bore / repel</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">preserve ≈ maintain / conserve</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">preserve ≠ destroy / harm</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">blend ≈ mix / combine / merge</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">blend ≠ separate / divide</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">unfamiliar ≈ strange / unknown</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">unfamiliar ≠ familiar / well-known</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">insulting ≈ offensive / rude</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">insulting ≠ polite / respectful</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">promote ≈ boost / encourage</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">promote ≠ discourage / hinder</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">Unit 3 • Green living</div>
+                    <div class="flex flex-wrap gap-1.5 text-xs recall-target">
+                      <span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">eco-friendly ≈ green / sustainable</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">eco-friendly ≠ harmful / polluting</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">contaminated ≈ polluted / tainted</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">contaminated ≠ unspoiled / pure / clean</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">decompose ≈ decay / break down</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">cut down on ≈ reduce / decrease</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">cut down on ≠ increase / raise</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">efficient ≈ effective / productive</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">efficient ≠ inefficient / wasteful</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">release ≈ emit / discharge</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">release ≠ absorb / retain</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">awareness ≈ consciousness / understanding</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">awareness ≠ ignorance</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">throw away ≈ discard / dispose of</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">throw away ≠ keep / reuse</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-extrabold text-amber-700 dark:text-amber-300">Unit 4 • Urbanisation</div>
+                    <div class="flex flex-wrap gap-1.5 text-xs recall-target">
+                      <span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">rapid ≈ swift / fast / quick</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">rapid ≠ slow / gradual</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">expand ≈ widen / enlarge / grow</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">expand ≠ shrink / contract</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">decrease ≈ decline / drop / fall</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">decrease ≠ increase / rise / go up</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">affordable ≈ reasonable / inexpensive</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">affordable ≠ expensive / unaffordable</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">reliable ≈ dependable / trustworthy</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">reliable ≠ unreliable</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">crowded ≈ packed / congested</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">crowded ≠ deserted / empty</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">convenient ≈ handy / accessible</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">convenient ≠ inconvenient</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">concern ≈ worry / anxiety</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">rural ≠ urban</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">worsen ≠ improve / enhance</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-extrabold text-sky-700 dark:text-sky-300">THPTQG tần suất cao (Mở rộng)</div>
+                    <div class="flex flex-wrap gap-1.5 text-xs recall-target">
+                      <span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">crucial ≈ essential / vital</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">ubiquitous ≈ commonplace</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">genuine ≈ sincere / authentic</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">tirelessly ≈ diligently</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">sensible ≈ reasonable</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">rewarding ≈ satisfying</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">dominant ≈ leading / major</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">significant ≈ considerable</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">flexibility ≠ rigidity</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">mandatory ≠ optional</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">temporary ≠ permanent</span><span class="syn-ant-chip px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer">lower ≠ increase / raise</span>
+                    </div>
+                  </div>
+                </div>              </div>
             </div>
           </article>
         ` : '';
@@ -16512,7 +16994,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         ];
 
         const vocab14Html = show('vocab14') ? `
-          <article class="en-theory-card">
+          <article id="enVocabSectionCard" class="en-theory-card">
             <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center"><i data-lucide="book-open-check" class="w-4 h-4"></i></span>
@@ -16536,7 +17018,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                     </div>
                     <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
                       ${u.words.map(([w, pos, vi]) => `
-                        <div class="flex items-baseline justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
+                        <div class="vocab-word-item flex items-baseline justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-emerald-400 dark:hover:border-emerald-600" data-vocab-word="${escapeHtml(w)}" data-vocab-pos="${escapeHtml(pos)}" data-vocab-vi="${escapeHtml(vi)}" data-vocab-unit="${escapeHtml(u.unit)}">
                           <span class="font-bold text-slate-900 dark:text-slate-100 shrink-0">${escapeHtml(w)} <span class="font-normal text-[10px] text-slate-500 dark:text-slate-400">(${escapeHtml(pos)})</span></span>
                           <span class="text-right text-slate-600 dark:text-slate-300 recall-target">${escapeHtml(vi)}</span>
                         </div>
@@ -16601,7 +17083,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                 </div>
               </div>
             </div>
-            <div class="space-y-5 ${hideMode ? 'en-recall-blur' : ''}">
+            <div class="en-lookup-scope space-y-5 ${hideMode ? 'en-recall-blur' : ''}">
               ${tensesHtml}${transformHtml}${articlesHtml}${conjHtml}${phrasalHtml}${relativeHtml}${readingHtml}${vocab14Html}
             </div>
             ${state.enTheoryPickerOpen ? `
@@ -18164,6 +18646,92 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             }
           }));
         }
+        if (_vocabHintObserver) { try { _vocabHintObserver.disconnect(); } catch (_) {} _vocabHintObserver = null; }
+        clearVocabHint();
+        _vocabHintInView = false;
+        const vocabCard = document.getElementById('enVocabSectionCard');
+        if (vocabCard) {
+          let lastVocabTap = { time: 0, el: null };
+          vocabCard.querySelectorAll('.vocab-word-item').forEach((el) => {
+            const triggerOpen = () => {
+              clearVocabHint();
+              openVocabDetailModal(
+                el.getAttribute('data-vocab-word') || '',
+                el.getAttribute('data-vocab-pos') || '',
+                el.getAttribute('data-vocab-vi') || '',
+                el.getAttribute('data-vocab-unit') || ''
+              );
+            };
+            el.addEventListener('dblclick', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              triggerOpen();
+            });
+            el.addEventListener('touchend', (e) => {
+              const now = Date.now();
+              if (lastVocabTap.el === el && (now - lastVocabTap.time) < 380) {
+                e.preventDefault();
+                e.stopPropagation();
+                lastVocabTap = { time: 0, el: null };
+                triggerOpen();
+              } else {
+                lastVocabTap = { time: now, el };
+              }
+            }, { passive: false });
+          });
+
+          if ('IntersectionObserver' in window) {
+            _vocabHintObserver = new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  if (!_vocabHintInView) {
+                    _vocabHintInView = true;
+                    showVocabDoubleTapHint();
+                  }
+                } else {
+                  _vocabHintInView = false;
+                }
+              });
+            }, { threshold: 0.15 });
+            _vocabHintObserver.observe(vocabCard);
+          } else {
+            showVocabDoubleTapHint();
+          }
+          // If already visible right when switching into the tab/topic, show immediately
+          const rect = vocabCard.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            _vocabHintInView = true;
+            setTimeout(showVocabDoubleTapHint, 60);
+          }
+        }
+        if (_synAntHintObserver) { try { _synAntHintObserver.disconnect(); } catch (_) {} _synAntHintObserver = null; }
+        clearSynAntHint();
+        _synAntHintInView = false;
+        const synAntBox = document.getElementById('enSynAntBox');
+        if (synAntBox) {
+          if ('IntersectionObserver' in window) {
+            _synAntHintObserver = new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  if (!_synAntHintInView) {
+                    _synAntHintInView = true;
+                    showSynAntHint();
+                  }
+                } else {
+                  _synAntHintInView = false;
+                }
+              });
+            }, { threshold: 0.15 });
+            _synAntHintObserver.observe(synAntBox);
+          } else {
+            showSynAntHint();
+          }
+          const sRect = synAntBox.getBoundingClientRect();
+          if (sRect.top < window.innerHeight && sRect.bottom > 0) {
+            _synAntHintInView = true;
+            setTimeout(showSynAntHint, 120);
+          }
+        }
         document.querySelectorAll('.recall-target').forEach((el) => el.addEventListener('click', () => { el.classList.toggle('is-peeked'); }));
         document.querySelectorAll('[data-pick-quiz-exam]').forEach((b) => b.addEventListener('click', () => {
           state.quizSelectedExamId = b.getAttribute('data-pick-quiz-exam');
@@ -18776,6 +19344,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
               }
             }
           }
+          if (e.key === 'Escape') closeVocabDetailModal();
           if (e.key === 'Escape' && (state.examNavOpen || state.submitConfirmOpen || state.materialPickerOpen || state.enTheoryPickerOpen || state.quizPickerOpen)) {
             state.examNavOpen = false;
             state.submitConfirmOpen = false;
