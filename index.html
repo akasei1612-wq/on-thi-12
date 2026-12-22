@@ -1747,6 +1747,166 @@
       82% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
       100% { opacity: 0; transform: translate(-50%, -52%) scale(0.96); }
     }
+
+    /* === ENGLISH THEORY MIND-MAP & ACTIVE RECALL === */
+    .en-theory-card {
+      border-radius: 1.25rem;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      box-shadow: 0 6px 20px -12px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .dark .en-theory-card {
+      border-color: #1e293b;
+      background: #0f172a;
+      box-shadow: 0 10px 26px -14px rgba(2, 6, 23, 0.55);
+    }
+    .en-formula-pill {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 0.55rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+    }
+    .dark .en-formula-pill {
+      background: rgba(49, 46, 129, 0.45);
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.45);
+    }
+    .en-recall-blur .recall-target {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.22s ease;
+    }
+    .en-recall-blur .recall-target:hover,
+    .en-recall-blur .recall-target.is-peeked {
+      filter: blur(0);
+      user-select: text;
+    }
+    .en-mind-hook {
+      border-left: 4px solid #f59e0b;
+      background: linear-gradient(90deg, rgba(254, 243, 199, 0.65), rgba(255, 251, 235, 0.25));
+      border-radius: 0 0.85rem 0.85rem 0;
+      padding: 0.65rem 0.9rem;
+    }
+    .dark .en-mind-hook {
+      background: linear-gradient(90deg, rgba(120, 53, 15, 0.35), rgba(15, 23, 42, 0.1));
+    }
+  
+    /* Floating 3D cylindrical exam roller picker */
+    .mat-3d-shell {
+      position: relative;
+      border-radius: 1.25rem;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: linear-gradient(145deg, rgba(255,255,255,0.96), rgba(241,245,249,0.92));
+      box-shadow: 0 14px 32px -16px rgba(15, 23, 42, 0.25), 0 2px 6px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255,255,255,0.9);
+      overflow: hidden;
+    }
+    .dark .mat-3d-shell {
+      border-color: rgba(71, 85, 105, 0.55);
+      background: linear-gradient(145deg, rgba(30,41,59,0.96), rgba(15,23,42,0.94));
+      box-shadow: 0 16px 36px -16px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(148,163,184,0.14);
+    }
+    .mat-3d-viewport {
+      position: relative;
+      height: 122px;
+      perspective: 900px;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .mat-3d-viewport:active { cursor: grabbing; }
+    .mat-3d-viewport::before,
+    .mat-3d-viewport::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0;
+      height: 36px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .mat-3d-viewport::before {
+      top: 0;
+      background: linear-gradient(to bottom, rgba(248,250,252,0.96), rgba(248,250,252,0));
+    }
+    .mat-3d-viewport::after {
+      bottom: 0;
+      background: linear-gradient(to top, rgba(241,245,249,0.96), rgba(241,245,249,0));
+    }
+    .dark .mat-3d-viewport::before {
+      background: linear-gradient(to bottom, rgba(24,33,47,0.96), rgba(24,33,47,0));
+    }
+    .dark .mat-3d-viewport::after {
+      background: linear-gradient(to top, rgba(15,23,42,0.96), rgba(15,23,42,0));
+    }
+    .mat-3d-center-band {
+      position: absolute;
+      left: 12px; right: 12px;
+      top: 50%;
+      height: 46px;
+      transform: translateY(-50%);
+      border-radius: 0.9rem;
+      border: 1px solid rgba(79, 70, 229, 0.28);
+      background: linear-gradient(90deg, rgba(79,70,229,0.08), rgba(99,102,241,0.04) 55%, rgba(79,70,229,0.08));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 4px 12px -8px rgba(79,70,229,0.4);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .dark .mat-3d-center-band {
+      border-color: rgba(129, 140, 248, 0.35);
+      background: linear-gradient(90deg, rgba(99,102,241,0.18), rgba(99,102,241,0.07) 55%, rgba(99,102,241,0.18));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 14px -8px rgba(0,0,0,0.5);
+    }
+    .mat-3d-drum {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      z-index: 2;
+    }
+    .mat-3d-item {
+      position: absolute;
+      left: 20px; right: 20px;
+      top: 50%;
+      height: 42px;
+      margin-top: -21px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 12px;
+      border-radius: 0.75rem;
+      will-change: transform, opacity;
+      pointer-events: none;
+      backface-visibility: hidden;
+    }
+    .mat-3d-item.is-snapping {
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mat-3d-item.is-snapping { transition: none; }
+    }
+
+    /* Single-question exam navigation bar */
+    @keyframes singleQEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .single-q-enter {
+      animation: singleQEnter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .single-q-enter { animation: none; }
+    }
+
   </style>
 </head>
 <body class="text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
@@ -12604,6 +12764,9 @@ Bài:${draft.slice(0, 700)}`;
         subjectId: null,
         selectedExamId: null,
         materialSection: 'all',
+        enMaterialTab: 'exams',
+        enTheoryTopic: 'all',
+        enTheoryHideMode: false,
         practiceSection: 'all',
         highlightAnswers: true,
         practiceP1: {},
@@ -12642,6 +12805,12 @@ Bài:${draft.slice(0, 700)}`;
         resultFilter: 'all',
         examNavOpen: false,
         submitConfirmOpen: false,
+        materialPickerOpen: false,
+        enTheoryPickerOpen: false,
+        quizPickerOpen: false,
+        quizSelectedExamId: null,
+        practiceQIdx: 0,
+        timedQIdx: 0,
         lastResult: null,
         history: loadFromStorage(STORAGE_KEYS.HISTORY, {})
       };
@@ -14136,16 +14305,35 @@ Bài:${draft.slice(0, 700)}`;
 
       function scrollToQuestionCard(targetId) {
         state.examNavOpen = false;
+        if (state.view === 'practice') {
+          const exam = getExam(state.subjectId, state.selectedExamId);
+          if (exam) {
+            const sec = state.practiceSection || 'all';
+            const p1 = (sec === 'all' || sec === 'part1') && Array.isArray(exam.part1) ? exam.part1 : [];
+            const p2 = (sec === 'all' || sec === 'part2') && Array.isArray(exam.part2) ? exam.part2 : [];
+            const p3 = (sec === 'all' || sec === 'part3') && Array.isArray(exam.part3) ? exam.part3 : [];
+            const allEntries = buildExamSingleEntries('practice', p1, p2, p3, state.subjectId);
+            const idx = allEntries.findIndex((e) => e.domId === targetId);
+            if (idx !== -1) {
+              state.practiceFilter = 'all';
+              state.practiceQIdx = idx;
+            }
+          }
+        } else if (state.view === 'timed-exam' && state.timedExamSnapshot) {
+          const snap = state.timedExamSnapshot;
+          const allEntries = buildExamSingleEntries('timed', snap.part1 || [], snap.part2 || [], snap.part3 || [], state.subjectId);
+          const idx = allEntries.findIndex((e) => e.domId === targetId);
+          if (idx !== -1) state.timedQIdx = idx;
+        }
         renderSilent();
         setTimeout(() => {
           const el = document.getElementById(targetId);
           if (!el) return;
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
           el.classList.remove('q-flash');
           void el.offsetWidth;
           el.classList.add('q-flash');
-          setTimeout(() => el.classList.remove('q-flash'), 1250);
-        }, 40);
+          setTimeout(() => el.classList.remove('q-flash'), 1000);
+        }, 30);
       }
 
       function getTimedProgressStats(snap) {
@@ -14166,6 +14354,72 @@ Bài:${draft.slice(0, 700)}`;
         ]);
         const flagCount = Object.keys(state.timedFlags || {}).filter((k) => state.timedFlags[k] && flagKeys.has(k)).length;
         return { done, total, pct, p1Done, p1Total: p1.length, p2StmtsDone, p2StmtsTotal, p2QDone, p2QTotal: p2.length, p3Done, p3Total: p3.length, flagCount };
+      }
+
+      function buildExamSingleEntries(mode, p1, p2, p3, subjectId) {
+        const entries = [];
+        const isEn = subjectId === 'tieng-anh';
+        (p1 || []).forEach((q, idx) => {
+          const split = isEn ? splitEnPassageAndPrompt(q.question) : { passage: '', prompt: q.question };
+          entries.push({ kind: 'p1', item: q, idx, domId: `q-${mode}-p1-${q.id}`, passage: split.passage || '', prompt: split.prompt });
+        });
+        (p2 || []).forEach((g, idx) => {
+          entries.push({ kind: 'p2', item: g, idx, domId: `q-${mode}-p2-${g.id}`, passage: '', prompt: '' });
+        });
+        (p3 || []).forEach((es, idx) => {
+          entries.push({ kind: 'p3', item: es, idx, domId: `q-${mode}-p3-${es.id}`, passage: '', prompt: '' });
+        });
+        // Annotate contiguous English passage position (e.g. Câu 2/5 trong đoạn)
+        for (let i = 0; i < entries.length; ) {
+          const p = entries[i].passage;
+          if (!p) { entries[i].passagePos = 0; entries[i].passageTotal = 0; i += 1; continue; }
+          let j = i + 1;
+          while (j < entries.length && entries[j].passage === p) j += 1;
+          const cnt = j - i;
+          for (let k = i; k < j; k += 1) {
+            entries[k].passagePos = (k - i) + 1;
+            entries[k].passageTotal = cnt;
+          }
+          i = j;
+        }
+        return entries;
+      }
+
+      function renderSinglePassageCard(passage, pos, total) {
+        if (!passage) return '';
+        return `
+          <div class="rounded-2xl border border-indigo-200/80 dark:border-indigo-900/70 bg-indigo-50/45 dark:bg-indigo-950/25 p-4 sm:p-5 space-y-2.5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-indigo-200/70 dark:border-indigo-900/60">
+              <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                <span>Đoạn văn đọc hiểu</span>
+              </div>
+              ${total > 1 ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300">Câu ${pos}/${total} của đoạn</span>` : ''}
+            </div>
+            <div class="text-sm leading-relaxed text-slate-800 dark:text-slate-100 en-lookup-scope max-h-[340px] overflow-y-auto pr-1">${formatQuestionBody(passage)}</div>
+          </div>
+        `;
+      }
+
+      function renderSingleNavBar(mode, curIdx, total, done, totalStats) {
+        const isFirst = curIdx <= 0;
+        const isLast = curIdx >= total - 1;
+        return `
+          <div class="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 sm:gap-3">
+            <button type="button" data-q-step="-1" data-q-step-mode="${mode}" ${isFirst ? 'disabled' : ''} class="min-h-[46px] flex-1 max-w-[140px] px-3 sm:px-4 py-2.5 rounded-2xl text-sm font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-brand-400 hover:text-brand-600 disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              <span>Lùi</span>
+            </button>
+            <button type="button" data-action="open-exam-nav" class="min-h-[46px] px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors shrink-0">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+              <span>Bảng câu (${done}/${totalStats})</span>
+            </button>
+            <button type="button" data-q-step="1" data-q-step-mode="${mode}" ${isLast ? 'disabled' : ''} class="min-h-[46px] flex-1 max-w-[140px] px-3 sm:px-4 py-2.5 rounded-2xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors">
+              <span>Tiếp</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
       }
 
       function renderQuestionNavigatorDrawer(mode, p1, p2, p3) {
@@ -15545,21 +15799,945 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         `;
       }
 
+      const EN_THEORY_TOPICS = [
+        { id: 'all', label: 'Tất cả chuyên đề', sub: 'Xem toàn bộ 8 chuyên đề lý thuyết & từ vựng' },
+        { id: 'tenses', label: 'Chia thì & Bị động', sub: '9 thì cốt lõi, điều kiện, bị động, V-ing / to V' },
+        { id: 'transform', label: 'Chuyển đổi & Viết lại câu', sub: 'So sánh kép, câu gián tiếp, cặp tương đương' },
+        { id: 'articles', label: 'Mạo từ & Lượng từ', sub: 'a / an / the / Ø ngoại lệ & bộ lượng từ đầy đủ' },
+        { id: 'conj', label: 'Liên từ & Giới từ', sub: 'Liên từ + S+V/N, kim tự tháp IN/ON/AT, 30+ cụm' },
+        { id: 'phrasal', label: 'Cụm động từ & Từ loại', sub: '20+ phrasal verbs theo cụm & bảng hậu tố N/Adj/Adv/V' },
+        { id: 'relative', label: 'Mệnh đề quan hệ', sub: 'Đại từ quan hệ, luật cấm that & rút gọn mệnh đề' },
+        { id: 'reading', label: 'Đọc hiểu & Đồng/Trái nghĩa', sub: 'Chiến thuật sắp xếp, 5 dạng đọc & kho ≈ / ≠' },
+        { id: 'vocab14', label: 'Từ vựng Unit 1–4', sub: '152 từ trọng tâm Global Success kèm thành ngữ' }
+      ];
+
+      function renderEnglishTheoryView() {
+        const activeTopic = state.enTheoryTopic || 'all';
+        const hideMode = Boolean(state.enTheoryHideMode);
+        const topics = EN_THEORY_TOPICS;
+        const activeTopicIdx = Math.max(0, topics.findIndex((t) => t.id === activeTopic));
+        const show = (id) => activeTopic === 'all' || activeTopic === id;
+
+        const tensesHtml = show('tenses') ? `
+          <article class="en-theory-card">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center"><i data-lucide="clock" class="w-4 h-4"></i></span>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold">1. Hệ thống Chia thì, Bị động, Điều kiện &amp; Dạng động từ</h3>
+                  <p class="text-[11px] text-indigo-100">Đầy đủ chuẩn chương trình Tiếng Anh 12 &amp; THPT Quốc gia</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20">Ghi nhớ bằng dấu hiệu</span>
+            </div>
+            <div class="p-4 sm:p-5 space-y-4">
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm border-collapse">
+                  <thead>
+                    <tr class="text-left bg-indigo-50/80 dark:bg-indigo-950/50 text-indigo-900 dark:text-indigo-200 border-b border-indigo-200/70 dark:border-indigo-800/70">
+                      <th class="py-2.5 px-3 font-bold rounded-tl-lg">Thì</th>
+                      <th class="py-2.5 px-3 font-bold">Công thức cốt lõi</th>
+                      <th class="py-2.5 px-3 font-bold">Dấu hiệu nhận biết nhanh</th>
+                      <th class="py-2.5 px-3 font-bold rounded-tr-lg">Ví dụ minh họa</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tr>
+                      <td class="py-2 px-3 font-bold text-indigo-700 dark:text-indigo-300">Hiện tại đơn</td>
+                      <td class="py-2 px-3"><span class="en-formula-pill recall-target">S + V(s/es) / am,is,are</span></td>
+                      <td class="py-2 px-3 text-slate-600 dark:text-slate-300"><em>always, usually, often, every..., facts, lịch trình</em></td>
+                      <td class="py-2 px-3 italic">Everyone <strong>shares</strong> ideas. / The train <strong>leaves</strong> at 6.</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-bold text-indigo-700 dark:text-indigo-300">Hiện tại tiếp diễn</td>
+                      <td class="py-2 px-3"><span class="en-formula-pill recall-target">S + am/is/are + V-ing</span></td>
+                      <td class="py-2 px-3 text-slate-600 dark:text-slate-300"><em>now, right now, at the moment, Look!, Listen!</em></td>
+                      <td class="py-2 px-3 italic">She <strong>is preparing</strong> for the exam right now.</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-bold text-emerald-700 dark:text-emerald-300">Hiện tại hoàn thành</td>
+                      <td class="py-2 px-3"><span class="en-formula-pill recall-target">S + have/has + V3/ed</span></td>
+                      <td class="py-2 px-3 text-slate-600 dark:text-slate-300"><em>since + mốc, for + khoảng, just, already, yet, ever, never, so far, recently</em></td>
+                      <td class="py-2 px-3 italic">Since 2025, GreenNest <strong>has won</strong> two awards.</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-bold text-emerald-700 dark:text-emerald-300">HT hoàn thành tiếp diễn</td>
+                      <td class="py-2 px-3"><span class="en-formula-pill recall-target">S + have/has been + V-ing</span></td>
+                      <td class="py-2 px-3 text-slate-600 dark:text-slate-300">Nhấn mạnh tính liên tục: <em>all day, for 3 hours straight</em></td>
+                      <td class="py-2 px-3 italic">I <strong>have been studying</strong> all morning.</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-bold text-amber-700 dark:text-amber-300">Quá khứ đơn</td>
+                      <td class="py-2 px-3"><span class="en-formula-pill recall-target">S + V2/ed / was,were</span></td>
+                      <td class="py-2 px-3 text-slate-600 dark:text-slate-300"><em>yesterday, last..., ...ago, in 2020, when + QKĐ</em></td>
+                      <td class="py-2 px-3 italic">They <strong>built</strong> this bridge five years ago.</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-bold text-amber-700 dark:text-amber-300">Quá khứ tiếp diễn</td>
+                      <td class="py-2 px-3"><span class="en-formula-pill recall-target">S + was/were + V-ing</span></td>
+                      <td class="py-2 px-3 text-slate-600 dark:text-slate-300"><em>at + giờ + QK, while, when (hành động nền bị xen vào)</em></td>
+                      <td class="py-2 px-3 italic">While she <strong>was working</strong>, the laptop <strong>crashed</strong>.</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-bold text-rose-700 dark:text-rose-300">Quá khứ hoàn thành</td>
+                      <td class="py-2 px-3"><span class="en-formula-pill recall-target">S + had + V3/ed</span></td>
+                      <td class="py-2 px-3 text-slate-600 dark:text-slate-300"><em>before, after, by the time + QKĐ</em> (xảy ra <strong>trước</strong> 1 việc QK khác)</td>
+                      <td class="py-2 px-3 italic">By the time we arrived, the bus <strong>had left</strong>.</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-bold text-sky-700 dark:text-sky-300">Tương lai đơn &amp; gần</td>
+                      <td class="py-2 px-3"><span class="en-formula-pill recall-target">will + V / am,is,are going to + V</span></td>
+                      <td class="py-2 px-3 text-slate-600 dark:text-slate-300"><em>tomorrow, next..., in + tương lai</em> (<em>going to</em>: có dự định/dấu hiệu rõ)</td>
+                      <td class="py-2 px-3 italic">Look at those clouds! It <strong>is going to rain</strong>.</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-bold text-sky-700 dark:text-sky-300">Tương lai hoàn thành</td>
+                      <td class="py-2 px-3"><span class="en-formula-pill recall-target">S + will have + V3/ed</span></td>
+                      <td class="py-2 px-3 text-slate-600 dark:text-slate-300"><em>by + mốc tương lai, by the end of next month</em></td>
+                      <td class="py-2 px-3 italic">By 2028, she <strong>will have graduated</strong>.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div class="rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 p-3 space-y-1">
+                  <div class="font-extrabold text-indigo-800 dark:text-indigo-200">Câu điều kiện (If)</div>
+                  <div class="recall-target space-y-0.5 text-slate-700 dark:text-slate-300">
+                    <div><strong>L0 (sự thật):</strong> HTĐ → HTĐ</div>
+                    <div><strong>L1 (có thật):</strong> HTĐ → <em>will/can</em> + V</div>
+                    <div><strong>L2 (trái HT):</strong> QKĐ (<em>were</em>) → <em>would</em> + V</div>
+                    <div><strong>L3 (trái QK):</strong> QKHT → <em>would have</em> + V3</div>
+                  </div>
+                </div>
+                <div class="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/30 p-3 space-y-1">
+                  <div class="font-extrabold text-rose-800 dark:text-rose-200">Bị động &amp; Truyền khiến</div>
+                  <div class="recall-target space-y-0.5 text-slate-700 dark:text-slate-300">
+                    <div><strong>Bị động chung:</strong> <em>be + V3/ed</em></div>
+                    <div><strong>Bị động tiếp diễn:</strong> <em>be + being + V3/ed</em></div>
+                    <div><strong>Nhờ làm (CĐ):</strong> <em>have + người + V / get + người + to V</em></div>
+                    <div><strong>Nhờ làm (BĐ):</strong> <em>have/get + vật + V3/ed</em></div>
+                  </div>
+                </div>
+                <div class="rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/30 p-3 space-y-1">
+                  <div class="font-extrabold text-emerald-800 dark:text-emerald-200">V-ing vs To V phổ biến</div>
+                  <div class="recall-target space-y-0.5 text-slate-700 dark:text-slate-300">
+                    <div><strong>+ V-ing:</strong> <em>suggest, enjoy, avoid, mind, finish, consider, practice, look forward to</em></div>
+                    <div><strong>+ to V:</strong> <em>decide, hope, agree, expect, refuse, manage, afford, promise</em></div>
+                    <div><strong>Khác nghĩa:</strong> <em>remember/forget/stop/try</em> + V-ing (đã làm/thử) ≠ + to V (sẽ làm/cố)</div>
+                  </div>
+                </div>
+              </div>
+              <div class="en-mind-hook text-xs text-amber-950 dark:text-amber-100">
+                <strong>Mẹo não nhanh:</strong> Hành động <strong>trước QK</strong> → <em>had + V3</em>. Hành động <strong>xong trước TL</strong> → <em>will have + V3</em>. Thấy <em>everyone / someone / each / every</em> → động từ chia <strong>số ít (-s/-es, is, has)</strong>.
+              </div>
+            </div>
+          </article>
+        ` : '';
+
+        const transformHtml = show('transform') ? `
+          <article class="en-theory-card">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-rose-600 to-orange-500 text-white flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center"><i data-lucide="repeat" class="w-4 h-4"></i></span>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold">2. Công thức chuyển đổi thì &amp; Viết lại câu toàn diện</h3>
+                  <p class="text-[11px] text-rose-100">Trọn bộ công thức ăn điểm chắc chắn trong mọi đề thi lớp 12 &amp; THPTQG</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="rounded-xl border border-rose-200/80 dark:border-rose-900/60 bg-rose-50/45 dark:bg-rose-950/25 p-3.5 space-y-1">
+                <div class="font-extrabold uppercase text-rose-700 dark:text-rose-300">Lần cuối ↔ Chưa làm được</div>
+                <div class="font-mono font-bold text-slate-800 dark:text-slate-100 recall-target">The last time + S + V2/ed + was + (t) ago<br>⇔ S + last + V2/ed + (t) ago<br>⇔ S + haven't/hasn't + V3/ed + for + (t)</div>
+              </div>
+              <div class="rounded-xl border border-amber-200/80 dark:border-amber-900/60 bg-amber-50/45 dark:bg-amber-950/25 p-3.5 space-y-1">
+                <div class="font-extrabold uppercase text-amber-700 dark:text-amber-300">Bắt đầu ↔ Đã làm được</div>
+                <div class="font-mono font-bold text-slate-800 dark:text-slate-100 recall-target">S + started/began + V-ing + (t) ago<br>⇔ S + have/has + V3/ed + for + (t)<br>⇔ It is + (t) + since + S + V2/ed</div>
+              </div>
+              <div class="rounded-xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/45 dark:bg-emerald-950/25 p-3.5 space-y-1">
+                <div class="font-extrabold uppercase text-emerald-700 dark:text-emerald-300">Lần đầu ↔ Chưa từng bao giờ</div>
+                <div class="font-mono font-bold text-slate-800 dark:text-slate-100 recall-target">S + have/has + never + V3/ed + before<br>⇔ This is the first time + S + have/has + V3/ed</div>
+              </div>
+              <div class="rounded-xl border border-sky-200/80 dark:border-sky-900/60 bg-sky-50/45 dark:bg-sky-950/25 p-3.5 space-y-1">
+                <div class="font-extrabold uppercase text-sky-700 dark:text-sky-300">So sánh kép (Double Comparative)</div>
+                <div class="font-mono font-bold text-slate-800 dark:text-slate-100 recall-target">The + SS hơn (+ N) + S + V, the + SS hơn (+ N) + S + V<br>As + S + V(tăng/giảm), S + V(tăng/giảm)</div>
+              </div>
+              <div class="rounded-xl border border-indigo-200/80 dark:border-indigo-900/60 bg-indigo-50/45 dark:bg-indigo-950/25 p-3.5 space-y-1">
+                <div class="font-extrabold uppercase text-indigo-700 dark:text-indigo-300">While ↔ During &amp; Mệnh đề ↔ Cụm danh từ</div>
+                <div class="font-mono font-bold text-slate-800 dark:text-slate-100 recall-target">While + S + was/were + V-ing ⇔ During + N-phrase<br>Although + S + V ⇔ In spite of / Despite + N / V-ing<br>Because + S + V ⇔ Because of / Due to + N / V-ing</div>
+              </div>
+              <div class="rounded-xl border border-violet-200/80 dark:border-violet-900/60 bg-violet-50/45 dark:bg-violet-950/25 p-3.5 space-y-1">
+                <div class="font-extrabold uppercase text-violet-700 dark:text-violet-300">Too / Enough / So / Such</div>
+                <div class="font-mono font-bold text-slate-800 dark:text-slate-100 recall-target">too + adj/adv + (for O) + to V<br>adj/adv + enough + (for O) + to V<br>so + adj/adv + that + S + V<br>such + (a/an) + adj + N + that + S + V</div>
+              </div>
+              <div class="rounded-xl border border-teal-200/80 dark:border-teal-900/60 bg-teal-50/45 dark:bg-teal-950/25 p-3.5 space-y-1">
+                <div class="font-extrabold uppercase text-teal-700 dark:text-teal-300">Mất thời gian &amp; Thói quen</div>
+                <div class="font-mono font-bold text-slate-800 dark:text-slate-100 recall-target">It takes/took + O + (t) + to V ⇔ S + spend/spent + (t) + V-ing<br>used to + V (đã từng QK)<br>be/get used to + V-ing (quen với HT)</div>
+              </div>
+              <div class="rounded-xl border border-fuchsia-200/80 dark:border-fuchsia-900/60 bg-fuchsia-50/45 dark:bg-fuchsia-950/25 p-3.5 space-y-1">
+                <div class="font-extrabold uppercase text-fuchsia-700 dark:text-fuchsia-300">Câu gián tiếp (Lùi thì nhanh)</div>
+                <div class="font-mono font-bold text-slate-800 dark:text-slate-100 recall-target">HTĐ → QKĐ • HTTD → QKTD • QKĐ/HTHT → QKHT<br>will → would • can → could • must → had to<br>now → then • yesterday → the day before</div>
+              </div>
+            </div>
+          </article>
+        ` : '';
+
+        const articlesHtml = show('articles') ? `
+          <article class="en-theory-card">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-sky-600 to-cyan-500 text-white flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center"><i data-lucide="type" class="w-4 h-4"></i></span>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold">3. Mạo từ (a / an / the / Ø) &amp; Lượng từ đầy đủ</h3>
+                  <p class="text-[11px] text-sky-100">Gồm cả các trường hợp ngoại lệ hay bẫy nhất trong đề thi</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 space-y-4">
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                <div class="rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/30 p-3 space-y-1">
+                  <div class="text-lg font-black text-sky-700 dark:text-sky-300">a</div>
+                  <div class="font-bold">Đếm được số ít, lần đầu</div>
+                  <div class="text-slate-600 dark:text-slate-400">Âm đầu là <strong>phụ âm</strong> (kể cả chữ u đọc /juː/).</div>
+                  <div class="italic recall-target">a university, a European, a uniform</div>
+                </div>
+                <div class="rounded-xl border border-cyan-200 dark:border-cyan-800 bg-cyan-50/70 dark:bg-cyan-950/30 p-3 space-y-1">
+                  <div class="text-lg font-black text-cyan-700 dark:text-cyan-300">an</div>
+                  <div class="font-bold">Đếm được số ít, lần đầu</div>
+                  <div class="text-slate-600 dark:text-slate-400">Âm đầu là <strong>nguyên âm</strong> (kể cả âm câm h).</div>
+                  <div class="italic recall-target">an hour, an honest man, an annual event</div>
+                </div>
+                <div class="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/30 p-3 space-y-1">
+                  <div class="text-lg font-black text-indigo-700 dark:text-indigo-300">the</div>
+                  <div class="font-bold">Xác định / Duy nhất</div>
+                  <div class="text-slate-600 dark:text-slate-400">Trước <em>only, first, SS nhất</em>, thiên thể (<em>the sun</em>), nhạc cụ (<em>the piano</em>), nhóm người (<em>the rich</em>).</div>
+                  <div class="italic recall-target">the only area, the environment, the USA</div>
+                </div>
+                <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3 space-y-1">
+                  <div class="text-lg font-black text-slate-600 dark:text-slate-300">Ø</div>
+                  <div class="font-bold">Không dùng mạo từ</div>
+                  <div class="text-slate-600 dark:text-slate-400">Bữa ăn, môn thể thao, ngôn ngữ, môn học, quốc gia số ít, N chung.</div>
+                  <div class="italic recall-target">have lunch, play football, speak English</div>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm border-collapse">
+                  <thead>
+                    <tr class="text-left bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+                      <th class="py-2 px-3 font-bold">Nhóm danh từ</th>
+                      <th class="py-2 px-3 font-bold">Nhiều</th>
+                      <th class="py-2 px-3 font-bold">Một vài / Rất ít</th>
+                      <th class="py-2 px-3 font-bold">Khác (Bẫy hay gặp!)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tr>
+                      <td class="py-2 px-3 font-bold text-emerald-700 dark:text-emerald-300">Đếm được SỐ NHIỀU</td>
+                      <td class="py-2 px-3 recall-target"><strong>many, several, a number of</strong></td>
+                      <td class="py-2 px-3 recall-target"><strong>a few</strong> (đủ dùng) / <strong>few</strong> (gần như 0)</td>
+                      <td class="py-2 px-3 recall-target"><strong>other + N số nhiều</strong> • <strong>others</strong> (đứng 1 mình)</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-bold text-amber-700 dark:text-amber-300">KHÔNG đếm được</td>
+                      <td class="py-2 px-3 recall-target"><strong>much, a great deal of</strong></td>
+                      <td class="py-2 px-3 recall-target"><strong>a little</strong> (đủ) / <strong>little</strong> (gần như 0)</td>
+                      <td class="py-2 px-3 recall-target"><em>a lot of / lots of / plenty of</em> (dùng được CẢ 2!)</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-bold text-sky-700 dark:text-sky-300">Đếm được SỐ ÍT</td>
+                      <td class="py-2 px-3 recall-target"><strong>every, each</strong></td>
+                      <td class="py-2 px-3 recall-target"><strong>another + N số ít</strong> (cái khác)</td>
+                      <td class="py-2 px-3 recall-target"><strong>the other</strong> (cái còn lại cuối cùng)</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-bold text-violet-700 dark:text-violet-300">Hai đối tượng (2 cái)</td>
+                      <td class="py-2 px-3 recall-target"><strong>both</strong> (+ and)</td>
+                      <td class="py-2 px-3 recall-target"><strong>either</strong> (+ or: 1 trong 2)</td>
+                      <td class="py-2 px-3 recall-target"><strong>neither</strong> (+ nor: không cái nào)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+        ` : '';
+
+        const conjHtml = show('conj') ? `
+          <article class="en-theory-card">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-500 text-white flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center"><i data-lucide="link-2" class="w-4 h-4"></i></span>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold">4. Liên từ, Kim tự tháp Giới từ &amp; 30+ Cụm cố định hay thi</h3>
+                  <p class="text-[11px] text-emerald-100">Phân biệt cực rõ vế đi với (+ S + V) và vế đi với (+ N / V-ing)</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 space-y-4 text-xs sm:text-sm">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div class="space-y-1.5">
+                  <div class="text-xs font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">A. Liên từ (+ Mệnh đề S+V) vs Cụm giới từ (+ N/V-ing)</div>
+                  <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-2.5"><strong>Tương phản:</strong> <span class="recall-target"><em>Although / Even though / Though</em> (+S+V) ⇔ <em>Despite / In spite of</em> (+N/V-ing) • <em>However, / Nevertheless,</em></span></div>
+                  <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-2.5"><strong>Nguyên nhân:</strong> <span class="recall-target"><em>Because / Since / As</em> (+S+V) ⇔ <em>Because of / Due to / Owing to</em> (+N/V-ing)</span></div>
+                  <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-2.5"><strong>Kết quả:</strong> <span class="recall-target"><em>so / Therefore, / Consequently, / As a result,</em></span></div>
+                  <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-2.5"><strong>Mục đích:</strong> <span class="recall-target"><em>so that / in order that</em> (+S+V) ⇔ <em>in order to / so as to</em> (+V)</span></div>
+                  <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-2.5"><strong>Điều kiện:</strong> <span class="recall-target"><em>If, As long as, Provided that</em> (miễn là), <em>Unless</em> (trừ khi), <em>In case</em> (phòng khi)</span></div>
+                  <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-2.5"><strong>Bổ sung:</strong> <span class="recall-target"><em>Moreover, / Furthermore, / In addition,</em> (+S+V) ⇔ <em>In addition to / Besides</em> (+N/V-ing)</span></div>
+                </div>
+                <div class="space-y-2">
+                  <div class="text-xs font-extrabold uppercase tracking-wide text-teal-700 dark:text-teal-300">B. Kim tự tháp Giới từ Thời gian &amp; Nơi chốn</div>
+                  <div class="space-y-1.5 text-xs">
+                    <div class="rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 p-2.5"><strong>IN (Lớn / Rộng):</strong> năm (<em>in 2026</em>), tháng (<em>in July</em>), mùa (<em>in summer</em>), buổi (<em>in the morning</em>), quốc gia/TP (<em>in Viet Nam</em>), không gian kín.</div>
+                    <div class="rounded-xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800 p-2.5"><strong>ON (Vừa / Bề mặt):</strong> ngày/thứ (<em>on Monday, on May 5th</em>), dịp có chữ <em>Day</em> (<em>on Tet Day</em>), bề mặt (<em>on the wall</em>), phương tiện lớn (<em>on a bus/train/plane</em>).</div>
+                    <div class="rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 p-2.5"><strong>AT (Nhỏ / Chính xác):</strong> giờ (<em>at 7:30</em>), thời điểm (<em>at noon, at night, at weekend</em>), địa điểm cụ thể (<em>at school, at the door, at home</em>).</div>
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="text-xs font-extrabold uppercase tracking-wide text-slate-700 dark:text-slate-200">C. 30+ Cụm giới từ &amp; Collocations hay gặp nhất (Chạm để xem khi bật Che)</div>
+                <div class="flex flex-wrap gap-1.5 text-xs recall-target">
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800">interested <strong>in</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800">good / bad <strong>at</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800">famous / responsible <strong>for</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800">proud / afraid / capable <strong>of</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800">familiar / satisfied <strong>with</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800">similar / addicted <strong>to</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800">different <strong>from</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800">rely / depend / focus <strong>on</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800">participate / succeed <strong>in</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800">prevent / protect O <strong>from</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800">apologize <strong>for</strong> / accuse <strong>of</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800">contribute / devote / harm <strong>to</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800">gain insight <strong>into</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800">understanding / respectful <strong>of</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800"><strong>within</strong> walking distance</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800"><strong>in</strong> advance / <strong>in</strong> proper condition</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800"><strong>at</strong> risk / <strong>by</strong> chance / <strong>on</strong> purpose</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800"><strong>make</strong> progress / decision / effort</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800"><strong>take</strong> advantage of / care of / place</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800"><strong>pay</strong> attention to / put best <strong>foot</strong> forward</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        ` : '';
+
+        const phrasalHtml = show('phrasal') ? `
+          <article class="en-theory-card">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center"><i data-lucide="zap" class="w-4 h-4"></i></span>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold">5. Cụm động từ mở rộng (20+ Phrasal Verbs) &amp; Từ loại (Word Form)</h3>
+                  <p class="text-[11px] text-amber-100">Gom theo nhóm chủ đề giúp não liên tưởng nhanh hơn học vẹt</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 space-y-4 text-xs">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <div class="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/25 p-3 space-y-1">
+                  <div class="font-extrabold text-amber-800 dark:text-amber-300">Khởi động &amp; Thực hiện</div>
+                  <div class="recall-target space-y-0.5 text-slate-700 dark:text-slate-300">
+                    <div><strong>set up:</strong> thiết lập, thành lập</div>
+                    <div><strong>carry out:</strong> tiến hành, thực hiện</div>
+                    <div><strong>put off:</strong> trì hoãn (= delay)</div>
+                    <div><strong>go on:</strong> tiếp tục (= continue)</div>
+                    <div><strong>take over:</strong> tiếp quản</div>
+                    <div><strong>turn up:</strong> xuất hiện, đến nơi</div>
+                  </div>
+                </div>
+                <div class="rounded-xl border border-orange-200 dark:border-orange-900/60 bg-orange-50/50 dark:bg-orange-950/25 p-3 space-y-1">
+                  <div class="font-extrabold text-orange-800 dark:text-orange-300">Suy nghĩ &amp; Giải quyết</div>
+                  <div class="recall-target space-y-0.5 text-slate-700 dark:text-slate-300">
+                    <div><strong>come up with:</strong> nghĩ ra ý tưởng</div>
+                    <div><strong>find out:</strong> tìm ra, phát hiện</div>
+                    <div><strong>work out:</strong> giải quyết / tập thể dục</div>
+                    <div><strong>figure out:</strong> hiểu ra vấn đề</div>
+                    <div><strong>look into:</strong> điều tra, xem xét</div>
+                    <div><strong>look up:</strong> tra cứu (từ điển)</div>
+                  </div>
+                </div>
+                <div class="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/25 p-3 space-y-1">
+                  <div class="font-extrabold text-rose-800 dark:text-rose-300">Quan hệ &amp; Chăm sóc</div>
+                  <div class="recall-target space-y-0.5 text-slate-700 dark:text-slate-300">
+                    <div><strong>look after:</strong> chăm sóc</div>
+                    <div><strong>bring up:</strong> nuôi nấng / nêu ra</div>
+                    <div><strong>take after:</strong> giống ai (ngoại hình)</div>
+                    <div><strong>keep up with:</strong> bắt kịp xu hướng</div>
+                    <div><strong>put up with:</strong> chịu đựng (= tolerate)</div>
+                    <div><strong>pick up:</strong> đón / lấy / học lỏm</div>
+                  </div>
+                </div>
+                <div class="rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/25 p-3 space-y-1">
+                  <div class="font-extrabold text-emerald-800 dark:text-emerald-300">Tăng giảm &amp; Từ bỏ</div>
+                  <div class="recall-target space-y-0.5 text-slate-700 dark:text-slate-300">
+                    <div><strong>cut down on:</strong> cắt giảm</div>
+                    <div><strong>run out of:</strong> cạn kiệt, hết sạch</div>
+                    <div><strong>give up:</strong> từ bỏ</div>
+                    <div><strong>give in:</strong> nhượng bộ</div>
+                    <div><strong>turn down:</strong> từ chối / vặn nhỏ</div>
+                    <div><strong>break down:</strong> hỏng máy / suy sụp</div>
+                  </div>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-800/60">
+                  <div class="font-black text-indigo-600 dark:text-indigo-400">Danh từ (N)</div>
+                  <div class="text-slate-600 dark:text-slate-300 mt-0.5">Sau <em>a/an/the, tính từ sở hữu, adj, giới từ</em>.<br>Đuôi: <strong>-tion, -sion, -ity, -ment, -ness, -ance, -ence, -y</strong></div>
+                </div>
+                <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-800/60">
+                  <div class="font-black text-emerald-600 dark:text-emerald-400">Tính từ (Adj)</div>
+                  <div class="text-slate-600 dark:text-slate-300 mt-0.5">Trước <strong>N</strong>, sau <em>be / look / feel / seem / become</em>.<br>Đuôi: <strong>-ful, -less, -ous, -al, -ive, -able, -ic</strong></div>
+                </div>
+                <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-800/60">
+                  <div class="font-black text-rose-600 dark:text-rose-400">Trạng từ (Adv)</div>
+                  <div class="text-slate-600 dark:text-slate-300 mt-0.5">Bổ nghĩa cho <strong>V thường, Adj, hoặc cả câu</strong>.<br>Đuôi: <strong>-ly</strong> (trừ <em>fast, hard, late, early, well</em>)</div>
+                </div>
+                <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-800/60">
+                  <div class="font-black text-sky-600 dark:text-sky-400">Động từ (V) &amp; Song song</div>
+                  <div class="text-slate-600 dark:text-slate-300 mt-0.5">Đuôi V: <strong>-ize, -ify, -ate, -en</strong>.<br>Luật <strong>and/or/but</strong>: 2 vế cùng loại từ!</div>
+                </div>
+              </div>
+            </div>
+          </article>
+        ` : '';
+
+        const relativeHtml = show('relative') ? `
+          <article class="en-theory-card">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-violet-600 to-purple-600 text-white flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center"><i data-lucide="git-branch" class="w-4 h-4"></i></span>
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold">6. Mệnh đề quan hệ &amp; Rút gọn (Đầy đủ quy tắc dấu phẩy)</h3>
+                <p class="text-[11px] text-violet-100">Gặp dấu phẩy (,) hoặc giới từ trước chỗ trống → CẤM chọn "that"!</p>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div class="rounded-xl border border-violet-200 dark:border-violet-800 bg-violet-50/60 dark:bg-violet-950/30 p-3 space-y-1">
+                <div class="font-black text-violet-700 dark:text-violet-300">who / whom / whose</div>
+                <p class="text-slate-600 dark:text-slate-300"><strong>who</strong> + V (người, S)<br><strong>whom</strong> + S + V (người, O)<br><strong>whose</strong> + N (sở hữu)</p>
+              </div>
+              <div class="rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50/60 dark:bg-purple-950/30 p-3 space-y-1">
+                <div class="font-black text-purple-700 dark:text-purple-300">which / , which / that</div>
+                <p class="text-slate-600 dark:text-slate-300"><strong>which</strong>: vật / <strong>, which</strong> thay cả mệnh đề trước.<br><strong>that</strong>: chỉ dùng khi KHÔNG có dấu phẩy/giới từ.</p>
+              </div>
+              <div class="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/30 p-3 space-y-1">
+                <div class="font-black text-indigo-700 dark:text-indigo-300">where / when / why</div>
+                <p class="text-slate-600 dark:text-slate-300"><strong>where</strong> = in/at which (nơi chốn)<br><strong>when</strong> = on/in which (thời gian)<br><strong>why</strong> = for which (lý do)</p>
+              </div>
+              <div class="rounded-xl border border-fuchsia-200 dark:border-fuchsia-800 bg-fuchsia-50/60 dark:bg-fuchsia-950/30 p-3 space-y-1">
+                <div class="font-black text-fuchsia-700 dark:text-fuchsia-300">Rút gọn MĐQH</div>
+                <p class="text-slate-600 dark:text-slate-300">• Chủ động → <strong>V-ing</strong><br>• Bị động → <strong>V3/ed</strong><br>• <em>the first/last/only</em> → <strong>to V</strong></p>
+              </div>
+            </div>
+          </article>
+        ` : '';
+
+        const readingHtml = show('reading') ? `
+          <article class="en-theory-card">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-slate-800 to-slate-700 text-white flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"><i data-lucide="brain" class="w-4 h-4"></i></span>
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold">7. Chiến thuật Đọc hiểu, Sắp xếp &amp; Cặp từ Đồng/Trái nghĩa mở rộng</h3>
+                <p class="text-[11px] text-slate-300">Áp dụng cho MỌI đề Tiếng Anh 12 &amp; THPT Quốc gia</p>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 space-y-4 text-xs sm:text-sm">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 space-y-1.5">
+                  <div class="font-extrabold text-slate-900 dark:text-white">Sắp xếp đoạn văn / Hội thoại / Thư</div>
+                  <ol class="list-decimal list-inside space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                    <li><strong>Mở bài:</strong> giới thiệu chủ đề chung, <em>Dear ...</em>, hoặc câu hỏi khơi gợi.</li>
+                    <li><strong>Khóa cặp liền nhau:</strong> nối đại từ <em>he/she/they/this/that/these</em> và từ nối <em>However, Therefore, Also, For instance, Then</em>.</li>
+                    <li><strong>Kết bài:</strong> tổng kết ý, lời khuyên, <em>I look forward to...</em>, hoặc lời đồng ý hẹn gặp.</li>
+                  </ol>
+                </div>
+                <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 space-y-1.5">
+                  <div class="font-extrabold text-slate-900 dark:text-white">5 dạng câu hỏi Đọc hiểu chắc chắn gặp</div>
+                  <ul class="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                    <li>• <strong>Quy chiếu (It/its/this/them):</strong> đọc ngược lại 1 câu liền trước, kiểm tra số ít/nhiều.</li>
+                    <li>• <strong>Chèn câu [I]–[IV]:</strong> ghép từ khóa lặp lại giữa câu chèn và câu trước/sau.</li>
+                    <li>• <strong>NOT / NOT TRUE:</strong> loại trừ 3 đáp án ĐÚNG có nêu trong bài.</li>
+                    <li>• <strong>Paraphrase:</strong> chọn câu giữ nguyên ý nghĩa logic, không quá tuyệt đối (<em>all, only, never</em>).</li>
+                    <li>• <strong>Tiêu đề / Ý chính:</strong> đọc câu đầu mỗi đoạn + đoạn kết, tránh tiêu đề quá hẹp.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="rounded-xl border border-indigo-200/70 dark:border-indigo-900/60 bg-indigo-50/40 dark:bg-indigo-950/20 p-3.5 space-y-2">
+                <div class="text-xs font-extrabold uppercase text-indigo-700 dark:text-indigo-300">Kho Đồng nghĩa (≈) &amp; Trái nghĩa (≠) tần suất cao (THPTQG)</div>
+                <div class="flex flex-wrap gap-1.5 text-xs recall-target">
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">crucial ≈ essential / vital</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">ubiquitous ≈ commonplace</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">genuine ≈ sincere / authentic</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">tirelessly ≈ diligently</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">sensible ≈ reasonable</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">rewarding ≈ satisfying</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">dominant ≈ leading / major</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">enhance ≈ improve / boost</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">rapid ≈ swift / fast</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800">significant ≈ considerable</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">worsen ≠ improve</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">lower ≠ increase / raise</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">contaminated ≠ unspoiled / pure</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">flexibility ≠ rigidity</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">mandatory ≠ optional</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">temporary ≠ permanent</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">preserve ≠ destroy / harm</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        ` : '';
+
+
+        const vocabUnits = [
+          {
+            unit: 'Unit 1',
+            title: 'Life stories we admire',
+            sub: 'Câu chuyện cuộc đời đáng ngưỡng mộ',
+            color: 'indigo',
+            badge: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
+            border: 'border-indigo-200/80 dark:border-indigo-900/60',
+            headBg: 'bg-indigo-50/70 dark:bg-indigo-950/30',
+            words: [
+              ['admire', 'v', 'ngưỡng mộ'],
+              ['account', 'n', 'câu chuyện, lời tường thuật'],
+              ['achievement', 'n', 'thành tựu, thành tích'],
+              ['adopt', 'v', 'nhận con nuôi'],
+              ['ambitious', 'adj', 'có tham vọng, hoài bão'],
+              ['animated', 'adj', 'hoạt hình'],
+              ['army', 'n', 'quân đội'],
+              ['attend', 'v', 'tham dự, đi học'],
+              ['battle', 'n', 'trận chiến, chiến trường'],
+              ['biography', 'n', 'tiểu sử'],
+              ['biological', 'adj', '(quan hệ) ruột thịt'],
+              ['bond', 'v', 'kết thân, gắn kết'],
+              ['cancer', 'n', 'bệnh ung thư'],
+              ['carry out', 'phr.v', 'tiến hành, thực hiện'],
+              ['childhood', 'n', 'tuổi thơ'],
+              ['creative', 'adj', 'sáng tạo'],
+              ['cutting-edge', 'adj', 'tiên tiến, hiện đại nhất'],
+              ['dedication', 'n', 'sự cống hiến, tận tụy'],
+              ['defeat', 'v', 'đánh bại'],
+              ['determination', 'n', 'lòng quyết tâm'],
+              ['devote (sth to)', 'v', 'cống hiến (cái gì cho)'],
+              ['diagnose (with)', 'v', 'chẩn đoán (mắc bệnh)'],
+              ['diary', 'n', 'nhật ký'],
+              ['drop out (of)', 'phr.v', 'bỏ học'],
+              ['duty', 'n', 'nghĩa vụ, nhiệm vụ'],
+              ['enemy', 'n', 'kẻ thù'],
+              ['field hospital', 'n.p', 'bệnh viện dã chiến'],
+              ['genius', 'n', 'thiên tài'],
+              ['hero', 'n', 'anh hùng'],
+              ['impressive', 'adj', 'đầy ấn tượng'],
+              ['marriage', 'n', 'cuộc hôn nhân'],
+              ['military', 'n/adj', 'quân đội, quân sự'],
+              ['operate (on)', 'v', 'phẫu thuật (cho ai)'],
+              ['pass away', 'phr.v', 'qua đời'],
+              ['perseverance', 'n', 'sự kiên trì, bền chí'],
+              ['resign', 'v', 'từ chức'],
+              ['resistance war', 'n.p', 'cuộc kháng chiến'],
+              ['rule', 'v/n', 'trị vì, cai trị'],
+              ['soldier', 'n', 'người lính, chiến sĩ'],
+              ['surgeon', 'n', 'bác sĩ phẫu thuật'],
+              ['visionary', 'adj', 'có tầm nhìn xa'],
+              ['volunteer', 'v/n', 'tình nguyện, tình nguyện viên'],
+              ['youth', 'n', 'tuổi trẻ, thanh xuân']
+            ],
+            idiom: 'on cloud nine / over the moon / on top of the world = rất vui sướng, hạnh phúc tột độ • be admired for = được ngưỡng mộ vì'
+          },
+          {
+            unit: 'Unit 2',
+            title: 'A multicultural world',
+            sub: 'Thế giới đa văn hóa',
+            color: 'violet',
+            badge: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
+            border: 'border-violet-200/80 dark:border-violet-900/60',
+            headBg: 'bg-violet-50/70 dark:bg-violet-950/30',
+            words: [
+              ['anxiety', 'n', 'sự lo lắng, bồn chồn'],
+              ['appreciate', 'v', 'trân trọng, đánh giá cao'],
+              ['autograph', 'n', 'chữ ký (người nổi tiếng)'],
+              ['bamboo dancing', 'n.p', 'múa sạp, nhảy sạp'],
+              ['barrier', 'n', 'rào cản (language barrier)'],
+              ['belief', 'n', 'tín ngưỡng, niềm tin'],
+              ['blend', 'v', 'hòa trộn, pha trộn'],
+              ['booth / stall', 'n', 'gian hàng, quầy hàng'],
+              ['captivate', 'v', 'thu hút, cuốn hút'],
+              ['characteristic', 'n', 'đặc trưng, đặc điểm'],
+              ['confusion', 'n', 'sự bối rối, nhầm lẫn'],
+              ['cross-cultural', 'adj', 'giao thoa / liên văn hóa'],
+              ['cuisine', 'n', 'ẩm thực'],
+              ['cultural diversity', 'n.p', 'đa dạng văn hóa'],
+              ['culture shock', 'n.p', 'cú sốc văn hóa'],
+              ['custom', 'n', 'phong tục, tập quán'],
+              ['diverse', 'adj', 'đa dạng (diversity n)'],
+              ['element', 'n', 'yếu tố, thành phần'],
+              ['extracurricular', 'adj', 'ngoại khóa'],
+              ['festivity / festival', 'n', 'ngày hội, lễ hội'],
+              ['globalisation', 'n', 'sự toàn cầu hóa'],
+              ['identity', 'n', 'bản sắc, danh tính'],
+              ['illegal', 'adj', 'bất hợp pháp'],
+              ['insulting', 'adj', 'mang tính xúc phạm'],
+              ['interact (with)', 'v', 'tương tác (với)'],
+              ['keep up with', 'phr.v', 'theo kịp, bắt kịp'],
+              ['mystery', 'n', 'điều bí ẩn'],
+              ['open mind', 'n.p', 'tư duy cởi mở'],
+              ['origin', 'n', 'nguồn gốc, xuất xứ'],
+              ['popularity', 'n', 'sự phổ biến'],
+              ['promote', 'v', 'thúc đẩy, quảng bá'],
+              ['reflect', 'v', 'phản ánh'],
+              ['separate', 'adj', 'riêng biệt'],
+              ['specialty', 'n', 'đặc sản'],
+              ['spicy', 'adj', 'cay'],
+              ['taste / tasty', 'n/adj', 'mùi vị / thơm ngon'],
+              ['tradition', 'n', 'truyền thống'],
+              ['trend', 'n', 'xu hướng'],
+              ['tug of war', 'n.p', 'trò kéo co'],
+              ['unfamiliar', 'adj', 'xa lạ, không quen']
+            ],
+            idiom: 'find out = tìm ra • set up = thiết lập, dựng lên • take place = diễn ra • blend in = hòa nhập'
+          },
+          {
+            unit: 'Unit 3',
+            title: 'Green living',
+            sub: 'Sống xanh & Bảo vệ môi trường',
+            color: 'emerald',
+            badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+            border: 'border-emerald-200/80 dark:border-emerald-900/60',
+            headBg: 'bg-emerald-50/70 dark:bg-emerald-950/30',
+            words: [
+              ['awareness', 'n', 'sự nhận thức, ý thức'],
+              ['carbon footprint', 'n.p', 'lượng khí thải carbon'],
+              ['cardboard', 'n/adj', 'bìa cứng'],
+              ['clean up', 'phr.v', 'dọn dẹp sạch sẽ'],
+              ['compost', 'n', 'phân hữu cơ'],
+              ['container', 'n', 'thùng, hộp, vật chứa'],
+              ['contaminated', 'adj', 'bị ô nhiễm, nhiễm khuẩn'],
+              ['decompose', 'v', 'phân hủy'],
+              ['eco-friendly', 'adj', 'thân thiện môi trường'],
+              ['ecotourism', 'n', 'du lịch sinh thái'],
+              ['efficiently', 'adv', 'một cách hiệu quả'],
+              ['emission', 'n', 'khí thải, sự thải ra'],
+              ['fruit peel', 'n.p', 'vỏ trái cây'],
+              ['household waste', 'n.p', 'rác thải sinh hoạt'],
+              ['landfill', 'n', 'bãi rác'],
+              ['layer', 'n', 'tầng, lớp'],
+              ['leftover', 'n', 'thức ăn thừa'],
+              ['packaging', 'n', 'bao bì, đóng gói'],
+              ['pile', 'n', 'đống (rác, lá)'],
+              ['recyclable', 'adj', 'có thể tái chế'],
+              ['recycle', 'v', 'tái chế'],
+              ['release', 'v', 'thải ra, phát thải'],
+              ['resource', 'n', 'nguồn tài nguyên'],
+              ['reusable', 'adj', 'có thể tái sử dụng'],
+              ['reuse', 'v', 'tái sử dụng'],
+              ['rinse out', 'phr.v', 'tráng sạch (bên trong)'],
+              ['single-use', 'adj', 'dùng một lần'],
+              ['sort', 'v', 'phân loại (rác)'],
+              ['sustainable', 'adj', 'bền vững'],
+              ['waste', 'n/v', 'rác thải / lãng phí']
+            ],
+            idiom: 'in the long run = về lâu dài • throw away = vứt bỏ • turn off = tắt (thiết bị) • cut down on = cắt giảm'
+          },
+          {
+            unit: 'Unit 4',
+            title: 'Urbanisation',
+            sub: 'Đô thị hóa & Phát triển thành phố',
+            color: 'amber',
+            badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+            border: 'border-amber-200/80 dark:border-amber-900/60',
+            headBg: 'bg-amber-50/70 dark:bg-amber-950/30',
+            words: [
+              ['afford', 'v', 'đủ khả năng chi trả'],
+              ['affordable', 'adj', 'giá cả phải chăng'],
+              ['architecture', 'n', 'kiến trúc'],
+              ['coastal', 'adj', 'ven biển, duyên hải'],
+              ['colonial', 'adj', 'thuộc địa'],
+              ['comfortable', 'adj', 'thoải mái'],
+              ['complain / complaint', 'v/n', 'phàn nàn / lời than phiền'],
+              ['concern', 'n/v', 'mối lo ngại / bận tâm'],
+              ['convenient', 'adj', 'tiện lợi'],
+              ['crowded', 'adj', 'đông đúc'],
+              ['decrease', 'v/n', 'giảm xuống, sự giảm'],
+              ['expand', 'v', 'mở rộng (diện tích)'],
+              ['facility', 'n', 'cơ sở vật chất, tiện ích'],
+              ['go up', 'phr.v', 'tăng lên'],
+              ['gradually', 'adv', 'dần dần, từ từ'],
+              ['high-rise', 'adj', 'cao tầng (nhà cao tầng)'],
+              ['housing', 'n', 'nhà ở'],
+              ['immigrant', 'n', 'người nhập cư'],
+              ['increase', 'v/n', 'tăng lên, sự tăng'],
+              ['infrastructure', 'n', 'cơ sở hạ tầng'],
+              ['inhabitant', 'n', 'cư dân, người dân'],
+              ['leisure activity', 'n.p', 'hoạt động giải trí'],
+              ['low-rise', 'adj', 'thấp tầng'],
+              ['modernise', 'v', 'hiện đại hóa'],
+              ['neighbourhood', 'n', 'khu phố, vùng lân cận'],
+              ['proportion', 'n', 'tỷ lệ, tỷ trọng'],
+              ['rapidly', 'adv', 'nhanh chóng'],
+              ['reliable', 'adj', 'đáng tin cậy'],
+              ['resident', 'n', 'cư dân'],
+              ['rural', 'adj', 'nông thôn'],
+              ['rush hour', 'n.p', 'giờ cao điểm'],
+              ['seek', 'v', 'tìm kiếm (seek jobs)'],
+              ['skyscraper', 'n', 'tòa nhà chọc trời'],
+              ['statistics', 'n', 'số liệu thống kê'],
+              ['steadily', 'adv', 'đều đặn, ổn định'],
+              ['traffic jam', 'n.p', 'kẹt xe, tắc đường'],
+              ['unemployment', 'n', 'nạn thất nghiệp'],
+              ['urban planner', 'n.p', 'nhà quy hoạch đô thị'],
+              ['urbanisation', 'n', 'sự đô thị hóa']
+            ],
+            idiom: 'by contrast = ngược lại • as a result = kết quả là • migrate to = di cư đến • urban growth = tăng trưởng đô thị'
+          }
+        ];
+
+        const vocab14Html = show('vocab14') ? `
+          <article class="en-theory-card">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center"><i data-lucide="book-open-check" class="w-4 h-4"></i></span>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold">8. Từ vựng trọng tâm Unit 1–4 (Tiếng Anh 12 Global Success)</h3>
+                  <p class="text-[11px] text-emerald-100">Hơn 150 từ &amp; cụm từ thường gặp kèm loại từ, nghĩa tiếng Việt &amp; thành ngữ dễ nhớ</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20">Bật "Che công thức" để tự nhẩm</span>
+            </div>
+            <div class="p-4 sm:p-5 space-y-4">
+              <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                ${vocabUnits.map((u) => `
+                  <section class="rounded-xl border ${u.border} overflow-hidden bg-white dark:bg-slate-900">
+                    <div class="px-3.5 py-2.5 ${u.headBg} border-b ${u.border} flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${u.badge}">${escapeHtml(u.unit)}</span>
+                        <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(u.title)}</h4>
+                      </div>
+                      <span class="text-[11px] font-medium text-slate-600 dark:text-slate-300">${escapeHtml(u.sub)} • ${u.words.length} từ</span>
+                    </div>
+                    <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                      ${u.words.map(([w, pos, vi]) => `
+                        <div class="flex items-baseline justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
+                          <span class="font-bold text-slate-900 dark:text-slate-100 shrink-0">${escapeHtml(w)} <span class="font-normal text-[10px] text-slate-500 dark:text-slate-400">(${escapeHtml(pos)})</span></span>
+                          <span class="text-right text-slate-600 dark:text-slate-300 recall-target">${escapeHtml(vi)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <div class="px-3.5 py-2 border-t ${u.border} ${u.headBg} text-[11px] text-slate-700 dark:text-slate-200">
+                      <span class="font-extrabold">Cụm từ &amp; Thành ngữ:</span> <span class="recall-target">${escapeHtml(u.idiom)}</span>
+                    </div>
+                  </section>
+                `).join('')}
+              </div>
+            </div>
+          </article>
+        ` : '';
+
+        return `
+          <div class="space-y-4">
+            <div class="rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm text-indigo-950 dark:text-indigo-100">
+                <strong>Bản đồ Lý thuyết Tiếng Anh 12 (Mở rộng toàn diện)</strong> — bao phủ đầy đủ 12 thì, bị động, điều kiện, chuyển đổi câu, mạo từ, lượng từ, liên từ, kim tự tháp giới từ, 20+ phrasal verbs, từ loại &amp; mẹo đọc hiểu THPTQG &amp; 150+ từ vựng Unit 1–4.
+              </div>
+              <button type="button" data-action="toggle-en-recall" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors inline-flex items-center justify-center gap-1.5 ${hideMode ? 'bg-amber-500 border-amber-500 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 hover:border-amber-400'}">
+                <i data-lucide="${hideMode ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i> ${hideMode ? 'Hiện lại công thức' : 'Che công thức (Tự nhẩm)'}
+              </button>
+            </div>
+            <div class="mat-3d-shell">
+              <div class="px-3.5 py-2 border-b border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2 bg-white/60 dark:bg-slate-900/40">
+                <div class="flex items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                  <i data-lucide="compass" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400"></i>
+                  <span>Chọn chuyên đề (${activeTopicIdx + 1}/${topics.length})</span>
+                </div>
+                <button type="button" data-action="open-en-theory-picker" class="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                  <span>Kéo cuộn • Chạm xem bảng</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="relative flex items-center">
+                <div id="enTheory3dViewport" class="mat-3d-viewport flex-1" data-roller-active="${activeTopicIdx}" data-roller-total="${topics.length}" role="listbox" aria-label="Cuộn chọn chuyên đề lý thuyết">
+                  <div class="mat-3d-center-band"></div>
+                  <div class="mat-3d-drum">
+                    ${topics.map((t, idx) => {
+                      const isActive = idx === activeTopicIdx;
+                      return `
+                        <div class="mat-3d-item" data-theory-roller-item="${idx}">
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="shrink-0 w-6 h-6 rounded-full text-[11px] font-black inline-flex items-center justify-center ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300'}">${idx === 0 ? '★' : idx}</span>
+                            <span class="truncate text-sm ${isActive ? 'font-extrabold text-slate-900 dark:text-white' : 'font-semibold text-slate-500 dark:text-slate-400'}">${escapeHtml(t.label)}</span>
+                          </div>
+                          <span class="shrink-0 hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'text-slate-400 dark:text-slate-500'}">${idx === 0 ? 'Tất cả' : `Mục ${idx}`}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+                <div class="shrink-0 pr-2.5 flex flex-col gap-1 z-10">
+                  <button type="button" data-theory-roller-step="-1" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 flex items-center justify-center transition-colors disabled:opacity-30" ${activeTopicIdx === 0 ? 'disabled' : ''} aria-label="Chuyên đề trước">
+                    <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" data-theory-roller-step="1" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 flex items-center justify-center transition-colors disabled:opacity-30" ${activeTopicIdx === topics.length - 1 ? 'disabled' : ''} aria-label="Chuyên đề tiếp">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-5 ${hideMode ? 'en-recall-blur' : ''}">
+              ${tensesHtml}${transformHtml}${articlesHtml}${conjHtml}${phrasalHtml}${relativeHtml}${readingHtml}${vocab14Html}
+            </div>
+            ${state.enTheoryPickerOpen ? `
+              <div class="exam-overlay-backdrop flex items-center justify-center p-4" data-action="close-en-theory-picker">
+                <div class="w-full max-w-lg rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden flex flex-col max-h-[82vh]" onclick="event.stopPropagation()">
+                  <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div>
+                      <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Chọn chuyên đề — Ôn lý thuyết</h3>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">${topics.length - 1} chuyên đề trọng tâm Tiếng Anh 12</p>
+                    </div>
+                    <button type="button" data-action="close-en-theory-picker" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center" aria-label="Đóng">
+                      <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <div class="p-3.5 overflow-y-auto space-y-2">
+                    ${topics.map((t, idx) => {
+                      const isActive = t.id === activeTopic;
+                      return `
+                        <button type="button" data-en-theory-topic="${t.id}" class="w-full text-left p-3.5 rounded-2xl border transition-all flex items-start justify-between gap-3 ${isActive ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/35 dark:border-indigo-500 shadow-sm' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-indigo-300 dark:hover:border-indigo-700'}">
+                          <div class="flex items-start gap-3 min-w-0">
+                            <span class="shrink-0 w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center mt-0.5 ${isActive ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${idx === 0 ? '★' : idx}</span>
+                            <div class="min-w-0">
+                              <div class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(t.label)}</div>
+                              <div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(t.sub || '')}</div>
+                            </div>
+                          </div>
+                          ${isActive ? `<span class="shrink-0 w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>` : ''}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
       function renderMaterialsView() {
         const subj = getSubject(state.subjectId);
         if (!subj) return renderHomeView();
         const exams = getExams(subj.id);
         if (exams.length === 0) return renderEmptyExamsState(`Tài liệu ôn — ${subj.name}`, 'subject', `Quay lại ${subj.name}`);
 
+        const isEnglish = subj.id === 'tieng-anh';
+        const enTopTabs = isEnglish ? `
+          <div class="mb-5 grid grid-cols-2 gap-2.5 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80">
+            <button type="button" data-en-mat-tab="exams" class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 transition-all ${state.enMaterialTab !== 'theory' ? 'bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">
+              <i data-lucide="file-text" class="w-4 h-4"></i> Ôn đề thi (${exams.length} đề)
+            </button>
+            <button type="button" data-en-mat-tab="theory" class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 transition-all ${state.enMaterialTab === 'theory' ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">
+              <i data-lucide="brain" class="w-4 h-4"></i> Ôn lý thuyết
+            </button>
+          </div>
+        ` : '';
+
+        if (isEnglish && state.enMaterialTab === 'theory') {
+          return `
+            ${renderSubHeader(`Tài liệu ôn — ${subj.name}`, 'Chọn Ôn đề thi (4 đề) hoặc Ôn lý thuyết (công thức, mẹo nhớ & từ vựng Unit 1–4)', 'subject', `Quay lại ${subj.name}`)}
+            ${enTopTabs}
+            ${renderEnglishTheoryView()}
+          `;
+        }
+
         const currentExam = getExam(subj.id, state.selectedExamId);
         const p1 = Array.isArray(currentExam.part1) ? currentExam.part1 : [];
         const p2 = Array.isArray(currentExam.part2) ? currentExam.part2 : [];
         const p3 = Array.isArray(currentExam.part3) ? currentExam.part3 : [];
 
-        const examTabs = exams.map((ex, idx) => {
-          const active = ex.id === currentExam.id;
-          return `<button type="button" data-pick-material-exam="${escapeHtml(ex.id)}" class="px-4 py-2 rounded-xl text-sm font-medium border transition-colors ${active ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-brand-300'}">${escapeHtml(ex.title || `Đề ${idx + 1}`)}</button>`;
+        const activeExamIdx = Math.max(0, exams.findIndex((ex) => ex.id === currentExam.id));
+        const rollerItemsHtml = exams.map((ex, idx) => {
+          const ep1 = Array.isArray(ex.part1) ? ex.part1.length : 0;
+          const ep2 = Array.isArray(ex.part2) ? ex.part2.length : 0;
+          const ep3 = Array.isArray(ex.part3) ? ex.part3.length : 0;
+          const isActive = idx === activeExamIdx;
+          return `
+            <div class="mat-3d-item" data-roller-item="${idx}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="shrink-0 w-6 h-6 rounded-full text-[11px] font-black inline-flex items-center justify-center ${isActive ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300'}">${idx + 1}</span>
+                <span class="truncate text-sm ${isActive ? 'font-extrabold text-slate-900 dark:text-white' : 'font-semibold text-slate-500 dark:text-slate-400'}">${escapeHtml(ex.title || `Đề ${idx + 1}`)}</span>
+              </div>
+              <span class="shrink-0 hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'text-slate-400 dark:text-slate-500'}">${ep1 + ep2 + ep3} câu</span>
+            </div>
+          `;
         }).join('');
+        const roller3dHtml = `
+          <div class="mat-3d-shell flex-1 min-w-[260px]">
+            <div class="px-3.5 py-2 border-b border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2 bg-white/60 dark:bg-slate-900/40">
+              <div class="flex items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                <i data-lucide="layers" class="w-3.5 h-3.5 text-brand-600 dark:text-brand-400"></i>
+                <span>Chọn đề ôn (${activeExamIdx + 1}/${exams.length})</span>
+              </div>
+              <button type="button" data-action="open-mat-picker" class="inline-flex items-center gap-1 text-[11px] font-bold text-brand-600 dark:text-brand-400 hover:underline">
+                <span>Kéo cuộn • Chạm xem bảng</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="relative flex items-center">
+              <div id="mat3dViewport" class="mat-3d-viewport flex-1" data-roller-active="${activeExamIdx}" data-roller-total="${exams.length}" role="listbox" aria-label="Cuộn chọn đề ôn">
+                <div class="mat-3d-center-band"></div>
+                <div class="mat-3d-drum">${rollerItemsHtml}</div>
+              </div>
+              ${exams.length > 1 ? `
+                <div class="shrink-0 pr-2.5 flex flex-col gap-1 z-10">
+                  <button type="button" data-roller-step="-1" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:border-brand-400 hover:text-brand-600 flex items-center justify-center transition-colors disabled:opacity-30" ${activeExamIdx === 0 ? 'disabled' : ''} aria-label="Đề trước">
+                    <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" data-roller-step="1" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:border-brand-400 hover:text-brand-600 flex items-center justify-center transition-colors disabled:opacity-30" ${activeExamIdx === exams.length - 1 ? 'disabled' : ''} aria-label="Đề tiếp">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+        const matPickerModalHtml = state.materialPickerOpen ? `
+          <div class="exam-overlay-backdrop flex items-center justify-center p-4" data-action="close-mat-picker">
+            <div class="w-full max-w-lg rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden flex flex-col max-h-[82vh]" onclick="event.stopPropagation()">
+              <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Chọn đề ôn — ${escapeHtml(subj.name)}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Hiện có ${exams.length} đề ôn trong kho</p>
+                </div>
+                <button type="button" data-action="close-mat-picker" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center" aria-label="Đóng">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="p-3.5 overflow-y-auto space-y-2">
+                ${exams.map((ex, idx) => {
+                  const ep1 = Array.isArray(ex.part1) ? ex.part1.length : 0;
+                  const ep2 = Array.isArray(ex.part2) ? ex.part2.length : 0;
+                  const ep3 = Array.isArray(ex.part3) ? ex.part3.length : 0;
+                  const isActive = ex.id === currentExam.id;
+                  return `
+                    <button type="button" data-pick-material-exam="${escapeHtml(ex.id)}" class="w-full text-left p-3.5 rounded-2xl border transition-all flex items-start justify-between gap-3 ${isActive ? 'border-brand-500 bg-brand-50/70 dark:bg-brand-950/35 dark:border-brand-500 shadow-sm' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-brand-300 dark:hover:border-brand-700'}">
+                      <div class="flex items-start gap-3 min-w-0">
+                        <span class="shrink-0 w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center mt-0.5 ${isActive ? 'bg-brand-600 text-white' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${idx + 1}</span>
+                        <div class="min-w-0">
+                          <div class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(ex.title || `Đề ${idx + 1}`)}</div>
+                          <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                            ${ep1 ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100/80 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-semibold">P1: ${ep1}</span>` : ''}
+                            ${ep2 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100/80 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 font-semibold">P2: ${ep2}</span>` : ''}
+                            ${ep3 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100/80 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 font-semibold">P3: ${ep3}</span>` : ''}
+                          </div>
+                        </div>
+                      </div>
+                      ${isActive ? `<span class="shrink-0 w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        ` : '';
 
         const sectionTabs = [
           { id: 'all', label: `Tất cả (P1: ${p1.length} • P2: ${p2.length} • P3: ${p3.length})` },
@@ -15664,15 +16842,17 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
 
         return `
           ${renderSubHeader(`Tài liệu ôn — ${subj.name}`, currentExam.source || 'Đề ôn tập có tô màu đáp án', 'subject', `Quay lại ${subj.name}`)}
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap gap-2">${examTabs}</div>
-            <button type="button" data-action="toggle-highlight" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium border transition-colors ${state.highlightAnswers ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300' : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}">
+          ${enTopTabs}
+          <div class="mb-4 flex flex-col md:flex-row md:items-stretch justify-between gap-3">
+            ${roller3dHtml}
+            <button type="button" data-action="toggle-highlight" class="shrink-0 self-end md:self-center inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold border shadow-sm transition-colors ${state.highlightAnswers ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300' : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}">
               <i data-lucide="${state.highlightAnswers ? 'eye' : 'eye-off'}" class="w-4 h-4"></i>
               <span>${state.highlightAnswers ? 'Đang tô màu đáp án' : 'Đang ẩn đáp án'}</span>
             </button>
           </div>
           <div class="mb-6 flex flex-wrap gap-2">${sectionTabs}</div>
           <div class="space-y-9">${p1Html}${p2Html}${p3Html}</div>
+          ${matPickerModalHtml}
         `;
       }
 
@@ -15762,34 +16942,135 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         if (exams.length === 0) return renderEmptyExamsState(`${modeLabel} — ${subj.name}`, 'quiz-hub', 'Quay lại chọn chế độ');
 
         const modeBarCls = mode === 'practice' ? 'bg-emerald-500' : mode === 'section' ? 'bg-amber-500' : 'bg-brand-500';
-        const modeBtnCls = mode === 'practice' ? 'bg-emerald-600 group-hover:bg-emerald-700 text-white' : mode === 'section' ? 'bg-amber-600 group-hover:bg-amber-700 text-white' : 'bg-brand-600 group-hover:bg-brand-700 text-white';
-        const listHtml = exams.map((ex, idx) => {
-          const p1Len = Array.isArray(ex.part1) ? ex.part1.length : 0;
-          const p2Len = Array.isArray(ex.part2) ? ex.part2.length : 0;
-          const p3Len = Array.isArray(ex.part3) ? ex.part3.length : 0;
-          const totalQ = p1Len + p2Len + p3Len;
-          return `
-            <button type="button" data-start-mode="${mode}" data-start-exam="${escapeHtml(ex.id)}" class="card-hover group w-full text-left rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm hover:shadow-md hover:border-brand-300 dark:hover:border-brand-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
-              <span class="absolute left-0 inset-y-0 w-1 ${modeBarCls} opacity-80"></span>
-              <div class="space-y-1.5 pl-1.5">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">Đề ${idx + 1}</span>
-                  <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">${escapeHtml(ex.title || `Đề ${idx + 1}`)}</h3>
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">${totalQ} câu</span>
+        const modeBtnCls = mode === 'practice' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : mode === 'section' ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'bg-brand-600 hover:bg-brand-700 text-white';
+        const activeQuizExamId = exams.some((e) => e.id === state.quizSelectedExamId)
+          ? state.quizSelectedExamId
+          : (exams.some((e) => e.id === state.selectedExamId) ? state.selectedExamId : exams[0].id);
+        const activeQuizIdx = Math.max(0, exams.findIndex((e) => e.id === activeQuizExamId));
+        const curQuizExam = exams[activeQuizIdx];
+        const cqP1 = Array.isArray(curQuizExam.part1) ? curQuizExam.part1.length : 0;
+        const cqP2 = Array.isArray(curQuizExam.part2) ? curQuizExam.part2.length : 0;
+        const cqP3 = Array.isArray(curQuizExam.part3) ? curQuizExam.part3.length : 0;
+        const cqTotal = cqP1 + cqP2 + cqP3;
+        const subjHistory = getSubjectHistory(subj.id) || [];
+        const exHistory = subjHistory.filter((r) => r.examId === curQuizExam.id);
+        const exBestScore = exHistory.length > 0
+          ? Math.max(...exHistory.map((r) => (typeof r.score === 'number' && typeof r.maxScore === 'number' && r.maxScore > 0 ? (r.score / r.maxScore) * 10 : 0)))
+          : null;
+
+        const quizRollerHtml = `
+          <div class="space-y-3.5">
+            <div class="mat-3d-shell">
+              <div class="px-3.5 py-2 border-b border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2 bg-white/60 dark:bg-slate-900/40">
+                <div class="flex items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                  <i data-lucide="layers" class="w-3.5 h-3.5 text-brand-600 dark:text-brand-400"></i>
+                  <span>Cuộn chọn đề kiểm tra (${activeQuizIdx + 1}/${exams.length})</span>
                 </div>
-                ${ex.source ? `<p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(ex.source)}</p>` : ''}
-                <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
-                  ${p1Len > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-semibold">P1: ${p1Len} câu</span>` : ''}
-                  ${p2Len > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 font-semibold">P2: ${p2Len} câu</span>` : ''}
-                  ${p3Len > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 font-semibold">P3: ${p3Len} câu</span>` : ''}
-                </div>
+                <button type="button" data-action="open-quiz-picker" class="inline-flex items-center gap-1 text-[11px] font-bold text-brand-600 dark:text-brand-400 hover:underline">
+                  <span>Kéo cuộn • Chạm xem bảng</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                </button>
               </div>
-              <span class="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 rounded-xl text-sm font-bold ${modeBtnCls} shrink-0 self-stretch sm:self-center transition-colors shadow-sm">
-                ${mode === 'practice' ? 'Luyện ngay' : mode === 'section' ? 'Chọn phần' : 'Cấu hình đề'} <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-0.5"></i>
-              </span>
-            </button>
-          `;
-        }).join('');
+              <div class="relative flex items-center">
+                <div id="quiz3dViewport" class="mat-3d-viewport flex-1" data-roller-active="${activeQuizIdx}" data-roller-total="${exams.length}" role="listbox" aria-label="Cuộn chọn đề kiểm tra">
+                  <div class="mat-3d-center-band"></div>
+                  <div class="mat-3d-drum">
+                    ${exams.map((ex, idx) => {
+                      const ep1 = Array.isArray(ex.part1) ? ex.part1.length : 0;
+                      const ep2 = Array.isArray(ex.part2) ? ex.part2.length : 0;
+                      const ep3 = Array.isArray(ex.part3) ? ex.part3.length : 0;
+                      const isActive = idx === activeQuizIdx;
+                      return `
+                        <div class="mat-3d-item" data-quiz-roller-item="${idx}">
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="shrink-0 w-6 h-6 rounded-full text-[11px] font-black inline-flex items-center justify-center ${isActive ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300'}">${idx + 1}</span>
+                            <span class="truncate text-sm ${isActive ? 'font-extrabold text-slate-900 dark:text-white' : 'font-semibold text-slate-500 dark:text-slate-400'}">${escapeHtml(ex.title || `Đề ${idx + 1}`)}</span>
+                          </div>
+                          <span class="shrink-0 hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'text-slate-400 dark:text-slate-500'}">${ep1 + ep2 + ep3} câu</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+                ${exams.length > 1 ? `
+                  <div class="shrink-0 pr-2.5 flex flex-col gap-1 z-10">
+                    <button type="button" data-quiz-roller-step="-1" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:border-brand-400 hover:text-brand-600 flex items-center justify-center transition-colors disabled:opacity-30" ${activeQuizIdx === 0 ? 'disabled' : ''} aria-label="Đề trước">
+                      <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" data-quiz-roller-step="1" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:border-brand-400 hover:text-brand-600 flex items-center justify-center transition-colors disabled:opacity-30" ${activeQuizIdx === exams.length - 1 ? 'disabled' : ''} aria-label="Đề tiếp">
+                      <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm relative overflow-hidden">
+              <span class="absolute left-0 inset-y-0 w-1.5 ${modeBarCls}"></span>
+              <div class="pl-2 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-2 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">Đề ${activeQuizIdx + 1}/${exams.length}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Tổng ${cqTotal} câu</span>
+                    ${exHistory.length > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Đã làm ${exHistory.length} lần${exBestScore !== null ? ` • Cao nhất ${exBestScore.toFixed(1)}/10` : ''}</span>` : ''}
+                  </div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug">${escapeHtml(curQuizExam.title || `Đề ${activeQuizIdx + 1}`)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(curQuizExam.source || 'Đề ôn tập đầy đủ cấu trúc kiểm tra, sẵn sàng bắt đầu làm bài ngay.')}</p>
+                  <div class="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
+                    ${cqP1 > 0 ? `<span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-semibold">Phần I: ${cqP1} câu TN</span>` : ''}
+                    ${cqP2 > 0 ? `<span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 font-semibold">Phần II: ${cqP2} câu Đ/S</span>` : ''}
+                    ${cqP3 > 0 ? `<span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 font-semibold">Phần III: ${cqP3} câu TL</span>` : ''}
+                  </div>
+                </div>
+                <button type="button" data-start-mode="${mode}" data-start-exam="${escapeHtml(curQuizExam.id)}" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-2xl text-sm sm:text-base font-extrabold ${modeBtnCls} shrink-0 shadow-md transition-all active:scale-[0.98]">
+                  <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                  <span>Bắt đầu làm</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const quizPickerModalHtml = state.quizPickerOpen ? `
+          <div class="exam-overlay-backdrop flex items-center justify-center p-4" data-action="close-quiz-picker">
+            <div class="w-full max-w-lg rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden flex flex-col max-h-[82vh]" onclick="event.stopPropagation()">
+              <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Chọn đề kiểm tra — ${escapeHtml(subj.name)}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Hiện có ${exams.length} đề trong kho • ${escapeHtml(modeLabel)}</p>
+                </div>
+                <button type="button" data-action="close-quiz-picker" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center" aria-label="Đóng">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="p-3.5 overflow-y-auto space-y-2">
+                ${exams.map((ex, idx) => {
+                  const ep1 = Array.isArray(ex.part1) ? ex.part1.length : 0;
+                  const ep2 = Array.isArray(ex.part2) ? ex.part2.length : 0;
+                  const ep3 = Array.isArray(ex.part3) ? ex.part3.length : 0;
+                  const isActive = ex.id === curQuizExam.id;
+                  return `
+                    <button type="button" data-pick-quiz-exam="${escapeHtml(ex.id)}" class="w-full text-left p-3.5 rounded-2xl border transition-all flex items-start justify-between gap-3 ${isActive ? 'border-brand-500 bg-brand-50/70 dark:bg-brand-950/35 dark:border-brand-500 shadow-sm' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-brand-300 dark:hover:border-brand-700'}">
+                      <div class="flex items-start gap-3 min-w-0">
+                        <span class="shrink-0 w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center mt-0.5 ${isActive ? 'bg-brand-600 text-white' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${idx + 1}</span>
+                        <div class="min-w-0">
+                          <div class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(ex.title || `Đề ${idx + 1}`)}</div>
+                          ${ex.source ? `<div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(ex.source)}</div>` : ''}
+                          <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                            ${ep1 ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100/80 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-semibold">P1: ${ep1}</span>` : ''}
+                            ${ep2 ? `<span class="px-1.5 py-0.5 rounded bg-sky-100/80 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 font-semibold">P2: ${ep2}</span>` : ''}
+                            ${ep3 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100/80 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 font-semibold">P3: ${ep3}</span>` : ''}
+                          </div>
+                        </div>
+                      </div>
+                      ${isActive ? `<span class="shrink-0 w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        ` : '';
 
         const validIds = new Set(exams.map((e) => e.id));
         state.shuffleSelectedExamIds = (state.shuffleSelectedExamIds || []).filter((id) => validIds.has(id));
@@ -15852,7 +17133,8 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           ${renderSubHeader(`Chọn đề — ${modeLabel}`, `Chọn từng đề riêng lẻ hoặc xáo trộn nhiều đề ngay bên dưới`, 'quiz-hub', 'Quay lại chọn chế độ')}
           ${shuffleCardHtml}
           <div class="flex items-center gap-2 mb-3 text-xs font-bold uppercase tracking-wide text-slate-400"><span>Hoặc chọn từng đề riêng lẻ</span><span class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></span></div>
-          <div class="space-y-4">${listHtml}</div>
+          ${quizRollerHtml}
+          ${quizPickerModalHtml}
         `;
       }
 
@@ -15928,210 +17210,192 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         ].filter((k) => flags[k]).length;
 
         const filter = state.practiceFilter || 'all';
-        const showP1Item = (q) => {
-          const ans = state.practiceP1[q.id] !== undefined;
-          const ok = ans && state.practiceP1[q.id] === q.correctIndex;
-          if (filter === 'unanswered') return !ans;
-          if (filter === 'wrong') return ans && !ok;
-          if (filter === 'flagged') return !!flags[`p1_${q.id}`];
+        const matchEntry = (e) => {
+          if (filter === 'all') return true;
+          if (e.kind === 'p1') {
+            const q = e.item;
+            const ans = state.practiceP1[q.id] !== undefined;
+            const ok = ans && state.practiceP1[q.id] === q.correctIndex;
+            if (filter === 'unanswered') return !ans;
+            if (filter === 'wrong') return ans && !ok;
+            if (filter === 'flagged') return !!flags[`p1_${q.id}`];
+          } else if (e.kind === 'p2') {
+            const g = e.item;
+            const stmts = g.statements || [];
+            const answeredCnt = stmts.filter((st) => state.practiceP2[`${g.id}_${st.key}`] !== undefined).length;
+            const full = stmts.length > 0 && answeredCnt === stmts.length;
+            const hasWrong = stmts.some((st) => state.practiceP2[`${g.id}_${st.key}`] !== undefined && state.practiceP2[`${g.id}_${st.key}`] !== st.answer);
+            if (filter === 'unanswered') return !full;
+            if (filter === 'wrong') return hasWrong;
+            if (filter === 'flagged') return !!flags[`p2_${g.id}`];
+          } else if (e.kind === 'p3') {
+            const es = e.item;
+            const hasDraft = String(state.practiceP3Drafts[es.id] || '').trim().length > 0;
+            if (filter === 'unanswered') return !hasDraft;
+            if (filter === 'wrong') return false;
+            if (filter === 'flagged') return !!flags[`p3_${es.id}`];
+          }
           return true;
         };
-        const showP2Item = (g) => {
+
+        const entries = buildExamSingleEntries('practice', p1, p2, p3, state.subjectId).filter(matchEntry);
+        const curIdx = entries.length > 0 ? Math.max(0, Math.min(entries.length - 1, Number(state.practiceQIdx) || 0)) : 0;
+        state.practiceQIdx = curIdx;
+        const active = entries[curIdx] || null;
+
+        let activeCardHtml = '';
+        if (!active) {
+          activeCardHtml = `
+            <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-10 text-center space-y-3">
+              <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Không có câu hỏi nào khớp bộ lọc hiện tại.</p>
+              <button type="button" data-prac-filter="all" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white hover:bg-brand-700">Hiện tất cả câu hỏi</button>
+            </div>
+          `;
+        } else if (active.kind === 'p1') {
+          const q = active.item;
+          const idx = active.idx;
+          const dispQ = active.prompt || q.question;
+          const chosen = state.practiceP1[q.id];
+          const answered = chosen !== undefined;
+          const isFlag = !!flags[`p1_${q.id}`];
+          activeCardHtml = `
+            <article id="q-practice-p1-${escapeHtml(q.id)}" class="single-q-enter exam-q-card ${isFlag ? 'is-flagged' : ''} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-4">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">PHẦN I • Câu ${idx + 1}</span>
+                    <span class="text-[11px] font-semibold text-slate-400">${curIdx + 1}/${entries.length}</span>
+                  </div>
+                  <div class="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 leading-relaxed ${state.subjectId === 'tieng-anh' ? 'en-lookup-scope' : ''}">${formatQuestionBody(dispQ)}</div>
+                  ${renderQuestionImage(q.image)}
+                </div>
+                <button type="button" data-prac-flag="p1_${escapeHtml(q.id)}" class="exam-flag-btn ${isFlag ? 'is-active' : ''}" title="${isFlag ? 'Bỏ gắn cờ' : 'Gắn cờ xem lại'}" aria-label="Gắn cờ câu ${idx + 1}">
+                  <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${(q.options || []).map((opt, oi) => {
+                  const isCorrectOpt = oi === q.correctIndex;
+                  const isChosenOpt = chosen === oi;
+                  let cls = 'border-slate-200 dark:border-slate-700 hover:border-brand-400 bg-white dark:bg-slate-900/50';
+                  let badgeCls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                  if (answered) {
+                    if (isCorrectOpt) { cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-100 font-medium'; badgeCls = 'bg-emerald-600 text-white'; }
+                    else if (isChosenOpt) { cls = 'border-rose-400 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-100'; badgeCls = 'bg-rose-600 text-white'; }
+                    else { cls = 'border-slate-200 dark:border-slate-800 opacity-55'; }
+                  }
+                  return `<button type="button" data-prac-p1-q="${escapeHtml(q.id)}" data-prac-p1-opt="${oi}" ${answered ? 'disabled' : ''} class="exam-opt-btn text-left rounded-xl border p-3.5 flex items-start gap-2.5 ${cls} ${answered ? 'cursor-default' : ''}"><span class="w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}">${OPTION_LABELS[oi] || oi + 1}</span><span class="text-sm leading-snug ${state.subjectId === 'tieng-anh' ? 'en-lookup-scope' : ''}">${formatMathChem(opt)}</span></button>`;
+                }).join('')}
+              </div>
+              ${answered ? `<div class="rounded-xl p-3.5 text-sm border ${chosen === q.correctIndex ? 'bg-emerald-50/90 border-emerald-200 text-emerald-900 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-200' : 'bg-rose-50/90 border-rose-200 text-rose-900 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-200'}"><p class="font-bold mb-1">${chosen === q.correctIndex ? 'Chính xác! (+0,25đ)' : `Chưa đúng. Đáp án đúng là ${OPTION_LABELS[q.correctIndex] || q.correctIndex + 1}.`}</p>${q.explanation ? `<p class="opacity-95 leading-relaxed">${formatMathChem(q.explanation)}</p>` : ''}</div>` : ''}
+            </article>
+          `;
+        } else if (active.kind === 'p2') {
+          const g = active.item;
+          const idx = active.idx;
           const stmts = g.statements || [];
-          const cnt = stmts.filter((st) => state.practiceP2[`${g.id}_${st.key}`] !== undefined).length;
-          const hasWrong = stmts.some((st) => state.practiceP2[`${g.id}_${st.key}`] !== undefined && state.practiceP2[`${g.id}_${st.key}`] !== st.answer);
-          if (filter === 'unanswered') return cnt < stmts.length;
-          if (filter === 'wrong') return hasWrong;
-          if (filter === 'flagged') return !!flags[`p2_${g.id}`];
-          return true;
-        };
-        const showP3Item = (es) => {
-          const hasDraft = String(state.practiceP3Drafts[es.id] || '').trim().length > 0;
-          if (filter === 'unanswered') return !hasDraft;
-          if (filter === 'wrong') return false;
-          if (filter === 'flagged') return !!flags[`p3_${es.id}`];
-          return true;
-        };
-
-        const visP1 = p1.filter(showP1Item);
-        const visP2 = p2.filter(showP2Item);
-        const visP3 = p3.filter(showP3Item);
-        const p1IndexMap = new Map(p1.map((q, i) => [q.id, i]));
-
-        const p1Html = visP1.length > 0 ? `
-          <section class="space-y-4">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2.5">
-              <div class="flex items-center gap-2.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">PHẦN I</span><h3 class="text-base sm:text-lg font-bold">Trắc nghiệm (${p1.length} câu • 0,25đ/câu)</h3></div>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">${formatScore(p1Score)}đ</span>
-            </div>
-            ${groupRenderEnPassages(visP1, (q, _localIdx, dispQ) => {
-              const realIdx = p1IndexMap.get(q.id) ?? _localIdx;
-              const picked = state.practiceP1[q.id];
-              const answered = picked !== undefined;
-              const isCorrect = answered && picked === q.correctIndex;
-              const isFlag = !!flags[`p1_${q.id}`];
-              return `
-                <article id="q-practice-p1-${escapeHtml(q.id)}" class="exam-q-card ${isFlag ? 'is-flagged' : ''} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3.5">
-                  <div class="flex items-start justify-between gap-2.5">
-                    <div class="flex-1 min-w-0">
-                      <div class="text-sm sm:text-base font-semibold leading-relaxed ${state.subjectId === 'tieng-anh' ? 'en-lookup-scope' : ''}"><span class="text-brand-600 dark:text-brand-400">Câu ${realIdx + 1}.</span> ${formatQuestionBody(dispQ)}</div>
-                      ${renderQuestionImage(q.image)}
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      ${answered ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isCorrect ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300'}">${isCorrect ? '+0,25đ' : 'Sai'}</span>` : ''}
-                      <button type="button" data-prac-flag="p1_${escapeHtml(q.id)}" class="exam-flag-btn ${isFlag ? 'is-active' : ''}" title="${isFlag ? 'Bỏ gắn cờ' : 'Gắn cờ xem lại'}" aria-label="Gắn cờ câu ${realIdx + 1}">
-                        <i data-lucide="flag" class="w-3.5 h-3.5"></i>
-                      </button>
-                    </div>
+          const answeredCount = stmts.filter((st) => state.practiceP2[`${g.id}_${st.key}`] !== undefined).length;
+          const rightCount = stmts.filter((st) => state.practiceP2[`${g.id}_${st.key}`] === st.answer).length;
+          const grpScore = answeredCount > 0 ? calcPart2Score(rightCount) : 0;
+          const isFlag = !!flags[`p2_${g.id}`];
+          activeCardHtml = `
+            <article id="q-practice-p2-${escapeHtml(g.id)}" class="single-q-enter exam-q-card ${isFlag ? 'is-flagged' : ''} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-4">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300">PHẦN II • Câu ${idx + 1}</span>
+                    <span class="text-[11px] font-semibold text-slate-400">${curIdx + 1}/${entries.length}</span>
+                    ${answeredCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300">Đúng ${rightCount}/${stmts.length} • ${formatScore(grpScore)}đ</span>` : ''}
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    ${(q.options || []).map((opt, oi) => {
-                      let cls = 'border-slate-200 dark:border-slate-700 hover:border-brand-400 text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-900/50';
-                      let badge = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
-                      if (answered) {
-                        if (oi === q.correctIndex) { cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-100 ring-1 ring-emerald-500/30'; badge = 'bg-emerald-600 text-white'; }
-                        else if (oi === picked) { cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-100 ring-1 ring-rose-500/30'; badge = 'bg-rose-600 text-white'; }
-                        else { cls = 'border-slate-200/70 dark:border-slate-800 opacity-55 text-slate-500'; }
-                      }
-                      return `<button type="button" data-prac-p1-q="${escapeHtml(q.id)}" data-prac-p1-opt="${oi}" ${answered ? 'disabled' : ''} class="exam-opt-btn text-left rounded-xl border p-3 flex items-start gap-2.5 ${cls}"><span class="w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badge}">${OPTION_LABELS[oi] || oi + 1}</span><span class="text-sm leading-snug ${state.subjectId === 'tieng-anh' ? 'en-lookup-scope' : ''}">${formatMathChem(opt)}</span></button>`;
-                    }).join('')}
-                  </div>
-                  ${answered ? `<div class="rounded-xl border ${isCorrect ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-900/60 dark:bg-emerald-950/30' : 'border-amber-200 bg-amber-50/70 dark:border-amber-900/60 dark:bg-amber-950/30'} p-3.5 text-sm text-slate-700 dark:text-slate-200"><strong class="block text-xs uppercase mb-1 ${isCorrect ? 'text-emerald-800 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300'}">Giải thích chi tiết</strong>${escapeHtml(q.explanation || 'Không có giải thích bổ sung.')}</div>` : ''}
-                  ${answered ? renderTranslationViBox(q) : ''}
-                </article>
-              `;
-            })}
-          </section>
-        ` : '';
-
-        const p2Html = visP2.length > 0 ? `
-          <section class="space-y-4">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2.5">
-              <div class="flex items-center gap-2.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300">PHẦN II</span><h3 class="text-base sm:text-lg font-bold">Đúng / Sai (${p2.length} câu • 0,1 / 0,25 / 0,5 / 1,0đ)</h3></div>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">${formatScore(p2Score)}đ</span>
-            </div>
-            ${visP2.map((g) => {
-              const realIdx = p2.indexOf(g);
-              const stmts = g.statements || [];
-              const answeredCount = stmts.filter((st) => state.practiceP2[`${g.id}_${st.key}`] !== undefined).length;
-              const rightCount = stmts.filter((st) => state.practiceP2[`${g.id}_${st.key}`] === st.answer).length;
-              const grpScore = answeredCount > 0 ? calcPart2Score(rightCount) : 0;
-              const isFlag = !!flags[`p2_${g.id}`];
-              return `
-                <article id="q-practice-p2-${escapeHtml(g.id)}" class="exam-q-card ${isFlag ? 'is-flagged' : ''} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-4">
-                  <div class="flex items-start justify-between gap-2.5">
-                    <div class="flex-1 min-w-0">
-                      <span class="text-xs font-bold uppercase text-sky-600 dark:text-sky-400">Câu ${realIdx + 1}</span>
-                      <p class="mt-1 text-sm text-slate-800 dark:text-slate-200 leading-relaxed">${formatQuestionBody(g.context)}</p>
-                      ${renderQuestionImage(g.image)}
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      ${answeredCount > 0 ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-50 text-sky-800 dark:bg-sky-950 dark:text-sky-300 border border-sky-200 dark:border-sky-800">${rightCount}/${stmts.length} • ${formatScore(grpScore)}đ</span>` : ''}
-                      <button type="button" data-prac-flag="p2_${escapeHtml(g.id)}" class="exam-flag-btn ${isFlag ? 'is-active' : ''}" title="${isFlag ? 'Bỏ gắn cờ' : 'Gắn cờ xem lại'}" aria-label="Gắn cờ phần II câu ${realIdx + 1}">
-                        <i data-lucide="flag" class="w-3.5 h-3.5"></i>
-                      </button>
-                    </div>
-                  </div>
-                  <div class="space-y-2.5">
-                    ${stmts.map((st) => {
-                      const keyId = `${g.id}_${st.key}`;
-                      const picked = state.practiceP2[keyId];
-                      const answered = picked !== undefined;
-                      const isCorrect = answered && picked === st.answer;
-                      return `
-                        <div class="rounded-xl border p-3.5 ${answered ? (isCorrect ? 'border-emerald-300 bg-emerald-50/45 dark:border-emerald-800 dark:bg-emerald-950/20' : 'border-rose-300 bg-rose-50/45 dark:border-rose-800 dark:bg-rose-950/20') : 'border-slate-200 dark:border-slate-800'} space-y-2">
-                          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <p class="text-sm leading-snug"><strong class="uppercase mr-1">${escapeHtml(st.key)})</strong> ${formatMathChem(st.text)}</p>
-                            <div class="flex items-center gap-2 shrink-0">
-                              <button type="button" data-prac-p2-id="${escapeHtml(keyId)}" data-prac-p2-val="true" ${answered ? 'disabled' : ''} class="min-h-[38px] min-w-[68px] px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-colors ${answered && st.answer === true ? 'bg-emerald-600 text-white border-emerald-600' : answered && picked === true && st.answer === false ? 'bg-rose-600 text-white border-rose-600' : 'border-slate-200 dark:border-slate-700 hover:border-emerald-400'}">Đúng</button>
-                              <button type="button" data-prac-p2-id="${escapeHtml(keyId)}" data-prac-p2-val="false" ${answered ? 'disabled' : ''} class="min-h-[38px] min-w-[68px] px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-colors ${answered && st.answer === false ? 'bg-emerald-600 text-white border-emerald-600' : answered && picked === false && st.answer === true ? 'bg-rose-600 text-white border-rose-600' : 'border-slate-200 dark:border-slate-700 hover:border-rose-400'}">Sai</button>
-                            </div>
-                          </div>
-                          ${answered && st.explanation ? `<p class="text-xs ${isCorrect ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-800 dark:text-rose-300'}">${formatMathChem(st.explanation)}</p>` : ''}
+                  <div class="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 leading-relaxed">${formatQuestionBody(g.context)}</div>
+                  ${renderQuestionImage(g.image)}
+                </div>
+                <button type="button" data-prac-flag="p2_${escapeHtml(g.id)}" class="exam-flag-btn ${isFlag ? 'is-active' : ''}" title="${isFlag ? 'Bỏ gắn cờ' : 'Gắn cờ xem lại'}" aria-label="Gắn cờ phần II câu ${idx + 1}">
+                  <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="space-y-2.5">
+                ${stmts.map((st) => {
+                  const keyId = `${g.id}_${st.key}`;
+                  const chosen = state.practiceP2[keyId];
+                  const answered = chosen !== undefined;
+                  const isOk = answered && chosen === st.answer;
+                  return `
+                    <div class="rounded-xl border p-3.5 space-y-2 ${answered ? (isOk ? 'border-emerald-300 bg-emerald-50/40 dark:border-emerald-800 dark:bg-emerald-950/25' : 'border-rose-300 bg-rose-50/40 dark:border-rose-800 dark:bg-rose-950/25') : 'border-slate-200 dark:border-slate-800'}">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <p class="text-sm text-slate-800 dark:text-slate-200 leading-snug"><strong class="uppercase mr-1">${escapeHtml(st.key)})</strong> ${formatMathChem(st.text)}</p>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button type="button" data-prac-p2-id="${escapeHtml(keyId)}" data-prac-p2-val="true" ${answered ? 'disabled' : ''} class="min-h-[38px] min-w-[66px] px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${answered ? (chosen === true ? (st.answer === true ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'opacity-45 border-slate-200 dark:border-slate-700') : 'border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:text-emerald-700'}">Đúng</button>
+                          <button type="button" data-prac-p2-id="${escapeHtml(keyId)}" data-prac-p2-val="false" ${answered ? 'disabled' : ''} class="min-h-[38px] min-w-[66px] px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${answered ? (chosen === false ? (st.answer === false ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'opacity-45 border-slate-200 dark:border-slate-700') : 'border-slate-200 dark:border-slate-700 hover:border-rose-500 hover:text-rose-700'}">Sai</button>
                         </div>
-                      `;
-                    }).join('')}
-                  </div>
-                </article>
-              `;
-            }).join('')}
-          </section>
-        ` : '';
-
-        const p3Html = visP3.length > 0 ? `
-          <section class="space-y-4">
-            <div class="flex items-center gap-2.5 border-b border-slate-200 dark:border-slate-800 pb-2.5">
-              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">PHẦN III</span>
-              <h3 class="text-base sm:text-lg font-bold">Tự luận (${p3.length} câu — Tự đối chiếu gợi ý)</h3>
-            </div>
-            ${visP3.map((es) => {
-              const realIdx = p3.indexOf(es);
-              const revealed = !!state.practiceP3Revealed[es.id];
-              const evalRes = state.practiceP3Grades[es.id] || null;
-              const isFlag = !!flags[`p3_${es.id}`];
-              return `
-                <article id="q-practice-p3-${escapeHtml(es.id)}" class="exam-q-card ${isFlag ? 'is-flagged' : ''} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <h4 class="text-base font-bold">${escapeHtml(es.title || `Câu ${realIdx + 1}`)}</h4>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      ${es.points ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">${formatScore(es.points)} điểm</span>` : ''}
-                      <button type="button" data-prac-flag="p3_${escapeHtml(es.id)}" class="exam-flag-btn ${isFlag ? 'is-active' : ''}" title="${isFlag ? 'Bỏ gắn cờ' : 'Gắn cờ xem lại'}" aria-label="Gắn cờ tự luận câu ${realIdx + 1}">
-                        <i data-lucide="flag" class="w-3.5 h-3.5"></i>
-                      </button>
+                      </div>
+                      ${answered ? `<p class="text-xs leading-relaxed ${isOk ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-800 dark:text-rose-300'}"><strong>${isOk ? 'Đúng!' : `Sai (Đáp án: ${st.answer ? 'Đúng' : 'Sai'}).`}</strong> ${formatMathChem(st.explanation || '')}</p>` : ''}
                     </div>
-                  </div>
-                  <p class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">${formatQuestionBody(es.prompt)}</p>${renderQuestionImage(es.image)}
-                  <textarea data-prac-p3-draft="${escapeHtml(es.id)}" rows="4" placeholder="Viết câu trả lời bằng lời văn của bạn (không cần chép y đúc tài liệu)..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">${escapeHtml(state.practiceP3Drafts[es.id] || '')}</textarea>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" data-prac-p3-grade="${escapeHtml(es.id)}" class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white hover:bg-brand-700 transition-colors">
-                      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Chấm điểm AI (như giáo viên)
-                    </button>
-                    <button type="button" data-prac-p3-toggle="${escapeHtml(es.id)}" class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 hover:bg-amber-200 transition-colors">
-                      <i data-lucide="${revealed ? 'eye-off' : 'lightbulb'}" class="w-3.5 h-3.5"></i> ${revealed ? 'Ẩn gợi ý barem' : 'Xem gợi ý barem'}
-                    </button>
-                  </div>
-                  ${evalRes ? renderSmartGradeBox(evalRes) : ''}
-                  ${revealed ? `${renderEssaySolution(es)}` : ''}
-                </article>
-              `;
-            }).join('')}
-          </section>
-        ` : '';
+                  `;
+                }).join('')}
+              </div>
+            </article>
+          `;
+        } else if (active.kind === 'p3') {
+          const es = active.item;
+          const idx = active.idx;
+          const shown = Boolean(state.practiceP3Shown[es.id]);
+          const aiState = state.practiceP3Ai && state.practiceP3Ai[es.id];
+          const isFlag = !!flags[`p3_${es.id}`];
+          activeCardHtml = `
+            <article id="q-practice-p3-${escapeHtml(es.id)}" class="single-q-enter exam-q-card ${isFlag ? 'is-flagged' : ''} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-4">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">PHẦN III • Câu ${idx + 1}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">${curIdx + 1}/${entries.length}</span>
+                  <span class="text-xs font-medium text-slate-500">${escapeHtml(es.topic || '')}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-xs font-bold text-amber-700 dark:text-amber-400">${es.points || 1} điểm</span>
+                  <button type="button" data-prac-flag="p3_${escapeHtml(es.id)}" class="exam-flag-btn ${isFlag ? 'is-active' : ''}" title="${isFlag ? 'Bỏ gắn cờ' : 'Gắn cờ xem lại'}" aria-label="Gắn cờ tự luận câu ${idx + 1}">
+                    <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <p class="text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed">${formatQuestionBody(es.prompt)}</p>${renderQuestionImage(es.image)}
+              <textarea data-prac-p3-draft="${escapeHtml(es.id)}" rows="4" placeholder="Viết câu trả lời bằng lời văn của bạn (không cần học thuộc nguyên văn)..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">${escapeHtml(state.practiceP3Drafts[es.id] || '')}</textarea>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" data-prac-p3-grade="${escapeHtml(es.id)}" class="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60 transition-colors shadow-sm" ${aiState && aiState.loading ? 'disabled' : ''}>
+                  <i data-lucide="${aiState && aiState.loading ? 'loader-2' : 'sparkles'}" class="w-4 h-4 ${aiState && aiState.loading ? 'animate-spin' : ''}"></i> ${aiState && aiState.loading ? 'AI đang chấm...' : 'Chấm điểm bằng AI'}
+                </button>
+                <button type="button" data-prac-p3-toggle="${escapeHtml(es.id)}" class="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100">
+                  <i data-lucide="${shown ? 'eye-off' : 'eye'}" class="w-4 h-4"></i> ${shown ? 'Ẩn gợi ý chấm điểm' : 'Xem gợi ý chấm điểm'}
+                </button>
+              </div>
+              ${renderAiGradingBox(aiState, es.points || 1)}
+              ${shown ? `<div class="rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-4 text-sm space-y-2">${(es.rubric || []).length > 0 ? `<ul class="list-disc pl-5 space-y-1">${es.rubric.map((r) => `<li>${formatMathChem(r)}</li>`).join('')}</ul>` : ''}${es.sampleAnswer ? `<div class="pt-2 border-t border-amber-200/70 dark:border-amber-800/70">${formatMathChem(es.sampleAnswer)}</div>` : ''}</div>` : ''}
+            </article>
+          `;
+        }
 
-        const emptyFilterHtml = (visP1.length + visP2.length + visP3.length === 0) ? `
-          <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-10 text-center space-y-3">
-            <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Không có câu hỏi nào khớp bộ lọc hiện tại.</p>
-            <button type="button" data-prac-filter="all" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white hover:bg-brand-700">Hiện tất cả câu hỏi</button>
-          </div>
-        ` : '';
+        const passageHtml = active && active.passage ? renderSinglePassageCard(active.passage, active.passagePos, active.passageTotal) : '';
 
         return `
           ${renderSubHeader(`${secTitleMap[sec] || 'Luyện tập'} — ${exam.title}`, sec === 'part3' ? `Môn: ${subj.name} • Tự làm và đối chiếu gợi ý chấm điểm` : `Môn: ${subj.name} • Điểm tạm tính: ${formatScore(p1Score + p2Score)} điểm`, backView, backLabel)}
-          <div class="exam-sticky-bar -mx-4 sm:-mx-6 px-4 sm:px-6 pt-2.5 pb-2.5 mb-5 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-                <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">${doneQ}/${totalQ} <span class="text-slate-400 font-semibold">(${progPct}%)</span></span>
-                ${sec !== 'part3' ? `<span class="font-bold text-emerald-600 dark:text-emerald-400">${formatScore(p1Score + p2Score)}đ</span>` : ''}
-                ${flagCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 inline-flex items-center gap-1"><i data-lucide="flag" class="w-3 h-3"></i>${flagCount}</span>` : ''}
+          <div class="mb-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2.5 shadow-sm space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                <button type="button" data-prac-filter="all" class="exam-filter-pill ${filter === 'all' ? 'is-active' : ''}">Tất cả (${totalQ})</button>
+                <button type="button" data-prac-filter="unanswered" class="exam-filter-pill ${filter === 'unanswered' ? 'is-active' : ''}">Chưa làm (${Math.max(0, totalQ - doneQ)})</button>
+                ${sec !== 'part3' ? `<button type="button" data-prac-filter="wrong" class="exam-filter-pill ${filter === 'wrong' ? 'is-active' : ''}">Câu sai</button>` : ''}
+                <button type="button" data-prac-filter="flagged" class="exam-filter-pill ${filter === 'flagged' ? 'is-active' : ''}"><i data-lucide="flag" class="w-3 h-3"></i> Gắn cờ (${flagCount})</button>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" data-action="open-exam-nav" class="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-brand-400">
-                  <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Bảng câu
-                </button>
-                <button type="button" data-action="reset-practice" class="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 hover:bg-slate-100 dark:hover:bg-slate-800" title="Làm lại từ đầu">
-                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Làm lại</span>
-                </button>
-              </div>
+              <button type="button" data-action="reset-practice" class="shrink-0 inline-flex items-center justify-center min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 hover:bg-slate-100 dark:hover:bg-slate-800" title="Làm lại từ đầu" aria-label="Làm lại từ đầu">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              </button>
             </div>
             <div class="exam-progress-track"><div class="exam-progress-fill" style="width:${progPct}%"></div></div>
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-              <button type="button" data-prac-filter="all" class="exam-filter-pill ${filter === 'all' ? 'is-active' : ''}">Tất cả (${totalQ})</button>
-              <button type="button" data-prac-filter="unanswered" class="exam-filter-pill ${filter === 'unanswered' ? 'is-active' : ''}">Chưa làm (${Math.max(0, totalQ - doneQ)})</button>
-              ${sec !== 'part3' ? `<button type="button" data-prac-filter="wrong" class="exam-filter-pill ${filter === 'wrong' ? 'is-active' : ''}">Câu sai</button>` : ''}
-              <button type="button" data-prac-filter="flagged" class="exam-filter-pill ${filter === 'flagged' ? 'is-active' : ''}"><i data-lucide="flag" class="w-3 h-3"></i> Gắn cờ (${flagCount})</button>
-            </div>
           </div>
-          <div class="space-y-8 pb-8">${p1Html}${p2Html}${p3Html}${emptyFilterHtml}</div>
+          <div class="space-y-4">
+            ${passageHtml}
+            ${activeCardHtml}
+          </div>
+          ${entries.length > 0 ? renderSingleNavBar('practice', curIdx, entries.length, doneQ, totalQ) : ''}
           ${renderQuestionNavigatorDrawer('practice', p1, p2, p3)}
         `;
       }
@@ -16244,130 +17508,124 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         const flags = state.timedFlags || {};
         const timerCls = state.timedRemainingSeconds <= 60 ? 'is-danger' : state.timedRemainingSeconds <= 300 ? 'is-warning' : '';
 
-        const p1Html = p1.length > 0 ? `
-          <section class="space-y-4">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2.5">
-              <div class="flex items-center gap-2.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">PHẦN I</span><h3 class="text-base sm:text-lg font-bold">Trắc nghiệm (${p1.length} câu • 0,25đ/câu)</h3></div>
-              <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${stats.p1Done}/${p1.length}</span>
-            </div>
-            ${groupRenderEnPassages(p1, (q, idx, dispQ) => {
-              const isFlag = !!flags[`p1_${q.id}`];
-              return `
-                <article id="q-timed-p1-${escapeHtml(q.id)}" class="exam-q-card ${isFlag ? 'is-flagged' : ''} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3.5">
-                  <div class="flex items-start justify-between gap-2.5">
-                    <div class="flex-1 min-w-0">
-                      <div class="text-sm sm:text-base font-semibold leading-relaxed ${state.subjectId === 'tieng-anh' ? 'en-lookup-scope' : ''}"><span class="text-brand-600 dark:text-brand-400">Câu ${idx + 1}.</span> ${formatQuestionBody(dispQ)}</div>
-                      ${renderQuestionImage(q.image)}
-                    </div>
-                    <button type="button" data-timed-flag="p1_${escapeHtml(q.id)}" class="exam-flag-btn ${isFlag ? 'is-active' : ''}" title="${isFlag ? 'Bỏ gắn cờ' : 'Gắn cờ xem lại'}" aria-label="Gắn cờ câu ${idx + 1}">
-                      <i data-lucide="flag" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    ${(q.options || []).map((opt, oi) => {
-                      const sel = state.timedP1[q.id] === oi;
-                      return `<button type="button" data-timed-p1-q="${escapeHtml(q.id)}" data-timed-p1-opt="${oi}" class="exam-opt-btn text-left rounded-xl border p-3 flex items-start gap-2.5 ${sel ? 'border-brand-600 bg-brand-50 dark:bg-brand-950/50 text-brand-900 dark:text-brand-100 ring-1 ring-brand-500/30' : 'border-slate-200 dark:border-slate-700 hover:border-brand-400 bg-white dark:bg-slate-900/50'}"><span class="w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${sel ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${OPTION_LABELS[oi] || oi + 1}</span><span class="text-sm leading-snug ${state.subjectId === 'tieng-anh' ? 'en-lookup-scope' : ''}">${formatMathChem(opt)}</span></button>`;
-                    }).join('')}
-                  </div>
-                </article>
-              `;
-            })}
-          </section>
-        ` : '';
+        const entries = buildExamSingleEntries('timed', p1, p2, p3, state.subjectId);
+        const curIdx = entries.length > 0 ? Math.max(0, Math.min(entries.length - 1, Number(state.timedQIdx) || 0)) : 0;
+        state.timedQIdx = curIdx;
+        const active = entries[curIdx] || null;
 
-        const p2Html = p2.length > 0 ? `
-          <section class="space-y-4">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2.5">
-              <div class="flex items-center gap-2.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300">PHẦN II</span><h3 class="text-base sm:text-lg font-bold">Đúng / Sai (${p2.length} câu • 0,1 / 0,25 / 0,5 / 1,0đ)</h3></div>
-              <span class="text-xs font-bold text-sky-600 dark:text-sky-400">${stats.p2StmtsDone}/${stats.p2StmtsTotal} ý</span>
-            </div>
-            ${p2.map((g, idx) => {
-              const isFlag = !!flags[`p2_${g.id}`];
-              return `
-                <article id="q-timed-p2-${escapeHtml(g.id)}" class="exam-q-card ${isFlag ? 'is-flagged' : ''} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-4">
-                  <div class="flex items-start justify-between gap-2.5">
-                    <div class="flex-1 min-w-0">
-                      <span class="text-xs font-bold uppercase text-sky-600 dark:text-sky-400">Câu ${idx + 1}</span>
-                      <p class="mt-1 text-sm leading-relaxed">${formatQuestionBody(g.context)}</p>
-                      ${renderQuestionImage(g.image)}
+        let activeCardHtml = '';
+        if (active && active.kind === 'p1') {
+          const q = active.item;
+          const idx = active.idx;
+          const dispQ = active.prompt || q.question;
+          const isFlag = !!flags[`p1_${q.id}`];
+          activeCardHtml = `
+            <article id="q-timed-p1-${escapeHtml(q.id)}" class="single-q-enter exam-q-card ${isFlag ? 'is-flagged' : ''} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-4">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">PHẦN I • Câu ${idx + 1}</span>
+                    <span class="text-[11px] font-semibold text-slate-400">${curIdx + 1}/${entries.length} • 0,25đ</span>
+                  </div>
+                  <div class="text-sm sm:text-base font-semibold leading-relaxed ${state.subjectId === 'tieng-anh' ? 'en-lookup-scope' : ''}">${formatQuestionBody(dispQ)}</div>
+                  ${renderQuestionImage(q.image)}
+                </div>
+                <button type="button" data-timed-flag="p1_${escapeHtml(q.id)}" class="exam-flag-btn ${isFlag ? 'is-active' : ''}" title="${isFlag ? 'Bỏ gắn cờ' : 'Gắn cờ xem lại'}" aria-label="Gắn cờ câu ${idx + 1}">
+                  <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${(q.options || []).map((opt, oi) => {
+                  const sel = state.timedP1[q.id] === oi;
+                  return `<button type="button" data-timed-p1-q="${escapeHtml(q.id)}" data-timed-p1-opt="${oi}" class="exam-opt-btn text-left rounded-xl border p-3.5 flex items-start gap-2.5 ${sel ? 'border-brand-600 bg-brand-50 dark:bg-brand-950/50 text-brand-900 dark:text-brand-100 ring-1 ring-brand-500/30' : 'border-slate-200 dark:border-slate-700 hover:border-brand-400 bg-white dark:bg-slate-900/50'}"><span class="w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${sel ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${OPTION_LABELS[oi] || oi + 1}</span><span class="text-sm leading-snug ${state.subjectId === 'tieng-anh' ? 'en-lookup-scope' : ''}">${formatMathChem(opt)}</span></button>`;
+                }).join('')}
+              </div>
+            </article>
+          `;
+        } else if (active && active.kind === 'p2') {
+          const g = active.item;
+          const idx = active.idx;
+          const isFlag = !!flags[`p2_${g.id}`];
+          activeCardHtml = `
+            <article id="q-timed-p2-${escapeHtml(g.id)}" class="single-q-enter exam-q-card ${isFlag ? 'is-flagged' : ''} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-4">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300">PHẦN II • Câu ${idx + 1}</span>
+                    <span class="text-[11px] font-semibold text-slate-400">${curIdx + 1}/${entries.length} • Đúng/Sai</span>
+                  </div>
+                  <div class="text-sm sm:text-base font-semibold leading-relaxed">${formatQuestionBody(g.context)}</div>
+                  ${renderQuestionImage(g.image)}
+                </div>
+                <button type="button" data-timed-flag="p2_${escapeHtml(g.id)}" class="exam-flag-btn ${isFlag ? 'is-active' : ''}" title="${isFlag ? 'Bỏ gắn cờ' : 'Gắn cờ xem lại'}" aria-label="Gắn cờ phần II câu ${idx + 1}">
+                  <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="space-y-2.5">
+                ${(g.statements || []).map((st) => {
+                  const keyId = `${g.id}_${st.key}`;
+                  const chosen = state.timedP2[keyId];
+                  return `
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <p class="text-sm leading-snug"><strong class="uppercase mr-1">${escapeHtml(st.key)})</strong> ${formatMathChem(st.text)}</p>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" data-timed-p2-id="${escapeHtml(keyId)}" data-timed-p2-val="true" class="min-h-[38px] min-w-[66px] px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${chosen === true ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'border-slate-200 dark:border-slate-700 hover:border-brand-400'}">Đúng</button>
+                        <button type="button" data-timed-p2-id="${escapeHtml(keyId)}" data-timed-p2-val="false" class="min-h-[38px] min-w-[66px] px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${chosen === false ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'border-slate-200 dark:border-slate-700 hover:border-brand-400'}">Sai</button>
+                      </div>
                     </div>
-                    <button type="button" data-timed-flag="p2_${escapeHtml(g.id)}" class="exam-flag-btn ${isFlag ? 'is-active' : ''}" title="${isFlag ? 'Bỏ gắn cờ' : 'Gắn cờ xem lại'}" aria-label="Gắn cờ phần II câu ${idx + 1}">
-                      <i data-lucide="flag" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>
-                  <div class="space-y-2">
-                    ${(g.statements || []).map((st) => {
-                      const keyId = `${g.id}_${st.key}`;
-                      const picked = state.timedP2[keyId];
-                      return `
-                        <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                          <p class="text-sm leading-snug"><strong class="uppercase mr-1">${escapeHtml(st.key)})</strong> ${formatMathChem(st.text)}</p>
-                          <div class="flex items-center gap-2 shrink-0">
-                            <button type="button" data-timed-p2-id="${escapeHtml(keyId)}" data-timed-p2-val="true" class="min-h-[38px] min-w-[68px] px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-colors ${picked === true ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'border-slate-200 dark:border-slate-700 hover:border-brand-400'}">Đúng</button>
-                            <button type="button" data-timed-p2-id="${escapeHtml(keyId)}" data-timed-p2-val="false" class="min-h-[38px] min-w-[68px] px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-colors ${picked === false ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'border-slate-200 dark:border-slate-700 hover:border-brand-400'}">Sai</button>
-                          </div>
-                        </div>
-                      `;
-                    }).join('')}
-                  </div>
-                </article>
-              `;
-            }).join('')}
-          </section>
-        ` : '';
+                  `;
+                }).join('')}
+              </div>
+            </article>
+          `;
+        } else if (active && active.kind === 'p3') {
+          const es = active.item;
+          const idx = active.idx;
+          const isFlag = !!flags[`p3_${es.id}`];
+          activeCardHtml = `
+            <article id="q-timed-p3-${escapeHtml(es.id)}" class="single-q-enter exam-q-card ${isFlag ? 'is-flagged' : ''} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-4">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">PHẦN III • Câu ${idx + 1}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">${curIdx + 1}/${entries.length}</span>
+                  <span class="text-xs font-medium text-slate-500">${escapeHtml(es.topic || '')}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-xs font-bold text-amber-700 dark:text-amber-400">${es.points || 1} điểm</span>
+                  <button type="button" data-timed-flag="p3_${escapeHtml(es.id)}" class="exam-flag-btn ${isFlag ? 'is-active' : ''}" title="${isFlag ? 'Bỏ gắn cờ' : 'Gắn cờ xem lại'}" aria-label="Gắn cờ tự luận câu ${idx + 1}">
+                    <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <p class="text-sm sm:text-base leading-relaxed">${formatQuestionBody(es.prompt)}</p>${renderQuestionImage(es.image)}
+              <textarea data-timed-p3-draft="${escapeHtml(es.id)}" rows="5" placeholder="Nhập bài làm tự luận của bạn..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">${escapeHtml(state.timedP3Drafts[es.id] || '')}</textarea>
+            </article>
+          `;
+        }
 
-        const p3Html = p3.length > 0 ? `
-          <section class="space-y-4">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2.5">
-              <div class="flex items-center gap-2.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">PHẦN III</span><h3 class="text-base sm:text-lg font-bold">Tự luận (${p3.length} câu)</h3></div>
-              <span class="text-xs font-bold text-amber-600 dark:text-amber-400">${stats.p3Done}/${p3.length}</span>
-            </div>
-            ${p3.map((es, idx) => {
-              const isFlag = !!flags[`p3_${es.id}`];
-              return `
-                <article id="q-timed-p3-${escapeHtml(es.id)}" class="exam-q-card ${isFlag ? 'is-flagged' : ''} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
-                  <div class="flex items-center justify-between gap-2">
-                    <h4 class="text-base font-bold">${escapeHtml(es.title || `Câu ${idx + 1}`)}</h4>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      ${es.points ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">${formatScore(es.points)} điểm</span>` : ''}
-                      <button type="button" data-timed-flag="p3_${escapeHtml(es.id)}" class="exam-flag-btn ${isFlag ? 'is-active' : ''}" title="${isFlag ? 'Bỏ gắn cờ' : 'Gắn cờ xem lại'}" aria-label="Gắn cờ tự luận câu ${idx + 1}">
-                        <i data-lucide="flag" class="w-3.5 h-3.5"></i>
-                      </button>
-                    </div>
-                  </div>
-                  <p class="text-sm leading-relaxed">${formatQuestionBody(es.prompt)}</p>${renderQuestionImage(es.image)}
-                  <textarea data-timed-p3-draft="${escapeHtml(es.id)}" rows="5" placeholder="Nhập bài làm tự luận của bạn..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">${escapeHtml(state.timedP3Drafts[es.id] || '')}</textarea>
-                </article>
-              `;
-            }).join('')}
-          </section>
-        ` : '';
+        const passageHtml = active && active.passage ? renderSinglePassageCard(active.passage, active.passagePos, active.passageTotal) : '';
 
         return `
-          <div class="exam-sticky-bar -mx-4 sm:-mx-6 px-4 sm:px-6 pt-2.5 pb-2.5 mb-6 space-y-2">
+          <div class="mb-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2.5 shadow-sm space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+              <div class="flex items-center gap-2">
                 <div id="examTimerPill" class="exam-timer-pill ${timerCls} font-mono text-sm font-black">
                   <i data-lucide="clock" class="w-4 h-4"></i>
                   <span id="examTimerDisplay">${formatDuration(state.timedRemainingSeconds)}</span>
                 </div>
-                <div class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
-                  <span>${stats.done}/${stats.total}</span> <span class="hidden sm:inline text-slate-400">(${stats.pct}%)</span>
-                  ${stats.flagCount > 0 ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 inline-flex items-center gap-1"><i data-lucide="flag" class="w-3 h-3"></i>${stats.flagCount}</span>` : ''}
-                </div>
+                ${stats.flagCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 inline-flex items-center gap-1"><i data-lucide="flag" class="w-3 h-3"></i>${stats.flagCount}</span>` : ''}
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" data-action="open-exam-nav" class="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-brand-400">
-                  <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> <span class="hidden xs:inline">Bảng câu</span>
-                </button>
-                <button type="button" data-action="open-submit-confirm" class="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white hover:bg-brand-700 transition-colors shadow-sm">
-                  <i data-lucide="send" class="w-3.5 h-3.5"></i> Nộp bài
-                </button>
-              </div>
+              <button type="button" data-action="open-submit-confirm" class="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white hover:bg-brand-700 transition-colors shadow-sm">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i> Nộp bài
+              </button>
             </div>
             <div class="exam-progress-track"><div class="exam-progress-fill" style="width:${stats.pct}%"></div></div>
           </div>
-          <div class="space-y-8 pb-8">${p1Html}${p2Html}${p3Html}</div>
+          <div class="space-y-4">
+            ${passageHtml}
+            ${activeCardHtml}
+          </div>
+          ${entries.length > 0 ? renderSingleNavBar('timed', curIdx, entries.length, stats.done, stats.total) : ''}
           ${renderQuestionNavigatorDrawer('timed', p1, p2, p3)}
           ${renderSubmitConfirmModal(snap)}
         `;
@@ -16573,7 +17831,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           part3: state.timedIncludeEssay ? (exam.part3 || []).slice() : []
         };
         state.timedP1 = {}; state.timedP2 = {}; state.timedP3Drafts = {};
-        state.timedFlags = {}; state.examNavOpen = false; state.submitConfirmOpen = false;
+        state.timedFlags = {}; state.examNavOpen = false; state.submitConfirmOpen = false; state.timedQIdx = 0;
         state.timedStartedAt = Date.now();
         state.timedRemainingSeconds = minutes * 60;
         clearTimedTimer();
@@ -16699,8 +17957,293 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           generateHoaSpecExam();
         }));
         document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => navigate(b.getAttribute('data-nav'))));
-        document.querySelectorAll('[data-pick-material-exam]').forEach((b) => b.addEventListener('click', () => { state.selectedExamId = b.getAttribute('data-pick-material-exam'); state.materialSection = 'all'; render(); }));
+        document.querySelectorAll('[data-pick-material-exam]').forEach((b) => b.addEventListener('click', () => { state.selectedExamId = b.getAttribute('data-pick-material-exam'); state.materialSection = 'all'; state.materialPickerOpen = false; render(); }));
+        const matViewport = document.getElementById('mat3dViewport');
+        if (matViewport) {
+          const rollerItems = Array.from(matViewport.querySelectorAll('[data-roller-item]'));
+          const total = Math.max(1, Number(matViewport.getAttribute('data-roller-total')) || 1);
+          const curExams = getExams(state.subjectId);
+          let curFloat = Math.max(0, Math.min(total - 1, Number(matViewport.getAttribute('data-roller-active')) || 0));
+          const applyRollerPose = (val, snap) => {
+            rollerItems.forEach((el, idx) => {
+              const delta = idx - val;
+              el.classList.toggle('is-snapping', Boolean(snap));
+              if (Math.abs(delta) > 2.3) {
+                el.style.opacity = '0';
+                el.style.transform = `translate3d(0, ${delta > 0 ? 78 : -78}px, -48px) rotateX(${delta > 0 ? -72 : 72}deg) scale(0.76)`;
+                return;
+              }
+              const deg = delta * 34;
+              const rad = (deg * Math.PI) / 180;
+              const y = Math.sin(rad) * 86;
+              const z = Math.cos(rad) * 34 - 34;
+              const sc = 0.84 + 0.16 * Math.cos(rad);
+              const op = Math.max(0.14, 1 - Math.abs(delta) * 0.42);
+              el.style.opacity = op.toFixed(3);
+              el.style.transform = `translate3d(0, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${(-deg).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+            });
+          };
+          applyRollerPose(curFloat, false);
+          const commitIdx = (targetIdx) => {
+            const clamped = Math.max(0, Math.min(total - 1, Math.round(targetIdx)));
+            applyRollerPose(clamped, true);
+            const targetExam = curExams[clamped];
+            if (targetExam && targetExam.id !== state.selectedExamId) {
+              setTimeout(() => {
+                state.selectedExamId = targetExam.id;
+                state.materialSection = 'all';
+                renderSilent();
+              }, 160);
+            }
+          };
+          let dragging = false, startY = 0, startFloat = curFloat, moved = 0;
+          matViewport.addEventListener('pointerdown', (e) => {
+            if (e.button && e.button !== 0) return;
+            dragging = true;
+            startY = e.clientY;
+            startFloat = curFloat;
+            moved = 0;
+            try { matViewport.setPointerCapture(e.pointerId); } catch (_) {}
+          });
+          matViewport.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const dy = e.clientY - startY;
+            moved = Math.max(moved, Math.abs(dy));
+            const raw = startFloat - dy / 44;
+            // slight elastic overscroll at ends
+            if (raw < 0) curFloat = raw * 0.35;
+            else if (raw > total - 1) curFloat = (total - 1) + (raw - (total - 1)) * 0.35;
+            else curFloat = raw;
+            applyRollerPose(curFloat, false);
+          });
+          const endDrag = (e) => {
+            if (!dragging) return;
+            dragging = false;
+            try { matViewport.releasePointerCapture(e.pointerId); } catch (_) {}
+            if (moved < 8) {
+              state.materialPickerOpen = true;
+              renderSilent();
+              return;
+            }
+            const nextIdx = Math.max(0, Math.min(total - 1, Math.round(curFloat)));
+            curFloat = nextIdx;
+            commitIdx(nextIdx);
+          };
+          matViewport.addEventListener('pointerup', endDrag);
+          matViewport.addEventListener('pointercancel', endDrag);
+          let wheelTimer = null;
+          matViewport.addEventListener('wheel', (e) => {
+            if (total <= 1) return;
+            e.preventDefault();
+            const dir = e.deltaY > 0 ? 1 : -1;
+            const nextIdx = Math.max(0, Math.min(total - 1, Math.round(curFloat) + dir));
+            if (nextIdx === Math.round(curFloat)) return;
+            curFloat = nextIdx;
+            applyRollerPose(curFloat, true);
+            clearTimeout(wheelTimer);
+            wheelTimer = setTimeout(() => commitIdx(nextIdx), 130);
+          }, { passive: false });
+          document.querySelectorAll('[data-roller-step]').forEach((b) => b.addEventListener('click', () => {
+            const step = Number(b.getAttribute('data-roller-step')) || 0;
+            const nextIdx = Math.max(0, Math.min(total - 1, Math.round(curFloat) + step));
+            if (nextIdx !== Math.round(curFloat)) {
+              curFloat = nextIdx;
+              commitIdx(nextIdx);
+            }
+          }));
+        }
         document.querySelectorAll('[data-material-section]').forEach((b) => b.addEventListener('click', () => { state.materialSection = b.getAttribute('data-material-section'); render(); }));
+        document.querySelectorAll('[data-en-mat-tab]').forEach((b) => b.addEventListener('click', () => { state.enMaterialTab = b.getAttribute('data-en-mat-tab') || 'exams'; render(); }));
+        document.querySelectorAll('[data-en-theory-topic]').forEach((b) => b.addEventListener('click', () => { state.enTheoryTopic = b.getAttribute('data-en-theory-topic') || 'all'; state.enTheoryPickerOpen = false; renderSilent(); }));
+        const thViewport = document.getElementById('enTheory3dViewport');
+        if (thViewport) {
+          const thItems = Array.from(thViewport.querySelectorAll('[data-theory-roller-item]'));
+          const thTotal = Math.max(1, Number(thViewport.getAttribute('data-roller-total')) || 1);
+          let thFloat = Math.max(0, Math.min(thTotal - 1, Number(thViewport.getAttribute('data-roller-active')) || 0));
+          const applyThPose = (val, snap) => {
+            thItems.forEach((el, idx) => {
+              const delta = idx - val;
+              el.classList.toggle('is-snapping', Boolean(snap));
+              if (Math.abs(delta) > 2.3) {
+                el.style.opacity = '0';
+                el.style.transform = `translate3d(0, ${delta > 0 ? 78 : -78}px, -48px) rotateX(${delta > 0 ? -72 : 72}deg) scale(0.76)`;
+                return;
+              }
+              const deg = delta * 34;
+              const rad = (deg * Math.PI) / 180;
+              const y = Math.sin(rad) * 86;
+              const z = Math.cos(rad) * 34 - 34;
+              const sc = 0.84 + 0.16 * Math.cos(rad);
+              const op = Math.max(0.14, 1 - Math.abs(delta) * 0.42);
+              el.style.opacity = op.toFixed(3);
+              el.style.transform = `translate3d(0, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${(-deg).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+            });
+          };
+          applyThPose(thFloat, false);
+          const commitThIdx = (targetIdx) => {
+            const clamped = Math.max(0, Math.min(thTotal - 1, Math.round(targetIdx)));
+            applyThPose(clamped, true);
+            const target = EN_THEORY_TOPICS[clamped];
+            if (target && target.id !== state.enTheoryTopic) {
+              setTimeout(() => {
+                state.enTheoryTopic = target.id;
+                renderSilent();
+              }, 160);
+            }
+          };
+          let thDragging = false, thStartY = 0, thStartFloat = thFloat, thMoved = 0;
+          thViewport.addEventListener('pointerdown', (e) => {
+            if (e.button && e.button !== 0) return;
+            thDragging = true;
+            thStartY = e.clientY;
+            thStartFloat = thFloat;
+            thMoved = 0;
+            try { thViewport.setPointerCapture(e.pointerId); } catch (_) {}
+          });
+          thViewport.addEventListener('pointermove', (e) => {
+            if (!thDragging) return;
+            const dy = e.clientY - thStartY;
+            thMoved = Math.max(thMoved, Math.abs(dy));
+            const raw = thStartFloat - dy / 44;
+            if (raw < 0) thFloat = raw * 0.35;
+            else if (raw > thTotal - 1) thFloat = (thTotal - 1) + (raw - (thTotal - 1)) * 0.35;
+            else thFloat = raw;
+            applyThPose(thFloat, false);
+          });
+          const endThDrag = (e) => {
+            if (!thDragging) return;
+            thDragging = false;
+            try { thViewport.releasePointerCapture(e.pointerId); } catch (_) {}
+            if (thMoved < 8) {
+              state.enTheoryPickerOpen = true;
+              renderSilent();
+              return;
+            }
+            const nextIdx = Math.max(0, Math.min(thTotal - 1, Math.round(thFloat)));
+            thFloat = nextIdx;
+            commitThIdx(nextIdx);
+          };
+          thViewport.addEventListener('pointerup', endThDrag);
+          thViewport.addEventListener('pointercancel', endThDrag);
+          let thWheelTimer = null;
+          thViewport.addEventListener('wheel', (e) => {
+            if (thTotal <= 1) return;
+            e.preventDefault();
+            const dir = e.deltaY > 0 ? 1 : -1;
+            const nextIdx = Math.max(0, Math.min(thTotal - 1, Math.round(thFloat) + dir));
+            if (nextIdx === Math.round(thFloat)) return;
+            thFloat = nextIdx;
+            applyThPose(thFloat, true);
+            clearTimeout(thWheelTimer);
+            thWheelTimer = setTimeout(() => commitThIdx(nextIdx), 130);
+          }, { passive: false });
+          document.querySelectorAll('[data-theory-roller-step]').forEach((b) => b.addEventListener('click', () => {
+            const step = Number(b.getAttribute('data-theory-roller-step')) || 0;
+            const nextIdx = Math.max(0, Math.min(thTotal - 1, Math.round(thFloat) + step));
+            if (nextIdx !== Math.round(thFloat)) {
+              thFloat = nextIdx;
+              commitThIdx(nextIdx);
+            }
+          }));
+        }
+        document.querySelectorAll('.recall-target').forEach((el) => el.addEventListener('click', () => { el.classList.toggle('is-peeked'); }));
+        document.querySelectorAll('[data-pick-quiz-exam]').forEach((b) => b.addEventListener('click', () => {
+          state.quizSelectedExamId = b.getAttribute('data-pick-quiz-exam');
+          state.quizPickerOpen = false;
+          renderSilent();
+        }));
+        const qzViewport = document.getElementById('quiz3dViewport');
+        if (qzViewport) {
+          const qzItems = Array.from(qzViewport.querySelectorAll('[data-quiz-roller-item]'));
+          const qzTotal = Math.max(1, Number(qzViewport.getAttribute('data-roller-total')) || 1);
+          const qzExams = getExams(state.subjectId);
+          let qzFloat = Math.max(0, Math.min(qzTotal - 1, Number(qzViewport.getAttribute('data-roller-active')) || 0));
+          const applyQzPose = (val, snap) => {
+            qzItems.forEach((el, idx) => {
+              const delta = idx - val;
+              el.classList.toggle('is-snapping', Boolean(snap));
+              if (Math.abs(delta) > 2.3) {
+                el.style.opacity = '0';
+                el.style.transform = `translate3d(0, ${delta > 0 ? 78 : -78}px, -48px) rotateX(${delta > 0 ? -72 : 72}deg) scale(0.76)`;
+                return;
+              }
+              const deg = delta * 34;
+              const rad = (deg * Math.PI) / 180;
+              const y = Math.sin(rad) * 86;
+              const z = Math.cos(rad) * 34 - 34;
+              const sc = 0.84 + 0.16 * Math.cos(rad);
+              const op = Math.max(0.14, 1 - Math.abs(delta) * 0.42);
+              el.style.opacity = op.toFixed(3);
+              el.style.transform = `translate3d(0, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${(-deg).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+            });
+          };
+          applyQzPose(qzFloat, false);
+          const commitQzIdx = (targetIdx) => {
+            const clamped = Math.max(0, Math.min(qzTotal - 1, Math.round(targetIdx)));
+            applyQzPose(clamped, true);
+            const targetEx = qzExams[clamped];
+            if (targetEx && targetEx.id !== state.quizSelectedExamId) {
+              setTimeout(() => {
+                state.quizSelectedExamId = targetEx.id;
+                renderSilent();
+              }, 160);
+            }
+          };
+          let qzDragging = false, qzStartY = 0, qzStartFloat = qzFloat, qzMoved = 0;
+          qzViewport.addEventListener('pointerdown', (e) => {
+            if (e.button && e.button !== 0) return;
+            qzDragging = true;
+            qzStartY = e.clientY;
+            qzStartFloat = qzFloat;
+            qzMoved = 0;
+            try { qzViewport.setPointerCapture(e.pointerId); } catch (_) {}
+          });
+          qzViewport.addEventListener('pointermove', (e) => {
+            if (!qzDragging) return;
+            const dy = e.clientY - qzStartY;
+            qzMoved = Math.max(qzMoved, Math.abs(dy));
+            const raw = qzStartFloat - dy / 44;
+            if (raw < 0) qzFloat = raw * 0.35;
+            else if (raw > qzTotal - 1) qzFloat = (qzTotal - 1) + (raw - (qzTotal - 1)) * 0.35;
+            else qzFloat = raw;
+            applyQzPose(qzFloat, false);
+          });
+          const endQzDrag = (e) => {
+            if (!qzDragging) return;
+            qzDragging = false;
+            try { qzViewport.releasePointerCapture(e.pointerId); } catch (_) {}
+            if (qzMoved < 8) {
+              state.quizPickerOpen = true;
+              renderSilent();
+              return;
+            }
+            const nextIdx = Math.max(0, Math.min(qzTotal - 1, Math.round(qzFloat)));
+            qzFloat = nextIdx;
+            commitQzIdx(nextIdx);
+          };
+          qzViewport.addEventListener('pointerup', endQzDrag);
+          qzViewport.addEventListener('pointercancel', endQzDrag);
+          let qzWheelTimer = null;
+          qzViewport.addEventListener('wheel', (e) => {
+            if (qzTotal <= 1) return;
+            e.preventDefault();
+            const dir = e.deltaY > 0 ? 1 : -1;
+            const nextIdx = Math.max(0, Math.min(qzTotal - 1, Math.round(qzFloat) + dir));
+            if (nextIdx === Math.round(qzFloat)) return;
+            qzFloat = nextIdx;
+            applyQzPose(qzFloat, true);
+            clearTimeout(qzWheelTimer);
+            qzWheelTimer = setTimeout(() => commitQzIdx(nextIdx), 130);
+          }, { passive: false });
+          document.querySelectorAll('[data-quiz-roller-step]').forEach((b) => b.addEventListener('click', () => {
+            const step = Number(b.getAttribute('data-quiz-roller-step')) || 0;
+            const nextIdx = Math.max(0, Math.min(qzTotal - 1, Math.round(qzFloat) + step));
+            if (nextIdx !== Math.round(qzFloat)) {
+              qzFloat = nextIdx;
+              commitQzIdx(nextIdx);
+            }
+          }));
+        }
         document.querySelectorAll('[data-start-mode]').forEach((b) => b.addEventListener('click', () => {
           const mode = b.getAttribute('data-start-mode');
           const next = mode === 'practice' ? 'practice' : mode === 'section' ? 'section-choose' : 'timed-setup';
@@ -16746,8 +18289,19 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           state.timedFlags[k] = !state.timedFlags[k];
           renderSilent();
         }));
+        document.querySelectorAll('[data-q-step]').forEach((b) => b.addEventListener('click', () => {
+          const step = Number(b.getAttribute('data-q-step')) || 0;
+          const mode = b.getAttribute('data-q-step-mode');
+          if (mode === 'practice') {
+            state.practiceQIdx = Math.max(0, (Number(state.practiceQIdx) || 0) + step);
+            renderSilent();
+          } else if (mode === 'timed') {
+            state.timedQIdx = Math.max(0, (Number(state.timedQIdx) || 0) + step);
+            renderSilent();
+          }
+        }));
         document.querySelectorAll('[data-prac-filter]').forEach((b) => b.addEventListener('click', () => {
-          state.practiceFilter = b.getAttribute('data-prac-filter') || 'all';
+          state.practiceFilter = b.getAttribute('data-prac-filter') || 'all'; state.practiceQIdx = 0;
           renderSilent();
         }));
         document.querySelectorAll('[data-result-filter]').forEach((b) => b.addEventListener('click', () => {
@@ -16991,8 +18545,14 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           const action = b.getAttribute('data-action');
           if (action === 'open-import') openImportModal();
           if (action === 'toggle-highlight') { state.highlightAnswers = !state.highlightAnswers; render(); }
-          if (action === 'reset-practice') { state.practiceP1 = {}; state.practiceP2 = {}; state.practiceP3Drafts = {}; state.practiceP3Revealed = {}; state.practiceP3Grades = {}; state.practiceFlags = {}; state.practiceFilter = 'all'; state.examNavOpen = false; render(); }
+          if (action === 'reset-practice') { state.practiceP1 = {}; state.practiceP2 = {}; state.practiceP3Drafts = {}; state.practiceP3Revealed = {}; state.practiceP3Grades = {}; state.practiceFlags = {}; state.practiceFilter = 'all'; state.practiceQIdx = 0; state.examNavOpen = false; render(); }
           if (action === 'open-exam-nav') { state.examNavOpen = true; renderSilent(); }
+          if (action === 'open-mat-picker') { state.materialPickerOpen = true; renderSilent(); }
+          if (action === 'close-mat-picker') { state.materialPickerOpen = false; renderSilent(); }
+          if (action === 'open-en-theory-picker') { state.enTheoryPickerOpen = true; renderSilent(); }
+          if (action === 'close-en-theory-picker') { state.enTheoryPickerOpen = false; renderSilent(); }
+          if (action === 'open-quiz-picker') { state.quizPickerOpen = true; renderSilent(); }
+          if (action === 'close-quiz-picker') { state.quizPickerOpen = false; renderSilent(); }
           if (action === 'open-submit-confirm') { state.examNavOpen = false; state.submitConfirmOpen = true; renderSilent(); }
           if (action === 'confirm-submit-timed-exam') submitTimedExam(false);
           if (action === 'start-timed-exam') startTimedExam();
@@ -17007,6 +18567,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           }
           if (action === 'submit-timed-exam') { state.submitConfirmOpen = true; renderSilent(); }
           if (action === 'toggle-shuffle-picker') { state.shufflePickerOpen = !state.shufflePickerOpen; renderSilent(); }
+          if (action === 'toggle-en-recall') { state.enTheoryHideMode = !state.enTheoryHideMode; renderSilent(); }
         }));
       }
 
@@ -17184,9 +18745,25 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           });
         }
         window.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && (state.examNavOpen || state.submitConfirmOpen)) {
+          if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !state.examNavOpen && !state.submitConfirmOpen) {
+            const tag = (document.activeElement && document.activeElement.tagName) || '';
+            if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+              const delta = e.key === 'ArrowRight' ? 1 : -1;
+              if (state.view === 'practice') {
+                state.practiceQIdx = Math.max(0, (Number(state.practiceQIdx) || 0) + delta);
+                renderSilent();
+              } else if (state.view === 'timed-exam') {
+                state.timedQIdx = Math.max(0, (Number(state.timedQIdx) || 0) + delta);
+                renderSilent();
+              }
+            }
+          }
+          if (e.key === 'Escape' && (state.examNavOpen || state.submitConfirmOpen || state.materialPickerOpen || state.enTheoryPickerOpen || state.quizPickerOpen)) {
             state.examNavOpen = false;
             state.submitConfirmOpen = false;
+            state.materialPickerOpen = false;
+            state.enTheoryPickerOpen = false;
+            state.quizPickerOpen = false;
             renderSilent();
           }
         });
