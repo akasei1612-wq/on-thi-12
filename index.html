@@ -2700,6 +2700,7 @@
       height: 13px;
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="./tts-engine.js" defer></script>
 </head>
 <body class="text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
@@ -11065,6 +11066,235 @@
       let _fbConsecutiveFailures = 0;
       let _fbLastOkAt = 0;
       let _fbRateLimitedUntil = 0;
+
+      // ==================== SUPABASE REALTIME (SONG SONG VỚI FIREBASE) ====================
+      // Dán Project URL và anon public key từ Supabase Dashboard → Project Settings → API
+      const SUPABASE_CONFIG = {
+        url: '',
+        anonKey: ''
+      };
+      const SUPABASE_CFG_LOCAL_KEY = 'on_thi_12_supabase_cfg_v1';
+      let _sbClient = null;
+      let _sbLobbyChannel = null;
+      let _sbRoomChannel = null;
+      let _sbRoomChannelId = '';
+      let _sbOnlineMap = new Map(); // id -> { id, name, online, lastSeen }
+      let _sbStatus = 'Chưa cấu hình Supabase (đang chạy Firebase)';
+
+      function getSupabaseCredentials() {
+        let u = String(SUPABASE_CONFIG.url || '').trim();
+        let k = String(SUPABASE_CONFIG.anonKey || '').trim();
+        if (!u || !k) {
+          try {
+            const saved = JSON.parse(localStorage.getItem(SUPABASE_CFG_LOCAL_KEY) || '{}');
+            if (saved && saved.url && saved.anonKey) {
+              u = String(saved.url).trim();
+              k = String(saved.anonKey).trim();
+            }
+          } catch (_) {}
+        }
+        return { url: u, anonKey: k };
+      }
+
+      function isSupabaseReady() {
+        return Boolean(_sbClient);
+      }
+
+      function initSupabaseRealtime() {
+        const creds = getSupabaseCredentials();
+        if (!creds.url || !creds.anonKey) {
+          _sbStatus = 'Chưa nhập URL/Key Supabase (đang chạy Firebase)';
+          return false;
+        }
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          setTimeout(initSupabaseRealtime, 400);
+          return false;
+        }
+        try {
+          if (!_sbClient) {
+            _sbClient = window.supabase.createClient(creds.url, creds.anonKey, {
+              realtime: { params: { eventsPerSecond: 10 } }
+            });
+          }
+          _sbStatus = 'Đã kết nối Supabase Realtime';
+          joinSupabaseLobbyChannel();
+          return true;
+        } catch (err) {
+          _sbStatus = `Lỗi khởi tạo Supabase: ${err?.message || err}`;
+          console.warn('[Supabase]', err);
+          return false;
+        }
+      }
+
+      function joinSupabaseLobbyChannel() {
+        if (!_sbClient || _sbLobbyChannel) return;
+        const me = getRoomMe();
+        const ch = _sbClient.channel('on-thi-12-lobby', {
+          config: { presence: { key: me.id }, broadcast: { self: false } }
+        });
+        ch.on('presence', { event: 'sync' }, () => {
+          const st = ch.presenceState();
+          const map = new Map();
+          Object.values(st || {}).forEach((arr) => {
+            (arr || []).forEach((item) => {
+              if (!item || !item.id) return;
+              map.set(String(item.id), {
+                id: String(item.id),
+                name: String(item.name || 'Học sinh'),
+                online: true,
+                lastSeen: Date.now()
+              });
+            });
+          });
+          _sbOnlineMap = map;
+          if (!document.getElementById('studyInviteModal')?.classList.contains('hidden')) {
+            loadAndRenderInviteUsers();
+          }
+        });
+        ch.on('broadcast', { event: 'room_event' }, ({ payload }) => {
+          handleIncomingRealtimePayload(payload || {});
+        });
+        ch.subscribe(async (status) => {
+          if (status === 'SUBSCRIBED') {
+            _sbStatus = 'Đã kết nối trực tiếp • Supabase Realtime';
+            try {
+              await ch.track({ id: me.id, name: me.name, onlineAt: Date.now() });
+            } catch (_) {}
+          }
+        });
+        _sbLobbyChannel = ch;
+      }
+
+      function joinSupabaseRoomChannel(roomId) {
+        if (!_sbClient || !roomId) return;
+        if (_sbRoomChannel && _sbRoomChannelId === roomId) return;
+        leaveSupabaseRoomChannel();
+        const me = getRoomMe();
+        const ch = _sbClient.channel(`on-thi-12-room-${roomId}`, {
+          config: { presence: { key: me.id }, broadcast: { self: false } }
+        });
+        ch.on('presence', { event: 'leave' }, ({ key }) => {
+          if (_studyCurrentRoom && _studyCurrentRoom.hostId === key && key !== me.id) {
+            handleHostOfflineExit();
+          }
+        });
+        ch.on('broadcast', { event: 'room_event' }, ({ payload }) => {
+          handleIncomingRealtimePayload(payload || {});
+        });
+        ch.subscribe(async (status) => {
+          if (status === 'SUBSCRIBED') {
+            try {
+              await ch.track({ id: me.id, name: me.name, joinedAt: Date.now() });
+            } catch (_) {}
+          }
+        });
+        _sbRoomChannel = ch;
+        _sbRoomChannelId = roomId;
+      }
+
+      function leaveSupabaseRoomChannel() {
+        if (_sbRoomChannel && _sbClient) {
+          try { _sbClient.removeChannel(_sbRoomChannel); } catch (_) {}
+        }
+        _sbRoomChannel = null;
+        _sbRoomChannelId = '';
+      }
+
+      function sendSupabaseEvent(payload) {
+        if (!_sbClient || !payload) return;
+        const msg = { type: 'broadcast', event: 'room_event', payload };
+        const isRoomScoped = payload.type === 'room_chat' || payload.type === 'room_emoji' || payload.type === 'room_mic' || payload.type === 'rtc_signal' || payload.type === 'room_state';
+        if (isRoomScoped && _sbRoomChannel) {
+          _sbRoomChannel.send(msg).catch(() => {});
+        } else if (_sbLobbyChannel) {
+          _sbLobbyChannel.send(msg).catch(() => {});
+        }
+      }
+
+      function handleIncomingRealtimePayload(msg) {
+        const me = getRoomMe();
+        if (msg.type === 'room_state' && msg.room) {
+          const nr = normalizeStudyRoom(msg.room);
+          if (!nr) return;
+          if ((state.view === 'room-lobby' || state.view === 'room-exam') && state.studyRoomId === nr.roomId) {
+            saveLocalStudyRoom(nr);
+            if (nr.status === 'closed' || nr.closedReason === 'host_offline') {
+              if (nr.hostId !== me.id) handleHostOfflineExit();
+              return;
+            }
+            _studyCurrentRoom = nr;
+            if (state.view === 'room-lobby' && nr.matchStatus === 'playing' && nr.playerStatuses?.[me.id] === 'playing') {
+              enterRoomExamSession(nr);
+              return;
+            }
+            if (state.view === 'room-lobby' && nr.matchStatus === 'finished') {
+              checkAndShowRoomLeaderboard(nr);
+            }
+            if (state.view === 'room-lobby') {
+              const draft = document.getElementById('roomChatInput')?.value || '';
+              renderSilent();
+              const newInput = document.getElementById('roomChatInput');
+              if (newInput && draft) newInput.value = draft;
+            }
+          }
+        } else if (msg.type === 'rooms_updated') {
+          if (!document.getElementById('studyRoomModal')?.classList.contains('hidden') && _studyRoomModalMode === 'join') {
+            loadAndRenderJoinRooms();
+          } else if ((state.view === 'room-lobby' || state.view === 'room-exam') && state.studyRoomId) {
+            refreshActiveStudyRoom();
+          }
+        } else if (msg.type === 'room_closed_host_off' && msg.roomId) {
+          if ((state.view === 'room-lobby' || state.view === 'room-exam') && state.studyRoomId === msg.roomId) {
+            handleHostOfflineExit();
+          }
+        } else if (msg.type === 'room_invite' && msg.invite) {
+          if (msg.invite.toId === me.id && msg.invite.status === 'pending') {
+            showStudyRoomInviteToast(msg.invite);
+          }
+        } else if (msg.type === 'room_chat' && msg.message) {
+          if (state.view === 'room-lobby' && state.studyRoomId === msg.message.roomId) {
+            appendRoomChatMessageLocal(msg.message);
+          }
+        } else if (msg.type === 'room_emoji' && msg.event) {
+          if (state.view === 'room-lobby' && state.studyRoomId === msg.event.roomId) {
+            triggerRoomEmojiThrow(msg.event);
+          }
+        } else if (msg.type === 'room_mic' && msg.roomId && msg.memberId) {
+          if (state.view === 'room-lobby' && state.studyRoomId === msg.roomId) {
+            _roomMicStates[msg.memberId] = { on: Boolean(msg.on), speaking: Boolean(msg.speaking), updatedAt: Date.now() };
+            applyRoomMicVisuals();
+          }
+        } else if (msg.type === 'rtc_signal' && msg.toId === me.id && msg.roomId === state.studyRoomId && msg.sdp) {
+          handleIncomingRtcSignalFromSupabase(msg);
+        }
+      }
+
+      async function handleIncomingRtcSignalFromSupabase(msg) {
+        try {
+          const peerId = msg.fromId;
+          if (!peerId) return;
+          const entry = ensureRtcPeer(peerId);
+          const desc = JSON.parse(msg.sdp);
+          if (msg.kind === 'offer') {
+            await entry.pc.setRemoteDescription(new RTCSessionDescription(desc));
+            const answer = await entry.pc.createAnswer();
+            await entry.pc.setLocalDescription(answer);
+            await waitForIceGathering(entry.pc, 2000);
+            sendSupabaseEvent({
+              type: 'rtc_signal',
+              roomId: msg.roomId,
+              fromId: getRoomMe().id,
+              toId: peerId,
+              kind: 'answer',
+              sdp: JSON.stringify(entry.pc.localDescription),
+              updatedAt: Date.now()
+            });
+          } else if (msg.kind === 'answer' && entry.pc.signalingState === 'have-local-offer') {
+            await entry.pc.setRemoteDescription(new RTCSessionDescription(desc));
+          }
+        } catch (_) {}
+      }
+
       let _fbFetching = false;
 
       function toSafeDocId(raw) {
@@ -21418,6 +21648,9 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           const ch = getStudyChannel();
           if (ch) ch.postMessage(payload);
         } catch (_) {}
+        try {
+          sendSupabaseEvent(payload);
+        } catch (_) {}
       }
 
       function parseJsonObj(val, fallback) {
@@ -21465,6 +21698,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         _roomExamState = null;
         stopRoomMic();
         closeAllRtcPeers();
+        leaveSupabaseRoomChannel();
         closeStudyInviteModal();
         closeEmojiThrowPopover();
         closeRoomLeaderboardModal();
@@ -21618,6 +21852,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         } catch (err) {
           console.warn('[StudyRoom] Firestore sync error:', err);
         }
+        sendSupabaseEvent({ type: 'room_state', roomId: clean.roomId, room: clean });
         broadcastStudyEvent({ type: 'rooms_updated', roomId: clean.roomId });
         return clean;
       }
@@ -21774,6 +22009,9 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         const map = new Map();
         const now = Date.now();
 
+        _sbOnlineMap.forEach((p) => {
+          map.set(String(p.id), { id: String(p.id), name: String(p.name || 'Học sinh'), online: true, lastSeen: Number(p.lastSeen) || now });
+        });
         loadLocalPresence().forEach((p) => {
           map.set(String(p.id), { id: String(p.id), name: String(p.name || 'Học sinh'), online: true, lastSeen: Number(p.lastSeen) || now });
         });
@@ -22955,14 +23193,19 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                 await entry.pc.setLocalDescription(offer);
                 await waitForIceGathering(entry.pc, 2500);
                 entry.remoteOfferTs = Date.now();
-                await fsUpsertDoc(STUDY_RTC_COL, rtcSignalDocId(roomId, me.id, peerId, 'offer'), {
+                const offerPayload = {
                   roomId,
                   fromId: me.id,
                   toId: peerId,
                   kind: 'offer',
                   sdp: JSON.stringify(entry.pc.localDescription),
                   updatedAt: entry.remoteOfferTs
-                });
+                };
+                if (isSupabaseReady()) {
+                  sendSupabaseEvent({ type: 'rtc_signal', ...offerPayload });
+                } else {
+                  await fsUpsertDoc(STUDY_RTC_COL, rtcSignalDocId(roomId, me.id, peerId, 'offer'), offerPayload);
+                }
               }
               if (entry.pc.signalingState === 'have-local-offer') {
                 const ansDoc = await fsGetDoc(STUDY_RTC_COL, rtcSignalDocId(roomId, peerId, me.id, 'answer'));
@@ -23083,6 +23326,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         };
         const saved = await persistStudyRoom(room);
         _studyCurrentRoom = saved;
+        joinSupabaseRoomChannel(saved.roomId);
         _studyChatMessages = [];
         _studyChatOpen = false;
         _studyChatUnread = 0;
@@ -23128,6 +23372,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         }
         const saved = await persistStudyRoom(room);
         _studyCurrentRoom = saved;
+        joinSupabaseRoomChannel(saved.roomId);
         _studyLastHostSeenVal = saved.hostLastSeen || 0;
         _studyHostStaleChecks = 0;
         _studyChatMessages = loadLocalRoomMessages(saved.roomId);
@@ -23145,6 +23390,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         _roomExamState = null;
         stopRoomMic();
         closeAllRtcPeers();
+        leaveSupabaseRoomChannel();
         removeHostConfigWidget();
         closeStudyInviteModal();
         closeEmojiThrowPopover();
@@ -23920,8 +24166,110 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         });
       }
 
+
+      function updateSupabaseAdminStatusUi() {
+        const stEl = document.getElementById('supabaseCfgStatus');
+        const urlEl = document.getElementById('supabaseUrlInput');
+        const keyEl = document.getElementById('supabaseAnonKeyInput');
+        const creds = getSupabaseCredentials();
+        if (urlEl && !urlEl.value && creds.url) urlEl.value = creds.url;
+        if (keyEl && !keyEl.value && creds.anonKey) keyEl.value = creds.anonKey;
+        if (stEl) {
+          if (isSupabaseReady()) {
+            stEl.textContent = 'Đã kết nối Realtime';
+            stEl.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300';
+          } else if (creds.url && creds.anonKey) {
+            stEl.textContent = _sbStatus || 'Đang kết nối...';
+            stEl.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300';
+          } else {
+            stEl.textContent = 'Chưa cấu hình';
+            stEl.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+          }
+        }
+      }
+
+      async function syncSupabaseConfigFromCloud() {
+        try {
+          const doc = await fsGetDoc('config', 'supabase_realtime');
+          if (doc && doc.url && doc.anonKey) {
+            const url = String(doc.url).trim();
+            const anonKey = String(doc.anonKey).trim();
+            try { localStorage.setItem(SUPABASE_CFG_LOCAL_KEY, JSON.stringify({ url, anonKey })); } catch (_) {}
+            SUPABASE_CONFIG.url = url;
+            SUPABASE_CONFIG.anonKey = anonKey;
+            initSupabaseRealtime();
+          }
+        } catch (_) {}
+        updateSupabaseAdminStatusUi();
+      }
+
+      function bindSupabaseAdminControls() {
+        updateSupabaseAdminStatusUi();
+        document.getElementById('toggleSupabaseKeyVisBtn')?.addEventListener('click', (e) => {
+          const inp = document.getElementById('supabaseAnonKeyInput');
+          if (!inp) return;
+          const show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          e.currentTarget.textContent = show ? 'Ẩn' : 'Hiện';
+        });
+        document.getElementById('saveSupabaseCfgBtn')?.addEventListener('click', async () => {
+          const url = String(document.getElementById('supabaseUrlInput')?.value || '').trim();
+          const anonKey = String(document.getElementById('supabaseAnonKeyInput')?.value || '').trim();
+          if (!url || !anonKey) {
+            showToast('Vui lòng dán đủ Project URL và Anon Key');
+            return;
+          }
+          try { localStorage.setItem(SUPABASE_CFG_LOCAL_KEY, JSON.stringify({ url, anonKey })); } catch (_) {}
+          SUPABASE_CONFIG.url = url;
+          SUPABASE_CONFIG.anonKey = anonKey;
+          if (_sbClient) {
+            try {
+              if (_sbRoomChannel) _sbClient.removeChannel(_sbRoomChannel);
+              if (_sbLobbyChannel) _sbClient.removeChannel(_sbLobbyChannel);
+            } catch (_) {}
+            _sbClient = null;
+            _sbRoomChannel = null;
+            _sbLobbyChannel = null;
+          }
+          const okLocal = initSupabaseRealtime();
+          const okCloud = await fsUpsertDoc('config', 'supabase_realtime', { url, anonKey, updatedAt: Date.now() });
+          updateSupabaseAdminStatusUi();
+          if (okLocal && okCloud) {
+            showToast('Đã lưu & đồng bộ Supabase Realtime cho toàn bộ web!');
+          } else if (okLocal) {
+            showToast('Đã kết nối Supabase trên máy này (chưa đồng bộ cloud)');
+          } else {
+            showToast('Không kết nối được Supabase — kiểm tra lại URL & Key');
+          }
+        });
+        document.getElementById('clearSupabaseCfgBtn')?.addEventListener('click', async () => {
+          try { localStorage.removeItem(SUPABASE_CFG_LOCAL_KEY); } catch (_) {}
+          SUPABASE_CONFIG.url = '';
+          SUPABASE_CONFIG.anonKey = '';
+          if (_sbClient) {
+            try {
+              if (_sbRoomChannel) _sbClient.removeChannel(_sbRoomChannel);
+              if (_sbLobbyChannel) _sbClient.removeChannel(_sbLobbyChannel);
+            } catch (_) {}
+            _sbClient = null;
+            _sbRoomChannel = null;
+            _sbLobbyChannel = null;
+          }
+          const urlEl = document.getElementById('supabaseUrlInput');
+          const keyEl = document.getElementById('supabaseAnonKeyInput');
+          if (urlEl) urlEl.value = '';
+          if (keyEl) keyEl.value = '';
+          await fsUpsertDoc('config', 'supabase_realtime', { url: '', anonKey: '', updatedAt: Date.now() });
+          updateSupabaseAdminStatusUi();
+          showToast('Đã xóa cấu hình Supabase');
+        });
+      }
+
       function initStudyRoomsSystem() {
         getStudyChannel();
+        bindSupabaseAdminControls();
+        initSupabaseRealtime();
+        syncSupabaseConfigFromCloud();
         document.getElementById('closeStudyRoomModalBtn')?.addEventListener('click', closeStudyRoomModal);
         document.getElementById('studyRoomModal')?.addEventListener('click', (e) => {
           if (e.target.id === 'studyRoomModal') closeStudyRoomModal();
@@ -24112,6 +24460,22 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             <button type="button" id="clearGeminiKeyBtn" class="px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40">Xóa</button>
           </div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Chỉ cần nhập <strong>1 lần</strong>: key sẽ đồng bộ qua Firebase (<code>config/gemini_ai</code>) để <strong>tất cả người dùng web</strong> tự động dùng AI chấm bài &amp; tạo đề Sở mà không cần nhập lại. Dùng <code>gemini-3.5-flash-lite</code> siêu tiết kiệm token. Nên giới hạn HTTP Referrer cho key trong Google AI Studio.</p>
+        </div>
+        <div class="rounded-xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/30 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Cấu hình Supabase Realtime (Phòng thi đấu)</div>
+            <span id="supabaseCfgStatus" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300">Chưa cấu hình</span>
+          </div>
+          <div class="space-y-2">
+            <input id="supabaseUrlInput" type="text" autocomplete="off" spellcheck="false" placeholder="Dán Project URL (https://xxxx.supabase.co)" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-mono outline-none focus:border-emerald-500" />
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <input id="supabaseAnonKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Dán Anon Public Key (eyJ...)" class="flex-1 min-w-[180px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-mono outline-none focus:border-emerald-500" />
+              <button type="button" id="toggleSupabaseKeyVisBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Hiện</button>
+              <button type="button" id="saveSupabaseCfgBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Lưu key</button>
+              <button type="button" id="clearSupabaseCfgBtn" class="px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40">Xóa</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Chỉ cần nhập <strong>1 lần</strong>: cấu hình sẽ lưu trên máy &amp; đồng bộ qua Firebase (<code>config/supabase_realtime</code>) để <strong>mọi người dùng web</strong> tự kết nối kênh phòng thi đấu tức thì mà không tốn lượt đọc Firestore.</p>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
           <div class="flex flex-wrap items-center gap-2">
