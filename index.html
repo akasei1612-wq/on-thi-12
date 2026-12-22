@@ -16037,12 +16037,13 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         }
       }
 
-      function speakEnglishVocab(word, rate = 0.75) {
+      function speakEnglishVocab(word, rate = 1.0, accent = 'uk') {
         const clean = normalizeSpokenVocab(word);
         if (!clean) return;
         if (window.OnThiTTS && typeof window.OnThiTTS.play === 'function') {
           window.OnThiTTS.play(clean, {
             rate,
+            accent,
             onStatus: (msg, isErr) => setVocabAudioStatus(msg, isErr)
           });
           return;
@@ -16102,7 +16103,10 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             <div class="px-5 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between gap-3">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="px-2 py-0.5 rounded-md bg-white/20 text-[11px] font-extrabold shrink-0">${escapeHtml(unit || 'Từ vựng')}</span>
-                <span class="text-xs font-bold text-emerald-100 truncate">Phát âm chuẩn • Tốc độ 0,75×</span>
+                <div class="inline-flex rounded-lg bg-white/15 p-0.5 text-[11px] font-bold">
+                  <button type="button" id="vocabAccentUk" class="px-2 py-0.5 rounded-md bg-white text-emerald-700 transition-colors">UK</button>
+                  <button type="button" id="vocabAccentUs" class="px-2 py-0.5 rounded-md text-white/90 hover:text-white transition-colors">US</button>
+                </div>
               </div>
               <button type="button" id="vocabModalCloseBtn" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0" aria-label="Đóng">
                 <i data-lucide="x" class="w-4 h-4"></i>
@@ -16126,11 +16130,11 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                 <div class="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Nghĩa từ điển</div>
                 <div class="text-base font-bold text-slate-900 dark:text-slate-100 leading-relaxed">${escapeHtml(vi)}</div>
               </div>
-              <div class="space-y-1">
-                <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                  <span>Âm thanh gốc: <strong class="text-slate-700 dark:text-slate-200">0,75×</strong> (chậm rõ dễ nghe)</span>
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                  <span>Gốc: <strong class="text-slate-700 dark:text-slate-200">Giọng bản xứ 1,0×</strong> (không méo âm)</span>
                   <div class="flex items-center gap-3">
-                    <button type="button" id="vocabNormalSpeedBtn" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Nghe 1,0×</button>
+                    <button type="button" id="vocabNormalSpeedBtn" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Chậm 0,75×</button>
                     <button type="button" id="vocabDownloadAudioBtn" class="font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Tải MP3</button>
                   </div>
                 </div>
@@ -16145,18 +16149,28 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         }
         wrap.addEventListener('click', closeVocabDetailModal);
         document.getElementById('vocabModalCloseBtn')?.addEventListener('click', closeVocabDetailModal);
-        document.getElementById('vocabReplayBtn')?.addEventListener('click', () => speakEnglishVocab(word, 0.75));
-        document.getElementById('vocabNormalSpeedBtn')?.addEventListener('click', () => speakEnglishVocab(word, 1.0));
+        let activeAccent = 'uk';
+        const btnUk = document.getElementById('vocabAccentUk');
+        const btnUs = document.getElementById('vocabAccentUs');
+        const syncAccentBtns = () => {
+          if (btnUk) btnUk.className = activeAccent === 'uk' ? 'px-2 py-0.5 rounded-md bg-white text-emerald-700 transition-colors' : 'px-2 py-0.5 rounded-md text-white/90 hover:text-white transition-colors';
+          if (btnUs) btnUs.className = activeAccent === 'us' ? 'px-2 py-0.5 rounded-md bg-white text-emerald-700 transition-colors' : 'px-2 py-0.5 rounded-md text-white/90 hover:text-white transition-colors';
+        };
+        btnUk?.addEventListener('click', () => { activeAccent = 'uk'; syncAccentBtns(); speakEnglishVocab(word, 1.0, activeAccent); });
+        btnUs?.addEventListener('click', () => { activeAccent = 'us'; syncAccentBtns(); speakEnglishVocab(word, 1.0, activeAccent); });
+        document.getElementById('vocabReplayBtn')?.addEventListener('click', () => speakEnglishVocab(word, 1.0, activeAccent));
+        document.getElementById('vocabNormalSpeedBtn')?.addEventListener('click', () => speakEnglishVocab(word, 0.75, activeAccent));
         document.getElementById('vocabDownloadAudioBtn')?.addEventListener('click', () => {
           if (window.OnThiTTS && typeof window.OnThiTTS.downloadSentenceAudio === 'function') {
-            window.OnThiTTS.downloadSentenceAudio(word);
+            window.OnThiTTS.downloadSentenceAudio(word, activeAccent);
           } else {
-            const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en-GB&client=tw-ob&q=${encodeURIComponent(normalizeSpokenVocab(word))}`;
+            const tl = activeAccent === 'us' ? 'en-US' : 'en-GB';
+            const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${tl}&client=tw-ob&q=${encodeURIComponent(normalizeSpokenVocab(word))}`;
             window.open(url, '_blank', 'noopener,noreferrer');
           }
         });
-        // Auto-play at 0.75x as base pronunciation audio
-        speakEnglishVocab(word, 0.75);
+        // Auto-play native pronunciation at natural 1.0x speed
+        speakEnglishVocab(word, 1.0, activeAccent);
       }
 
       let _vocabHintHideTimer = null;
