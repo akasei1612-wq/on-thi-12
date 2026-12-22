@@ -21596,9 +21596,31 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         const now = Date.now();
         _studyCurrentRoom.hostLastSeen = now;
         _studyCurrentRoom.updatedAt = now;
-        saveLocalStudyRoom(_studyCurrentRoom);
+        // Cập nhật cục bộ giữ nguyên danh sách members mới nhất
         try {
-          await fsUpsertDoc(STUDY_ROOMS_COL, _studyCurrentRoom.roomId, buildRoomFirestorePayload(_studyCurrentRoom));
+          const localRoom = loadLocalStudyRooms().find((r) => r.roomId === _studyCurrentRoom.roomId);
+          if (localRoom) {
+            localRoom.hostLastSeen = now;
+            localRoom.updatedAt = now;
+            saveLocalStudyRoom(localRoom);
+          } else {
+            saveLocalStudyRoom(_studyCurrentRoom);
+          }
+        } catch (_) {}
+        // Chỉ PATCH 2 trường hostLastSeen & updatedAt lên Firestore để KHÔNG bao giờ ghi đè mất người vừa vào phòng
+        try {
+          const safeId = toSafeDocId(_studyCurrentRoom.roomId);
+          const url = `${FIRESTORE_BASE}/${STUDY_ROOMS_COL}/${encodeURIComponent(safeId)}?updateMask.fieldPaths=hostLastSeen&updateMask.fieldPaths=updatedAt&key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+          await fetch(url, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fields: {
+                hostLastSeen: fsEncodeVal(now),
+                updatedAt: fsEncodeVal(now)
+              }
+            })
+          });
         } catch (_) {}
       }
 
@@ -21698,29 +21720,9 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           });
         } catch (_) {}
 
-        try {
-          const store = typeof loadUserStore === 'function' ? loadUserStore() : null;
-          if (store && store.users && typeof store.users === 'object') {
-            Object.entries(store.users).forEach(([k, u]) => {
-              const uid = String(u?.userKey || k);
-              if (!map.has(uid)) {
-                map.set(uid, { id: uid, name: String(u?.displayName || u?.name || k), online: false, lastSeen: Number(u?.lastLoginAt || 0) });
-              }
-            });
-          }
-          if (store && store.guests && typeof store.guests === 'object') {
-            Object.entries(store.guests).forEach(([k, g]) => {
-              const gid = String(k);
-              if (!map.has(gid)) {
-                map.set(gid, { id: gid, name: String(g?.displayName || g?.label || 'Khách trên web'), online: false, lastSeen: Number(g?.lastSeenAt || 0) });
-              }
-            });
-          }
-        } catch (_) {}
-
         const list = Array.from(map.values())
-          .filter((u) => u.id !== me.id && !inRoomIds.has(u.id))
-          .sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0) || (b.lastSeen - a.lastSeen));
+          .filter((u) => u.online && u.id !== me.id && !inRoomIds.has(u.id))
+          .sort((a, b) => b.lastSeen - a.lastSeen);
         _studyPresenceCache = list;
         return list;
       }
@@ -22428,9 +22430,17 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         if (!_studyCurrentRoom) return;
         const me = getRoomMe();
         if (_studyCurrentRoom.hostId === me.id) return;
-        const nextReady = !Boolean(_studyCurrentRoom.readyMap?.[me.id]);
-        _studyCurrentRoom.readyMap = { ...(_studyCurrentRoom.readyMap || {}), [me.id]: nextReady };
-        _studyCurrentRoom = await persistStudyRoom(_studyCurrentRoom);
+        const latest = (await fetchStudyRoomById(_studyCurrentRoom.roomId)) || _studyCurrentRoom;
+        if (latest.status === 'closed') {
+          handleHostOfflineExit();
+          return;
+        }
+        if (!latest.members.some((m) => m.id === me.id) && latest.members.length < latest.maxPlayers) {
+          latest.members.push({ id: me.id, name: me.name, joinedAt: Date.now() });
+        }
+        const nextReady = !Boolean(latest.readyMap?.[me.id]);
+        latest.readyMap = { ...(latest.readyMap || {}), [me.id]: nextReady };
+        _studyCurrentRoom = await persistStudyRoom(latest);
         renderSilent();
       }
 
@@ -23086,7 +23096,13 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           handleHostOfflineExit();
           return;
         }
-        _studyCurrentRoom = fresh;
+        // Tự bảo vệ: nếu mình đang đứng trong phòng mà bản đồng bộ bị thiếu tên mình (tranh chấp ghi đồng thời), tự gắn lại vào phòng
+        if (fresh.hostId !== me.id && !fresh.members.some((m) => m.id === me.id) && fresh.members.length < fresh.maxPlayers) {
+          fresh.members.push({ id: me.id, name: me.name, joinedAt: Date.now() });
+          _studyCurrentRoom = await persistStudyRoom(fresh);
+        } else {
+          _studyCurrentRoom = fresh;
+        }
 
         // Nếu trận thi đấu vừa bắt đầu và người này có trạng thái playing -> tự động chuyển sang làm bài
         if (state.view === 'room-lobby' && fresh.matchStatus === 'playing' && fresh.playerStatuses?.[me.id] === 'playing') {
@@ -23459,9 +23475,8 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         const users = await fetchOnlineUsersForInvite();
         if (!users.length) {
           container.innerHTML = `
-            <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center space-y-1.5">
-              <div class="text-sm font-bold text-slate-700 dark:text-slate-300">Chưa thấy người khác đang mở web</div>
-              <p class="text-xs text-slate-500">Khi bạn bè truy cập web, tên của họ sẽ hiện ở đây để bạn bấm mời.</p>
+            <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center">
+              <div class="text-sm font-extrabold text-slate-600 dark:text-slate-300">Chưa ai online</div>
             </div>
           `;
           return;
