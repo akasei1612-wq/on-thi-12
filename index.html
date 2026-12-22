@@ -21276,6 +21276,8 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
       let _studyPlayedEmojiIds = new Set();
       let _studyEmojiTargetId = null;
       let _studyHostOfflineHandled = false;
+      let _studyLastHostSeenVal = 0;
+      let _studyHostStaleChecks = 0;
 
       // Host draggable config widget state
       let _hostWidgetMinimized = false;
@@ -21637,12 +21639,13 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           const docs = await fsListCollection(STUDY_ROOMS_COL);
           docs.forEach((d) => {
             const nr = normalizeStudyRoom(d.data);
-            if (!nr || nr.status === 'closed') return;
-            if (now - nr.updatedAt > STUDY_ROOM_TTL_MS) return;
-            const prev = map.get(nr.roomId);
-            if (!prev || nr.updatedAt >= prev.updatedAt) {
-              map.set(nr.roomId, nr);
+            if (!nr) return;
+            if (nr.status === 'closed') {
+              map.delete(nr.roomId);
+              return;
             }
+            if (now - nr.updatedAt > STUDY_ROOM_TTL_MS) return;
+            map.set(nr.roomId, nr);
           });
         } catch (_) {}
         const list = Array.from(map.values()).sort((a, b) => b.updatedAt - a.updatedAt);
@@ -21652,15 +21655,17 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
 
       async function fetchStudyRoomById(roomId) {
         if (!roomId) return null;
-        const local = loadLocalStudyRooms().find((r) => r.roomId === roomId);
         let remote = null;
         try {
           const doc = await fsGetDoc(STUDY_ROOMS_COL, roomId);
           if (doc) remote = normalizeStudyRoom(doc);
         } catch (_) {}
-        const normLocal = local ? normalizeStudyRoom(local) : null;
-        if (remote && normLocal) return remote.updatedAt >= normLocal.updatedAt ? remote : normLocal;
-        return remote || normLocal || null;
+        if (remote) {
+          saveLocalStudyRoom(remote);
+          return remote;
+        }
+        const local = loadLocalStudyRooms().find((r) => r.roomId === roomId);
+        return local ? normalizeStudyRoom(local) : null;
       }
 
       // ---- Online Presence ----
@@ -22455,8 +22460,16 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         if (!_studyCurrentRoom) return;
         const me = getRoomMe();
         if (_studyCurrentRoom.hostId !== me.id) return;
+        // Luôn tải bản mới nhất từ Firestore để chắc chắn có đầy đủ người chơi bên điện thoại / máy khác
+        const latest = (await fetchStudyRoomById(_studyCurrentRoom.roomId)) || _studyCurrentRoom;
+        if (latest.status === 'closed') {
+          handleHostOfflineExit();
+          return;
+        }
+        _studyCurrentRoom = latest;
         if (!areAllMembersReady(_studyCurrentRoom)) {
           showToast('Cần tất cả mọi người Sẵn sàng (và bấm Lưu cài đặt) trước khi bắt đầu.');
+          renderSilent();
           return;
         }
         const now = Date.now();
@@ -23039,6 +23052,8 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         }
         const saved = await persistStudyRoom(room);
         _studyCurrentRoom = saved;
+        _studyLastHostSeenVal = saved.hostLastSeen || 0;
+        _studyHostStaleChecks = 0;
         _studyChatMessages = loadLocalRoomMessages(saved.roomId);
         _studyChatOpen = false;
         _studyChatUnread = 0;
@@ -23092,9 +23107,20 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           }
           return;
         }
-        if (fresh.hostId !== me.id && (Date.now() - fresh.hostLastSeen > STUDY_HOST_OFFLINE_TIMEOUT_MS)) {
-          handleHostOfflineExit();
-          return;
+        // Kiểm tra chủ phòng còn sống bằng việc giá trị hostLastSeen có tăng hay không (tránh lỗi lệch giờ giữa máy tính và điện thoại)
+        if (fresh.hostId !== me.id) {
+          if (fresh.hostLastSeen !== _studyLastHostSeenVal) {
+            _studyLastHostSeenVal = fresh.hostLastSeen;
+            _studyHostStaleChecks = 0;
+          } else {
+            _studyHostStaleChecks += 1;
+          }
+          if (_studyHostStaleChecks >= 6) {
+            handleHostOfflineExit();
+            return;
+          }
+        } else {
+          _studyHostStaleChecks = 0;
         }
         // Tự bảo vệ: nếu mình đang đứng trong phòng mà bản đồng bộ bị thiếu tên mình (tranh chấp ghi đồng thời), tự gắn lại vào phòng
         if (fresh.hostId !== me.id && !fresh.members.some((m) => m.id === me.id) && fresh.members.length < fresh.maxPlayers) {
@@ -23733,7 +23759,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             <div class="sticky top-16 z-30 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-4 py-3 shadow-sm flex items-center justify-between gap-3 flex-wrap">
               <div>
                 <div class="text-sm font-black text-slate-900 dark:text-white">${escapeHtml(subjName)}</div>
-                <div class="text-xs font-semibold text-slate-500">${es.questions.length} câu hỏi chung (công bằng)</div>
+                <div class="text-xs font-semibold text-slate-500">${es.questions.length} câu hỏi chung • ${Math.max(1, Object.keys(_studyCurrentRoom?.playerStatuses || {}).length)} người thi</div>
               </div>
               <div class="flex items-center gap-3">
                 <div class="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-sm font-black text-slate-800 dark:text-slate-100">
@@ -23893,7 +23919,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
               pollRoomEmojis();
             }
           }
-        }, 3500);
+        }, 2500);
         checkIncomingStudyInvites();
       }
 
