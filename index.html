@@ -11306,6 +11306,9 @@
         try {
           const peerId = msg.fromId;
           if (!peerId) return;
+          if (!hasTurnConfigured() && getActiveTurnApiUrl()) {
+            await loadTurnIceServers();
+          }
           const entry = ensureRtcPeer(peerId);
           const desc = JSON.parse(msg.sdp);
           if (msg.kind === 'offer') {
@@ -11315,6 +11318,7 @@
             }
             await entry.pc.setRemoteDescription(new RTCSessionDescription(desc));
             const answer = await entry.pc.createAnswer();
+            if (answer && answer.sdp) answer.sdp = optimizeOpusSdp(answer.sdp);
             await entry.pc.setLocalDescription(answer);
             await waitForIceGathering(entry.pc, 2000);
             sendSupabaseEvent({
@@ -21630,12 +21634,111 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
 
       // WebRTC real voice chat (Firestore signaling + STUN, bundled ICE)
       const STUDY_RTC_COL = 'room_rtc_signals';
+      const TURN_LS_KEY = 'onthi12_turn_config_v1';
+      // Gắn trực tiếp URL API Metered Open Relay (20 GB TURN miễn phí/tháng) nếu có:
+      // Ví dụ: 'https://ten-app.metered.live/api/v1/turn/credentials?apiKey=API_KEY'
+      const DEFAULT_TURN_API_URL = '';
+      const DEFAULT_ICE_SERVERS = [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:free.expressturn.com:3478' },
+        {
+          urls: [
+            'turn:free.expressturn.com:3478?transport=udp',
+            'turn:free.expressturn.com:3478?transport=tcp'
+          ],
+          username: '000000002113429031',
+          credential: '/F8geRRU/+kFVGMGAvxq27IN7iQ='
+        }
+      ];
       const RTC_CONFIG = {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' }
-        ]
+        iceCandidatePoolSize: 4,
+        iceTransportPolicy: 'all',
+        iceServers: DEFAULT_ICE_SERVERS.map((s) => ({ ...s }))
       };
+      let _turnApiUrl = '';
+      let _turnLoadedTs = 0;
+
+      function normalizeTurnApiUrl(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        if (/^https?:\/\//i.test(s)) return s;
+        return '';
+      }
+
+      function getActiveTurnApiUrl() {
+        if (_turnApiUrl) return _turnApiUrl;
+        try {
+          const saved = localStorage.getItem(TURN_LS_KEY) || '';
+          if (saved) return normalizeTurnApiUrl(saved);
+        } catch (_) {}
+        return normalizeTurnApiUrl(DEFAULT_TURN_API_URL);
+      }
+
+      async function loadTurnIceServers(force = false) {
+        let apiUrl = getActiveTurnApiUrl();
+        if (!apiUrl && typeof fsGetDoc === 'function') {
+          try {
+            const doc = await fsGetDoc('config', 'webrtc_turn');
+            if (doc && doc.apiUrl) {
+              apiUrl = normalizeTurnApiUrl(doc.apiUrl);
+              if (apiUrl) {
+                _turnApiUrl = apiUrl;
+                try { localStorage.setItem(TURN_LS_KEY, apiUrl); } catch (_) {}
+              }
+            }
+          } catch (_) {}
+        }
+        if (!apiUrl) return false;
+        if (!force && _turnLoadedTs && Date.now() - _turnLoadedTs < 10 * 60 * 1000) return true;
+        try {
+          const res = await fetch(apiUrl, { cache: 'no-store' });
+          if (!res.ok) return false;
+          const servers = await res.json();
+          if (Array.isArray(servers) && servers.length > 0) {
+            RTC_CONFIG.iceServers = [...DEFAULT_ICE_SERVERS.map((s) => ({ ...s })), ...servers];
+            _turnLoadedTs = Date.now();
+            return true;
+          }
+        } catch (err) {
+          console.warn('[TURN]', err);
+        }
+        return false;
+      }
+
+      function hasTurnConfigured() {
+        return RTC_CONFIG.iceServers.some((s) => {
+          const u = Array.isArray(s.urls) ? s.urls.join(' ') : String(s.urls || '');
+          return /turns?:/i.test(u);
+        });
+      }
+      let _remoteSpeakingCtx = null;
+      let _rtcFailToastShown = false;
+
+      function optimizeOpusSdp(sdp) {
+        if (!sdp || typeof sdp !== 'string') return sdp;
+        try {
+          const lines = sdp.split('\r\n');
+          const opusLine = lines.find((l) => /^a=rtpmap:(\d+) opus\/48000/i.test(l));
+          if (!opusLine) return sdp;
+          const pt = opusLine.match(/^a=rtpmap:(\d+)/i)[1];
+          const fmtpIdx = lines.findIndex((l) => l.startsWith('a=fmtp:' + pt + ' '));
+          const params = 'stereo=0;sprop-stereo=0;useinbandfec=1;usedtx=1;maxaveragebitrate=32000';
+          if (fmtpIdx !== -1) {
+            let line = lines[fmtpIdx];
+            ['stereo', 'sprop-stereo', 'useinbandfec', 'usedtx', 'maxaveragebitrate'].forEach((k) => {
+              line = line.replace(new RegExp(';?\\s*' + k + '=[^;]+', 'gi'), '');
+            });
+            lines[fmtpIdx] = line.replace(/\s+$/, '') + ';' + params;
+          } else {
+            const rtpmapIdx = lines.indexOf(opusLine);
+            lines.splice(rtpmapIdx + 1, 0, 'a=fmtp:' + pt + ' ' + params);
+          }
+          return lines.join('\r\n');
+        } catch (_) {
+          return sdp;
+        }
+      }
       let _rtcPeers = new Map();
       let _rtcSignalTimer = null;
       let _rtcSignalBusy = false;
@@ -23167,23 +23270,53 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             entry.audioEl = audio;
           }
           entry.audioEl.muted = false;
-          entry.audioEl.volume = 1;
+          entry.audioEl.volume = 0.85;
           entry.audioEl.srcObject = stream;
-          entry.audioEl.play().catch(() => {
-            showToast('Chạm nhẹ vào màn hình để bật âm thanh nghe mic từ phòng');
-          });
+          const tryPlay = () => {
+            if (!entry.audioEl) return;
+            entry.audioEl.muted = false;
+            entry.audioEl.play().catch(() => {
+              showToast('Chạm nhẹ vào màn hình để bật âm thanh nghe mic từ phòng');
+            });
+          };
+          tryPlay();
+          if (ev.track) {
+            ev.track.onunmute = () => tryPlay();
+          }
 
           try {
-            if (!entry.ctx) {
+            if (!entry.analyser) {
               const AudioCtx = window.AudioContext || window.webkitAudioContext;
-              entry.ctx = new AudioCtx();
-              const src = entry.ctx.createMediaStreamSource(stream);
-              const analyser = entry.ctx.createAnalyser();
+              if (!_remoteSpeakingCtx || _remoteSpeakingCtx.state === 'closed') {
+                _remoteSpeakingCtx = new AudioCtx();
+              }
+              if (_remoteSpeakingCtx.state === 'suspended') {
+                _remoteSpeakingCtx.resume().catch(() => {});
+              }
+              const src = _remoteSpeakingCtx.createMediaStreamSource(stream);
+              const analyser = _remoteSpeakingCtx.createAnalyser();
               analyser.fftSize = 256;
               src.connect(analyser);
+              entry.srcNode = src;
               entry.analyser = analyser;
             }
           } catch (_) {}
+        };
+
+        pc.oniceconnectionstatechange = () => {
+          if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
+            _rtcFailToastShown = false;
+          } else if (pc.iceConnectionState === 'disconnected') {
+            try { if (typeof pc.restartIce === 'function') pc.restartIce(); } catch (_) {}
+          } else if (pc.iceConnectionState === 'failed') {
+            if (!_rtcFailToastShown) {
+              _rtcFailToastShown = true;
+              showToast(hasTurnConfigured()
+                ? 'Đang nối lại đường truyền âm thanh qua máy chủ TURN...'
+                : 'Khác mạng 4G/Wi-Fi bị chặn P2P. Cần cấu hình TURN Server (miễn phí) trong bảng Admin để xuyên mọi mạng.');
+            }
+            closeRtcPeer(peerId);
+          }
         };
 
         pc.onconnectionstatechange = () => {
@@ -23201,7 +23334,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         if (!entry) return;
         try { entry.pc.close(); } catch (_) {}
         try { entry.audioEl?.remove(); } catch (_) {}
-        try { entry.ctx?.close(); } catch (_) {}
+        try { entry.srcNode?.disconnect(); } catch (_) {}
         _rtcPeers.delete(peerId);
       }
 
@@ -23253,6 +23386,9 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
 
         _rtcSignalBusy = true;
         try {
+          if (!hasTurnConfigured() && getActiveTurnApiUrl()) {
+            await loadTurnIceServers();
+          }
           for (const member of (room.members || [])) {
             const peerId = member.id;
             if (!peerId || peerId === me.id) continue;
@@ -23281,6 +23417,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                   continue;
                 }
                 const offer = await entry.pc.createOffer();
+                if (offer && offer.sdp) offer.sdp = optimizeOpusSdp(offer.sdp);
                 await entry.pc.setLocalDescription(offer);
                 await waitForIceGathering(entry.pc, 2500);
                 entry.remoteOfferTs = Date.now();
@@ -23315,6 +23452,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                 const offerDesc = JSON.parse(offerDoc.sdp);
                 await entry.pc.setRemoteDescription(new RTCSessionDescription(offerDesc));
                 const answer = await entry.pc.createAnswer();
+                if (answer && answer.sdp) answer.sdp = optimizeOpusSdp(answer.sdp);
                 await entry.pc.setLocalDescription(answer);
                 await waitForIceGathering(entry.pc, 2500);
                 entry.remoteOfferTs = offerTs;
@@ -23346,7 +23484,26 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           return;
         }
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          let stream;
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: { ideal: true },
+                noiseSuppression: { ideal: true },
+                autoGainControl: { ideal: false },
+                channelCount: { ideal: 1 },
+                sampleRate: { ideal: 48000 }
+              }
+            });
+          } catch (constraintErr) {
+            if (constraintErr?.name === 'OverconstrainedError' || constraintErr?.name === 'TypeError') {
+              stream = await navigator.mediaDevices.getUserMedia({
+                audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false }
+              });
+            } else {
+              throw constraintErr;
+            }
+          }
           _roomMicStream = stream;
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           _roomMicCtx = new AudioCtx();
@@ -23357,6 +23514,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           _roomMicAnalyser = analyser;
           _roomMicOn = true;
           _roomMicSpeaking = false;
+          loadTurnIceServers().catch(() => {});
           syncLocalTrackToAllRtcPeers();
           broadcastMyMicState(true);
           pollRtcSignaling();
@@ -24307,6 +24465,63 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         updateSupabaseAdminStatusUi();
       }
 
+      function updateTurnAdminStatusUi() {
+        const badge = document.getElementById('turnCfgStatus');
+        const inp = document.getElementById('turnApiUrlInput');
+        const url = getActiveTurnApiUrl();
+        if (inp && !inp.value && url) inp.value = url;
+        if (!badge) return;
+        if (hasTurnConfigured()) {
+          badge.textContent = 'Đã kết nối TURN';
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300';
+        } else if (url) {
+          badge.textContent = 'Đã lưu URL (đang tải)';
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300';
+        } else {
+          badge.textContent = 'Chưa cấu hình';
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+        }
+      }
+
+      function bindTurnAdminControls() {
+        updateTurnAdminStatusUi();
+        document.getElementById('toggleTurnKeyVisBtn')?.addEventListener('click', (e) => {
+          const inp = document.getElementById('turnApiUrlInput');
+          if (!inp) return;
+          const show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          e.currentTarget.textContent = show ? 'Ẩn' : 'Hiện';
+        });
+        document.getElementById('saveTurnCfgBtn')?.addEventListener('click', async () => {
+          const raw = String(document.getElementById('turnApiUrlInput')?.value || '').trim();
+          const url = normalizeTurnApiUrl(raw);
+          if (!url) {
+            showToast('URL TURN chưa hợp lệ (cần bắt đầu bằng https://).');
+            return;
+          }
+          _turnApiUrl = url;
+          try { localStorage.setItem(TURN_LS_KEY, url); } catch (_) {}
+          const ok = await loadTurnIceServers(true);
+          try {
+            if (typeof fsUpsertDoc === 'function') {
+              await fsUpsertDoc('config', 'webrtc_turn', { apiUrl: url, updatedAt: Date.now() });
+            }
+          } catch (_) {}
+          updateTurnAdminStatusUi();
+          showToast(ok ? 'Đã kết nối TURN Server — mic xuyên mọi mạng 4G/5G/Wi-Fi!' : 'Đã lưu URL TURN nhưng chưa tải được danh sách relay. Kiểm tra lại API key.');
+        });
+        document.getElementById('clearTurnCfgBtn')?.addEventListener('click', async () => {
+          _turnApiUrl = '';
+          _turnLoadedTs = 0;
+          try { localStorage.removeItem(TURN_LS_KEY); } catch (_) {}
+          RTC_CONFIG.iceServers = DEFAULT_ICE_SERVERS.map((s) => ({ ...s }));
+          const inp = document.getElementById('turnApiUrlInput');
+          if (inp) inp.value = '';
+          updateTurnAdminStatusUi();
+          showToast('Đã xóa cấu hình TURN trên máy này.');
+        });
+      }
+
       function bindSupabaseAdminControls() {
         updateSupabaseAdminStatusUi();
         document.getElementById('toggleSupabaseKeyVisBtn')?.addEventListener('click', (e) => {
@@ -24372,6 +24587,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
       function initStudyRoomsSystem() {
         getStudyChannel();
         bindSupabaseAdminControls();
+        bindTurnAdminControls();
         initSupabaseRealtime();
         syncSupabaseConfigFromCloud();
         document.getElementById('closeStudyRoomModalBtn')?.addEventListener('click', closeStudyRoomModal);
@@ -24389,7 +24605,8 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         window.addEventListener('beforeunload', closeRoomByHostUnload);
         document.addEventListener('pointerdown', () => {
           _rtcPeers.forEach((entry) => {
-            if (entry.audioEl) { entry.audioEl.muted = false; entry.audioEl.volume = 1; if (entry.audioEl.paused) entry.audioEl.play().catch(() => {}); }
+            if (entry.audioEl) { entry.audioEl.muted = false; entry.audioEl.volume = 0.85; if (entry.audioEl.paused) entry.audioEl.play().catch(() => {}); }
+          if (_remoteSpeakingCtx && _remoteSpeakingCtx.state === 'suspended') _remoteSpeakingCtx.resume().catch(() => {});
             if (entry.ctx && entry.ctx.state === 'suspended') entry.ctx.resume().catch(() => {});
           });
         }, { passive: true });
@@ -24580,6 +24797,19 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             </div>
           </div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Chỉ cần nhập <strong>1 lần</strong>: cấu hình sẽ lưu trên máy &amp; đồng bộ qua Firebase (<code>config/supabase_realtime</code>) để <strong>mọi người dùng web</strong> tự kết nối kênh phòng thi đấu tức thì mà không tốn lượt đọc Firestore.</p>
+        </div>
+        <div class="rounded-xl border border-sky-200/80 dark:border-sky-900/60 bg-sky-50/50 dark:bg-sky-950/30 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wide text-sky-700 dark:text-sky-300">Cấu hình TURN Server (Mic xuyên mọi mạng 4G/5G/Wi-Fi)</div>
+            <span id="turnCfgStatus" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300">Chưa cấu hình</span>
+          </div>
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+            <input id="turnApiUrlInput" type="password" autocomplete="off" spellcheck="false" placeholder="Dán Metered TURN API URL (https://xxx.metered.live/api/v1/turn/credentials?apiKey=...)" class="flex-1 min-w-[180px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-mono outline-none focus:border-sky-500" />
+            <button type="button" id="toggleTurnKeyVisBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Hiện</button>
+            <button type="button" id="saveTurnCfgBtn" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Lưu TURN</button>
+            <button type="button" id="clearTurnCfgBtn" class="px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40">Xóa</button>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Dùng khi 4G/5G và Wi-Fi chặn P2P. Tạo tài khoản miễn phí tại <code>metered.ca/tools/openrelay</code> (<strong>20 GB/tháng miễn phí</strong>), dán API URL vào đây để tự động xuyên qua mọi tường lửa.</p>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
           <div class="flex flex-wrap items-center gap-2">
