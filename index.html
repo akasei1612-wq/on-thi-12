@@ -11429,7 +11429,15 @@
         ch.on('presence', { event: 'leave' }, ({ key }) => {
           if (!key || !_studyCurrentRoom) return;
           if (_studyCurrentRoom.hostId === key && key !== me.id) {
-            handleHostOfflineExit();
+            const roomIdSnapshot = _studyCurrentRoom.roomId;
+            setTimeout(() => {
+              if (!_studyCurrentRoom || _studyCurrentRoom.roomId !== roomIdSnapshot || _studyCurrentRoom.hostId !== key) return;
+              const stNow = ch.presenceState ? ch.presenceState() : {};
+              if (stNow && Array.isArray(stNow[key]) && stNow[key].length > 0) return;
+              const lobbySt = _sbLobbyChannel?.presenceState ? _sbLobbyChannel.presenceState() : {};
+              if (lobbySt && Array.isArray(lobbySt[key]) && lobbySt[key].length > 0) return;
+              handleHostOfflineExit();
+            }, 3000);
             return;
           }
           // Nếu máy chủ phòng thấy thành viên rời/văng khỏi kênh phòng -> xóa ngay để cập nhật danh sách
@@ -11503,10 +11511,15 @@
         const msg = { type: 'broadcast', event: 'room_event', payload };
         const isRoomScoped = payload.type === 'room_chat' || payload.type === 'room_emoji' || payload.type === 'room_mic' || payload.type === 'room_cam' || payload.type === 'rtc_signal' || payload.type === 'room_state';
         try {
-          if (isRoomScoped && _sbRoomChannel) {
+          const roomReady = isRoomScoped && _sbRoomChannel && (!_sbRoomChannel.state || _sbRoomChannel.state === 'joined');
+          if (roomReady) {
             Promise.resolve(_sbRoomChannel.send(msg)).catch(() => {});
           } else if (_sbLobbyChannel) {
             Promise.resolve(_sbLobbyChannel.send(msg)).catch(() => {});
+          }
+          // Với tín hiệu WebRTC (offer/answer), nếu phòng chưa joined thì vẫn gửi dự phòng qua lobby để không bao giờ rớt gói bắt tay
+          if (!roomReady && payload.type === 'rtc_signal' && _sbRoomChannel && _sbRoomChannel !== _sbLobbyChannel) {
+            Promise.resolve(_sbRoomChannel.send(msg)).catch(() => {});
           }
         } catch (_) {}
       }
@@ -11554,10 +11567,15 @@
         } else if (msg.type === 'rooms_updated') {
           if (!document.getElementById('studyRoomModal')?.classList.contains('hidden') && _studyRoomModalMode === 'join') {
             loadAndRenderJoinRooms();
-          } else if ((state.view === 'room-lobby' || state.view === 'room-exam') && state.studyRoomId) {
+          } else if (!isSupabaseReady() && (state.view === 'room-lobby' || state.view === 'room-exam') && state.studyRoomId) {
             refreshActiveStudyRoom();
           }
         } else if (msg.type === 'room_closed_host_off' && msg.roomId) {
+          if (_sbRoomsMap) _sbRoomsMap.delete(msg.roomId);
+          removeLocalStudyRoom(msg.roomId);
+          if (!document.getElementById('studyRoomModal')?.classList.contains('hidden') && _studyRoomModalMode === 'join') {
+            loadAndRenderJoinRooms();
+          }
           if ((state.view === 'room-lobby' || state.view === 'room-exam') && state.studyRoomId === msg.roomId) {
             handleHostOfflineExit();
           }
@@ -11583,6 +11601,8 @@
             _roomMicStates[msg.memberId] = { on: Boolean(msg.on), speaking: Boolean(msg.speaking), level: Number(msg.level) || 0, updatedAt: Date.now() };
             applyRoomMicVisuals();
           }
+        } else if ((msg.type === 'room_pomodoro' || msg.type === 'room_wb_draw' || msg.type === 'room_wb_clear' || msg.type === 'room_buzz') && msg.roomId === state.studyRoomId) {
+          try { window.__ONTHI12_EXT__?.onRoomEvent?.(msg); } catch (_) {}
         } else if (msg.type === 'rtc_signal' && msg.toId === me.id && msg.roomId === state.studyRoomId && msg.sdp) {
           handleIncomingRtcSignalFromSupabase(msg);
         }
@@ -20780,6 +20800,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         }
         saveToStorage(STORAGE_KEYS.HISTORY, state.history);
         recordUserExamAttempt(state.subjectId);
+        try { if (window.__ONTHI12_EXT__ && typeof window.__ONTHI12_EXT__.onTimedSubmit === 'function') window.__ONTHI12_EXT__.onTimedSubmit(state.subjectId, p1Details, snap); } catch (_) {}
         showToast(isTimeout ? 'Hết giờ! Hệ thống đã tự động nộp bài.' : 'Đã nộp bài thành công.');
         navigate('timed-result');
       }
@@ -20800,7 +20821,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         const layouts = document.querySelectorAll('[data-layout]');
         layouts.forEach((button) => button.addEventListener('click', () => {
           state.layout = button.dataset.layout;
-          document.querySelector('.subjects').classList.toggle('as-list', state.layout === 'list');
+          document.querySelector('.subjects')?.classList.toggle('as-list', state.layout === 'list');
           layouts.forEach((option) => option.setAttribute('aria-pressed', option === button));
         }));
         document.querySelectorAll('[data-select-subject]').forEach((b) => b.addEventListener('click', () => {
@@ -22114,6 +22135,8 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                   _roomMicStates[msg.memberId] = { on: Boolean(msg.on), speaking: Boolean(msg.speaking), level: Number(msg.level) || 0, updatedAt: Date.now() };
                   applyRoomMicVisuals();
                 }
+              } else if ((msg.type === 'room_pomodoro' || msg.type === 'room_wb_draw' || msg.type === 'room_wb_clear' || msg.type === 'room_buzz') && msg.roomId === state.studyRoomId) {
+                try { window.__ONTHI12_EXT__?.onRoomEvent?.(msg); } catch (_) {}
               } else if (msg.type === 'room_emoji' && msg.event) {
                 if (state.view === 'room-lobby' && state.studyRoomId === msg.event.roomId) {
                   triggerRoomEmojiThrow(msg.event);
@@ -22370,8 +22393,15 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           updatedAt: Date.now()
         });
         if (!closed) return;
-        saveLocalStudyRoom(closed);
+        removeLocalStudyRoom(closed.roomId);
+        if (_sbRoomsMap) _sbRoomsMap.delete(closed.roomId);
+        try { updateSupabaseHostPresence(null); } catch (_) {}
         broadcastStudyEvent({ type: 'room_closed_host_off', roomId: closed.roomId });
+        if (_sbLobbyChannel) {
+          try {
+            Promise.resolve(_sbLobbyChannel.send({ type: 'broadcast', event: 'room_event', payload: { type: 'room_closed_host_off', roomId: closed.roomId } })).catch(() => {});
+          } catch (_) {}
+        }
         try {
           const safeId = toSafeDocId(closed.roomId);
           const url = `${FIRESTORE_BASE}/${STUDY_ROOMS_COL}/${encodeURIComponent(safeId)}?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
@@ -22434,13 +22464,18 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             map.set(nr.roomId, nr);
           }
         });
-        // Khi Supabase Realtime đã kết nối -> lấy thẳng danh sách phòng từ Supabase Presence/Broadcast (0 lượt đọc Firebase, không bao giờ bị lỗi 429!)
+        // Khi Supabase Realtime đã kết nối -> chỉ lấy phòng sống thực tế từ Supabase Presence/Broadcast (không lôi phòng ma từ localStorage!)
         if (isSupabaseReady()) {
+          const liveMap = new Map();
           _sbRoomsMap.forEach((nr) => {
-            if (nr && nr.status !== 'closed') map.set(nr.roomId, nr);
+            if (nr && nr.status !== 'closed') liveMap.set(nr.roomId, nr);
           });
+          const me = getRoomMe();
+          if (_studyCurrentRoom && _studyCurrentRoom.status !== 'closed' && _studyCurrentRoom.hostId === me.id) {
+            liveMap.set(_studyCurrentRoom.roomId, _studyCurrentRoom);
+          }
           window.__lastRoomsFetchErr = '';
-          const list = Array.from(map.values()).sort((a, b) => b.updatedAt - a.updatedAt);
+          const list = Array.from(liveMap.values()).sort((a, b) => b.updatedAt - a.updatedAt);
           _studyRoomsCache = list;
           return list;
         }
@@ -22742,11 +22777,17 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         }).join('');
       }
 
-      function updateRoomChatDom() {
+      function updateRoomChatDom(pulseBadge = false) {
         const badge = document.getElementById('roomChatUnreadBadge');
         if (badge) {
-          badge.textContent = String(_studyChatUnread);
-          badge.classList.toggle('hidden', _studyChatUnread <= 0 || _studyChatOpen);
+          const shouldShow = _studyChatUnread > 0 && !_studyChatOpen;
+          badge.textContent = _studyChatUnread > 99 ? '99+' : String(Math.max(0, _studyChatUnread));
+          badge.classList.toggle('hidden', !shouldShow);
+          if (shouldShow && pulseBadge) {
+            badge.classList.remove('is-pop');
+            void badge.offsetWidth;
+            badge.classList.add('is-pop');
+          }
         }
         const box = document.getElementById('roomChatMessagesBox');
         const activeRid = state.studyRoomId || _studyCurrentRoom?.roomId || '';
@@ -22763,8 +22804,13 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         _studyChatMessages.sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
         saveLocalRoomMessage(msg);
         const me = getRoomMe();
-        if (!_studyChatOpen && msg.senderId !== me.id) _studyChatUnread += 1;
-        updateRoomChatDom();
+        const isNewFromOther = !_studyChatOpen && msg.senderId !== me.id;
+        if (isNewFromOther) _studyChatUnread += 1;
+        updateRoomChatDom(isNewFromOther);
+        if (isNewFromOther && state.view === 'room-lobby') {
+          const shortTxt = String(msg.text || '').trim().slice(0, 42);
+          showToast(`💬 ${msg.senderName || 'Thành viên'}: ${shortTxt}${String(msg.text || '').length > 42 ? '…' : ''}`);
+        }
         const box = document.getElementById('roomChatMessagesBox');
         if (box) box.scrollTop = box.scrollHeight;
       }
@@ -23179,7 +23225,9 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         panel.querySelector('#hcExamSelect')?.addEventListener('change', (e) => {
           _hostWidgetDraft.examId = e.target.value;
         });
-        panel.querySelector('#hcSaveBtn')?.addEventListener('click', async () => {
+        panel.querySelector('#hcSaveBtn')?.addEventListener('click', async (ev) => {
+          const btn = ev.currentTarget;
+          if (!btn || btn.disabled) return;
           if (!_hostWidgetDraft.includeMcq && !_hostWidgetDraft.includeTf) {
             showToast('Hãy bật ít nhất Trắc nghiệm hoặc Đúng/Sai');
             return;
@@ -23188,10 +23236,23 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           if (_hostWidgetDraft.fixedExam && !_hostWidgetDraft.examId && examsNow[0]) {
             _hostWidgetDraft.examId = examsNow[0].id;
           }
-          _studyCurrentRoom.config = { ..._hostWidgetDraft, saved: true };
-          _studyCurrentRoom = await persistStudyRoom(_studyCurrentRoom);
-          showToast('Đã lưu cài đặt bài thi!');
-          renderSilent();
+          btn.disabled = true;
+          const prevTxt = btn.innerHTML;
+          btn.innerHTML = 'Đang lưu...';
+          try {
+            _studyCurrentRoom.config = { ..._hostWidgetDraft, saved: true };
+            _studyCurrentRoom = await persistStudyRoom(_studyCurrentRoom);
+            showToast('Đã lưu cài đặt bài thi!');
+            renderSilent();
+            applyRoomCamVisuals();
+            applyRoomMicVisuals();
+          } finally {
+            setTimeout(() => {
+              btn.disabled = false;
+              btn.innerHTML = prevTxt;
+              if (window.lucide?.createIcons) window.lucide.createIcons();
+            }, 1200);
+          }
         });
       }
 
@@ -24453,9 +24514,8 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         stopRoomExamTimer();
         _roomExamState = null;
         stopRoomMic();
+        stopRoomCam();
         closeAllRtcPeers();
-        updateSupabaseHostPresence(null);
-        leaveSupabaseRoomChannel();
         removeHostConfigWidget();
         closeStudyInviteModal();
         closeEmojiThrowPopover();
@@ -24470,14 +24530,22 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             room.closedReason = 'host_offline';
             room.members = [];
             removeLocalStudyRoom(room.roomId);
+            _sbRoomsMap.delete(room.roomId);
             await persistStudyRoom(room);
             broadcastStudyEvent({ type: 'room_closed_host_off', roomId: room.roomId });
+            if (_sbLobbyChannel) {
+              try {
+                Promise.resolve(_sbLobbyChannel.send({ type: 'broadcast', event: 'room_event', payload: { type: 'room_closed_host_off', roomId: room.roomId } })).catch(() => {});
+              } catch (_) {}
+            }
           } else {
             room.members = room.members.filter((m) => m.id !== me.id);
             if (room.readyMap) delete room.readyMap[me.id];
             await persistStudyRoom(room);
           }
         }
+        updateSupabaseHostPresence(null);
+        leaveSupabaseRoomChannel();
         _studyCurrentRoom = null;
         _studyChatMessages = [];
         _studySentInvites.clear();
@@ -25575,6 +25643,87 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         }, 5500);
       }
 
+      function collectTheoryFlashcards() {
+        const registry = (window.__ONTHI12_THEORY_CARDS__ && typeof window.__ONTHI12_THEORY_CARDS__ === 'object')
+          ? { ...window.__ONTHI12_THEORY_CARDS__ }
+          : {};
+        if (!Array.isArray(registry['tieng-anh']) || registry['tieng-anh'].length === 0) {
+          try {
+            const tmpHtml = renderEnglishTheoryView();
+            const doc = new DOMParser().parseFromString(tmpHtml, 'text/html');
+            const items = Array.from(doc.querySelectorAll('.vocab-word-item[data-vocab-word]'));
+            if (items.length > 0) {
+              registry['tieng-anh'] = items.map((el, i) => ({
+                id: `en_theory_${i}_${el.getAttribute('data-vocab-word')}`,
+                subjectId: 'tieng-anh',
+                unit: el.getAttribute('data-vocab-unit') || '',
+                front: el.getAttribute('data-vocab-word') || '',
+                pos: el.getAttribute('data-vocab-pos') || '',
+                back: el.getAttribute('data-vocab-vi') || ''
+              }));
+            }
+          } catch (_) {}
+        }
+        // Tự động gộp các môn khác nếu có biến lý thuyết dạng window.__ONTHI12_THEORY_CARDS__[subjectId]
+        return registry;
+      }
+
+      window.__ONTHI12_BRIDGE__ = {
+        getState: () => state,
+        getSubjects: () => (typeof SUBJECTS !== 'undefined' ? SUBJECTS : []),
+        getExams: (sid) => getExams(sid),
+        getRoomMe: () => getRoomMe(),
+        broadcastStudyEvent: (payload) => broadcastStudyEvent(payload),
+        showToast: (msg) => showToast(msg),
+        getEffectiveGeminiKey: () => getEffectiveGeminiKey(),
+        startCustomExam: (subjectId, title, p1List, minutes = 20) => {
+          state.subjectId = subjectId;
+          state.customShuffleExam = {
+            id: '__shuffle_pool__',
+            subjectId,
+            title,
+            source: 'Đề tạo từ Sổ tay lỗi sai / Mã chia sẻ',
+            part1: p1List,
+            part2: [],
+            part3: []
+          };
+          state.selectedExamId = '__shuffle_pool__';
+          state.timedMinutes = Math.max(5, Math.min(180, Number(minutes) || 20));
+          state.timedP1Count = p1List.length;
+          state.timedP2Count = 0;
+          state.timedIncludeEssay = false;
+          startTimedExam();
+        },
+        escapeHtml: (s) => escapeHtml(s),
+        formatMathChem: (s) => formatMathChem(s),
+        getTheoryFlashcards: () => collectTheoryFlashcards(),
+        speakEnglish: (word, rate = 1.0) => { try { if (typeof speakEnglishVocab === 'function') speakEnglishVocab(word, rate, 'uk'); } catch (_) {} },
+        reconnectRtc: () => {
+          try {
+            closeAllRtcPeers();
+            _rtcSignalBusy = false;
+            if (_roomCamOn) broadcastMyCamState();
+            if (_roomMicOn) broadcastMyMicState(true);
+            pollRtcSignaling();
+            applyRoomCamVisuals();
+            applyRoomMicVisuals();
+            showToast('Đang kết nối lại Mic & Camera...');
+          } catch (_) {}
+        },
+        getRtcStatus: () => {
+          const states = [];
+          _rtcPeers.forEach((entry) => states.push(entry.pc?.iceConnectionState || 'new'));
+          return {
+            peers: _rtcPeers.size,
+            states,
+            micOn: Boolean(_roomMicOn),
+            camOn: Boolean(_roomCamOn),
+            turn: hasTurnConfigured(),
+            sb: isSupabaseReady()
+          };
+        }
+      };
+
       function init() {
         initTheme(); hydrateImportedExams(); populateImportTargetSelect();
         document.getElementById('brandHomeBtn')?.addEventListener('click', () => navigate('home'));
@@ -25773,5 +25922,1616 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
     </div>
   </div>
 
+
+  <style id="onthi12-ext-style">
+    #extHubFab {
+      position: fixed !important;
+      left: 16px !important;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+      z-index: 9990 !important;
+      display: inline-flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      align-items: center !important;
+      gap: 7px !important;
+      padding: 10px 14px !important;
+      border-radius: 999px !important;
+      font-weight: 800 !important;
+      font-size: 13px !important;
+      line-height: 1 !important;
+      color: #fff !important;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9) !important;
+      box-shadow: 0 10px 26px rgba(79, 70, 229, 0.45) !important;
+      border: 1px solid rgba(255,255,255,0.3) !important;
+      cursor: pointer !important;
+      pointer-events: auto !important;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    #extHubFab:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(79,70,229,0.45); }
+    #extHubFab:active { transform: scale(0.96); }
+    #extRoomDock {
+      position: fixed !important;
+      left: 16px !important;
+      bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+      z-index: 9989 !important;
+      display: none !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+    }
+    #extRoomDock.show { display: flex !important; }
+    .ext-dock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.22);
+    }
+    .ext-dock-btn:hover { background: rgba(30, 41, 59, 0.96); }
+    .ext-buzz-glow {
+      box-shadow: 0 0 0 4px #facc15, 0 0 28px rgba(250, 204, 21, 0.85) !important;
+      animation: extBuzzPulse 0.45s ease-in-out 3;
+    }
+    @keyframes extBuzzPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    #extWbCanvas { touch-action: none; cursor: crosshair; background: #ffffff; }
+    .dark #extWbCanvas { background: #0f172a; }
+    .ext-tab-btn.active {
+      background: #4f46e5;
+      color: #fff;
+      border-color: #4f46e5;
+    }
+    .ext-fc-stage {
+      perspective: 1200px;
+      position: relative;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .ext-fc-inner {
+      position: relative;
+      width: 100%;
+      min-height: 220px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .ext-fc-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .ext-fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.25rem;
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.6rem;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.10);
+    }
+    .ext-fc-front {
+      background: linear-gradient(145deg, #ecfdf5, #f0f9ff);
+      border: 2px solid #6ee7b7;
+      color: #0f172a;
+    }
+    .dark .ext-fc-front {
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.55), rgba(15, 23, 42, 0.92));
+      border-color: #059669;
+      color: #f8fafc;
+    }
+    .ext-fc-back {
+      background: linear-gradient(145deg, #eef2ff, #fdf4ff);
+      border: 2px solid #a5b4fc;
+      color: #0f172a;
+      transform: rotateY(180deg);
+    }
+    .dark .ext-fc-back {
+      background: linear-gradient(145deg, rgba(49, 46, 129, 0.62), rgba(15, 23, 42, 0.95));
+      border-color: #6366f1;
+      color: #f8fafc;
+    }
+    .ext-fc-badge-swipe {
+      position: absolute;
+      top: 14px;
+      z-index: 5;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .1s ease;
+    }
+    .ext-fc-badge-swipe.left { right: 14px; background: #f59e0b; color: #fff; }
+    .ext-fc-badge-swipe.right { left: 14px; background: #10b981; color: #fff; }
+    @keyframes extFcEnter {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .ext-fc-enter { animation: extFcEnter .28s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes extXpFloat {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
+      25% { opacity: 1; transform: translate(-50%, -10px) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -38px) scale(1); }
+    }
+    .ext-xp-pop {
+      position: absolute;
+      left: 50%;
+      top: 40%;
+      z-index: 20;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 16px;
+      color: #10b981;
+      text-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
+      animation: extXpFloat .85s ease forwards;
+    }
+    .ext-fc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      cursor: pointer;
+      transition: transform .12s ease, background .15s ease, border-color .15s ease;
+    }
+    .dark .ext-fc-chip { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+    .ext-fc-chip:hover { transform: translateY(-1px); border-color: #6366f1; }
+    .ext-fc-chip.is-on { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .ext-fc-chip.is-star.is-on { background: #f59e0b; border-color: #f59e0b; color: #fff; }
+    .ext-fc-progress-fill {
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes extSurvShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .ext-surv-shake { animation: extSurvShake .38s ease; }
+    .ext-surv-boss {
+      background: linear-gradient(145deg, rgba(124, 58, 237, 0.12), rgba(245, 158, 11, 0.14));
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.25);
+    }
+    .ext-surv-timer-fill { transition: width 0.25s linear, background-color 0.25s ease; }
+
+    /* ==== Responsive Study Room Lobby (Mobile + PC, no video distortion/overlap) ==== */
+    .room-lobby-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding-bottom: 92px;
+    }
+    .room-board-wrap {
+      padding: 14px !important;
+      border-radius: 20px !important;
+    }
+    .room-slots-grid {
+      display: grid !important;
+      gap: 12px !important;
+      align-items: stretch;
+    }
+    /* Desktop layout: compact, centered, never ridiculously tall */
+    @media (min-width: 641px) {
+      .room-slots-grid[data-count="1"] {
+        grid-template-columns: minmax(0, 620px) !important;
+        justify-content: center;
+      }
+      .room-slots-grid[data-count="1"] .room-slot-card.occupied {
+        aspect-ratio: 16 / 9 !important;
+        min-height: 280px !important;
+        max-height: 52vh !important;
+      }
+      .room-slots-grid[data-count="2"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      .room-slots-grid[data-count="2"] .room-slot-card.occupied {
+        aspect-ratio: 16 / 10 !important;
+        min-height: 220px !important;
+        max-height: 46vh !important;
+      }
+      .room-slots-grid.is-multi-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      .room-slots-grid.is-multi-row .room-slot-card.occupied {
+        aspect-ratio: 16 / 10 !important;
+        min-height: 185px !important;
+        max-height: 36vh !important;
+      }
+    }
+    @media (min-width: 1080px) {
+      .room-slots-grid.is-multi-row[data-many="1"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+    }
+    /* Mobile layout: compact 2-col grid for 2+ people, 4:3 framing so portrait/landscape cams stay natural */
+    @media (max-width: 640px) {
+      .room-lobby-shell {
+        padding-bottom: 120px;
+      }
+      .room-board-wrap {
+        padding: 10px !important;
+        border-radius: 16px !important;
+      }
+      .room-slots-grid[data-count="1"] {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .room-slots-grid[data-count="1"] .room-slot-card.occupied {
+        aspect-ratio: 4 / 3 !important;
+        min-height: 210px !important;
+        max-height: 44vh !important;
+      }
+      .room-slots-grid[data-count="2"],
+      .room-slots-grid.is-multi-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .room-slots-grid[data-count="2"] .room-slot-card.occupied,
+      .room-slots-grid.is-multi-row .room-slot-card.occupied {
+        aspect-ratio: 3 / 4 !important;
+        min-height: 170px !important;
+        max-height: 38vh !important;
+        border-radius: 14px !important;
+        padding: 10px 8px !important;
+        gap: 6px !important;
+      }
+      .room-slot-card .room-slot-avatar {
+        width: 44px !important;
+        height: 44px !important;
+        font-size: 18px !important;
+      }
+      .room-slot-card.has-video .room-member-meta {
+        left: 6px !important;
+        bottom: 6px !important;
+        padding: 2px 7px !important;
+        max-width: calc(100% - 14px) !important;
+        font-size: 10px !important;
+      }
+      .room-slot-card.has-video .room-member-meta .text-sm {
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+      }
+      .room-slot-card.has-video .meet-speaking-label {
+        top: 6px !important;
+        right: 6px !important;
+        bottom: auto !important;
+        left: auto !important;
+        font-size: 9px !important;
+        padding: 2px 6px !important;
+      }
+      .room-slot-card .room-member-mic-dot {
+        width: 24px !important;
+        height: 24px !important;
+      }
+      /* Keep floating utility buttons compact & non-overlapping in lobby on mobile */
+      #extRoomDock {
+        left: 10px !important;
+        bottom: 126px !important;
+        gap: 4px !important;
+      }
+      .ext-dock-btn {
+        padding: 5px 9px !important;
+        font-size: 11px !important;
+        border-radius: 10px !important;
+      }
+    }
+    /* Crisp video framing with zero stretch / distortion */
+    .room-slot-card.occupied {
+      overflow: hidden !important;
+      contain: layout paint;
+    }
+    .room-slot-card.has-video {
+      padding: 0 !important;
+      background: #0f172a !important;
+    }
+    .room-video-feed {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      object-position: center 30% !important;
+      border-radius: inherit !important;
+      background: #0f172a !important;
+    }
+    .room-video-feed.fit-contain {
+      object-fit: contain !important;
+      object-position: center center !important;
+    }
+    .room-video-feed.is-local {
+      transform: scaleX(-1) !important;
+    }
+
+    /* ==== Crisp Chat Unread Notification Badge ==== */
+    .meet-call-dock .room-fab-chat {
+      position: relative !important;
+      overflow: visible !important;
+    }
+    .room-fab-chat-badge.hidden,
+    #roomChatUnreadBadge.hidden,
+    .room-chat-drawer.hidden,
+    .exam-drawer-panel.hidden,
+    .room-emoji-popover.hidden,
+    .room-privacy-badge.hidden,
+    .room-playing-badge.hidden,
+    .meet-call-dock.hidden,
+    #extHubModal.hidden,
+    #extWbModal.hidden {
+      display: none !important;
+    }
+    .meet-call-dock .room-fab-chat-badge,
+    #roomChatUnreadBadge {
+      position: absolute !important;
+      top: -6px !important;
+      right: -6px !important;
+      z-index: 12 !important;
+      min-width: 19px !important;
+      height: 19px !important;
+      padding: 0 5px !important;
+      border-radius: 9999px !important;
+      background: #f43f5e !important;
+      color: #ffffff !important;
+      font-size: 10px !important;
+      font-weight: 900 !important;
+      line-height: 1 !important;
+      display: inline-flex;
+      align-items: center !important;
+      justify-content: center !important;
+      border: 2px solid #0f172a !important;
+      box-shadow: 0 3px 10px rgba(244, 63, 94, 0.7) !important;
+      pointer-events: none !important;
+    }
+    @keyframes extChatBadgePop {
+      0% { transform: scale(0.5); }
+      60% { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+    .room-fab-chat-badge.is-pop {
+      animation: extChatBadgePop 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    @media (max-width: 640px) {
+      #extHubFab { left: 12px; bottom: 14px; padding: 9px 12px; font-size: 12px; }
+      #extRoomDock { left: 12px; bottom: 60px; }
+    }
+  </style>
+
+  <!-- Nút mở Tiện ích học tập nâng cao -->
+  <button id="extHubFab" type="button" style="position:fixed;left:16px;bottom:18px;z-index:9990;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;font-weight:800;font-size:13px;" title="Tiện ích ôn thi (Sổ tay lỗi sai, Flashcard, Sinh tồn, Audio, Pomodoro)">
+    <span>✨</span>
+    <span>Tiện ích</span>
+    <span id="extStreakPill" style="padding:2px 6px;border-radius:999px;font-size:10px;background:rgba(255,255,255,0.22);">0🔥</span>
+  </button>
+
+  <!-- Thanh nhanh khi đang ở trong Phòng học chung -->
+  <div id="extRoomDock">
+    <button id="extPomoQuickBtn" type="button" class="ext-dock-btn">⏱️ <span id="extPomoQuickTxt">Pomodoro</span></button>
+    <button id="extWbQuickBtn" type="button" class="ext-dock-btn">✏️ Bảng nháp</button>
+    <button id="extBuzzQuickBtn" type="button" class="ext-dock-btn">🔔 Giơ tay</button>
+    <button id="extRtcFixBtn" type="button" class="ext-dock-btn" title="Kết nối lại Mic/Cam nếu bị mất tiếng hoặc hình">🔄 <span id="extRtcFixTxt">Nối lại Mic/Cam</span></button>
+  </div>
+
+  <!-- Modal Tiện ích học tập -->
+  <div id="extHubModal" class="hidden fixed inset-0 z-[9995] flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden text-slate-900 dark:text-slate-100">
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h2 class="text-base font-extrabold">Tiện ích Ôn thi Lớp 12</h2>
+          <p id="extCountdownLine" class="text-[11px] text-slate-500 dark:text-slate-400">Đang tải streak &amp; đếm ngược...</p>
+        </div>
+        <button id="extHubCloseBtn" type="button" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <div class="flex items-center gap-1.5 px-4 py-2 overflow-x-auto border-b border-slate-100 dark:border-slate-800 text-xs font-bold">
+        <button type="button" data-ext-tab="mistakes" class="ext-tab-btn active shrink-0 px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-700">Sổ lỗi sai</button>
+        <button type="button" data-ext-tab="flashcard" class="ext-tab-btn shrink-0 px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-700">Flashcard</button>
+        <button type="button" data-ext-tab="survival" class="ext-tab-btn shrink-0 px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-700">Leo tháp 3 tim</button>
+        <button type="button" data-ext-tab="audio" class="ext-tab-btn shrink-0 px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-700">Nghe ôn tập</button>
+        <button type="button" data-ext-tab="room" class="ext-tab-btn shrink-0 px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-700">Phòng &amp; Pomodoro</button>
+        <button type="button" data-ext-tab="goal" class="ext-tab-btn shrink-0 px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-700">Mục tiêu &amp; AI</button>
+      </div>
+      <div id="extHubBody" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Modal Bảng nháp chung Mini -->
+  <div id="extWbModal" class="hidden fixed inset-0 z-[9996] flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3">
+    <div class="w-full max-w-xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden text-slate-900 dark:text-slate-100">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-800">
+        <div class="text-sm font-extrabold">Bảng nháp chung trực tiếp</div>
+        <button id="extWbCloseBtn" type="button" class="px-2 py-1 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 px-4 py-2 border-b border-slate-100 dark:border-slate-800 text-xs">
+        <label class="inline-flex items-center gap-1">Màu <input id="extWbColor" type="color" value="#2563eb" class="w-6 h-6 rounded border-0 cursor-pointer" /></label>
+        <label class="inline-flex items-center gap-1">Cỡ <input id="extWbSize" type="range" min="1" max="12" value="3" class="w-20" /></label>
+        <button id="extWbEraserBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold">Bút</button>
+        <button id="extWbClearBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-semibold ml-auto">Xóa bảng</button>
+      </div>
+      <div class="p-3">
+        <canvas id="extWbCanvas" width="540" height="320" class="w-full h-64 rounded-xl border border-slate-300 dark:border-slate-700"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script id="onthi12-ext-script">
+    (() => {
+      const LS_MISTAKES = 'onthi12_mistake_vault_v1';
+      const LS_STREAK = 'onthi12_streak_v1';
+      const LS_EXAM_DATE = 'onthi12_target_exam_date_v1';
+      const LS_SURV_BEST = 'onthi12_survival_best_v1';
+      const LS_SURV_STATS = 'onthi12_survival_stats_v1';
+      const LS_FLASH_DONE = 'onthi12_flash_done_v1';
+      const LS_FLASH_STAR = 'onthi12_flash_star_v1';
+      const LS_FLASH_XP = 'onthi12_flash_xp_v1';
+
+      let activeTab = 'mistakes';
+      let pomo = { running: false, mode: '25/5', phase: 'focus', remaining: 25 * 60, timerId: null };
+      let wbErasing = false;
+      let wbDrawing = false;
+      let wbLast = null;
+      let fcIndex = 0;
+      let fcFlipped = false;
+      let fcSource = 'mistakes';
+      let fcSubject = 'hoa-hoc';
+      let fcUnit = 'all';
+      let fcFilter = 'all';
+      let fcReverse = false;
+      let fcHintShown = false;
+      let fcQuizMode = false;
+      let fcQuizAnswered = null;
+      let fcQuizOpts = [];
+      let fcAutoPlay = false;
+      let fcAutoTimer = null;
+      let fcShuffleOrder = null;
+      let fcSoundOn = true;
+      let fcHistory = [];
+      let surv = {
+        active: false, over: false, lives: 3, floor: 1, best: 0, score: 0, combo: 0, maxCombo: 0,
+        diff: 'normal', subject: 'all', q: null, pool: [], cursor: 0, locked: false, feedback: '',
+        timeLeft: 15, maxTime: 15, timerId: null, frozen: false,
+        hiddenOpts: [], powers: { fifty: 1, freeze: 1, skip: 1 }, lastCorrectTxt: '',
+        shake: false
+      };
+      let audioState = { playing: false, idx: 0, pool: [], subject: 'hoa-hoc', timerId: null, phase: 'idle' };
+
+      const B = () => window.__ONTHI12_BRIDGE__ || null;
+      const esc = (s) => (B() ? B().escapeHtml(s) : String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])));
+      const fmt = (s) => (B() ? B().formatMathChem(s) : esc(s));
+      const toast = (m) => { try { B()?.showToast(m); } catch (_) {} };
+      const getJson = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (_) { return d; } };
+      const setJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+
+      function playChime(freq = 880, dur = 0.16) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AC();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.value = 0.08;
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + dur);
+          setTimeout(() => ctx.close().catch(() => {}), Math.round(dur * 1000) + 120);
+        } catch (_) {}
+      }
+
+      // ---- Streak & Countdown ----
+      function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function touchStreak() {
+        const cur = getJson(LS_STREAK, { count: 0, lastDay: '' });
+        const t = todayKey();
+        if (cur.lastDay === t) return cur;
+        const y = new Date(); y.setDate(y.getDate() - 1);
+        const yKey = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+        cur.count = (cur.lastDay === yKey) ? (Number(cur.count) || 0) + 1 : 1;
+        cur.lastDay = t;
+        setJson(LS_STREAK, cur);
+        updateHeaderPills();
+        return cur;
+      }
+      function getStreak() { return getJson(LS_STREAK, { count: 0, lastDay: '' }); }
+      function getTargetExamDate() { return localStorage.getItem(LS_EXAM_DATE) || '2026-12-28'; }
+      function updateHeaderPills() {
+        const s = getStreak();
+        const pill = document.getElementById('extStreakPill');
+        if (pill) pill.textContent = `${s.count || 0}🔥`;
+        const line = document.getElementById('extCountdownLine');
+        if (line) {
+          const td = new Date(getTargetExamDate() + 'T07:30:00');
+          const diffDays = Math.ceil((td.getTime() - Date.now()) / 86400000);
+          const dayTxt = Number.isFinite(diffDays)
+            ? (diffDays > 0 ? `Còn ${diffDays} ngày tới thi` : (diffDays === 0 ? 'Hôm nay là ngày thi!' : `Đã qua ${Math.abs(diffDays)} ngày`))
+            : 'Chưa đặt ngày thi';
+          line.textContent = `Chuỗi học: ${s.count || 0} ngày liên tiếp • ${dayTxt}`;
+        }
+      }
+
+      // ---- Mistake Vault ----
+      function getMistakes() { return getJson(LS_MISTAKES, []); }
+      function saveMistakes(list) { setJson(LS_MISTAKES, list.slice(0, 200)); }
+      function recordMistakes(subjectId, p1Details, snap) {
+        touchStreak();
+        if (!Array.isArray(p1Details) || !p1Details.length) return;
+        const vault = getMistakes();
+        const map = new Map(vault.map((m) => [m.id, m]));
+        let added = 0;
+        p1Details.forEach((d) => {
+          if (!d || d.isCorrect) return;
+          const q = (snap?.part1 || []).find((x) => x.id === d.id) || d;
+          if (!q || !Array.isArray(q.options) || q.options.length < 2) return;
+          const key = `${subjectId}::${String(q.question || '').slice(0, 120)}`;
+          map.set(key, {
+            id: key,
+            subjectId,
+            question: q.question || '',
+            options: q.options.slice(),
+            correctIndex: Number(q.correctIndex) || 0,
+            explanation: q.explanation || '',
+            topic: q.topic || '',
+            wrongCount: (map.get(key)?.wrongCount || 0) + 1,
+            updatedAt: Date.now()
+          });
+          added++;
+        });
+        const merged = Array.from(map.values()).sort((a, b) => b.updatedAt - a.updatedAt);
+        saveMistakes(merged);
+        if (added > 0) toast(`Đã lưu ${added} câu sai vào Sổ tay lỗi sai`);
+      }
+
+      // ---- Question Pool Helper ----
+      function buildP1Pool(subjectId) {
+        const b = B(); if (!b) return [];
+        const exams = b.getExams(subjectId) || [];
+        return exams.flatMap((ex) => (ex.part1 || []).map((q) => ({ ...q, subjectId })));
+      }
+      function getTheoryMap() {
+        return B()?.getTheoryFlashcards?.() || {};
+      }
+      function getTheorySubjectIds() {
+        const map = getTheoryMap();
+        return Object.keys(map).filter((sid) => Array.isArray(map[sid]) && map[sid].length > 0);
+      }
+      function getFlashRawPool() {
+        const map = getTheoryMap();
+        const ids = getTheorySubjectIds();
+        if (!ids.length) return [];
+        const sid = ids.includes(fcSubject) ? fcSubject : ids[0];
+        return map[sid] || [];
+      }
+      function getFlashUnits() {
+        const raw = getFlashRawPool();
+        return Array.from(new Set(raw.map((c) => String(c.unit || '').trim()).filter(Boolean)));
+      }
+      function getFlashPool() {
+        const raw = getFlashRawPool();
+        const doneIds = new Set(getJson(LS_FLASH_DONE, []));
+        const starIds = new Set(getJson(LS_FLASH_STAR, []));
+        let list = raw.filter((c) => {
+          if (fcUnit !== 'all' && String(c.unit || '').trim() !== fcUnit) return false;
+          if (fcFilter === 'todo' && doneIds.has(c.id)) return false;
+          if (fcFilter === 'done' && !doneIds.has(c.id)) return false;
+          if (fcFilter === 'star' && !starIds.has(c.id)) return false;
+          return true;
+        });
+        if (fcShuffleOrder && list.length) {
+          const idxMap = new Map(fcShuffleOrder.map((id, i) => [id, i]));
+          list = list.slice().sort((a, b) => (idxMap.get(a.id) ?? 99999) - (idxMap.get(b.id) ?? 99999));
+        }
+        return list;
+      }
+      function stopFcAuto() {
+        fcAutoPlay = false;
+        if (fcAutoTimer) { clearTimeout(fcAutoTimer); fcAutoTimer = null; }
+      }
+      function runFcAutoStep() {
+        if (!fcAutoPlay || activeTab !== 'flashcard' || fcQuizMode) { stopFcAuto(); return; }
+        const pool = getFlashPool();
+        if (!pool.length) { stopFcAuto(); return; }
+        const cur = pool[fcIndex % pool.length];
+        fcFlipped = false; fcHintShown = false; renderTab();
+        if (fcSubject === 'tieng-anh' && cur?.front) B()?.speakEnglish?.(cur.front, 1.0);
+        fcAutoTimer = setTimeout(() => {
+          if (!fcAutoPlay) return;
+          fcFlipped = true;
+          const inner = document.getElementById('extFcInner');
+          if (inner) inner.classList.add('is-flipped');
+          fcAutoTimer = setTimeout(() => {
+            if (!fcAutoPlay) return;
+            fcIndex = (fcIndex + 1) % pool.length;
+            runFcAutoStep();
+          }, 2200);
+        }, 2300);
+      }
+      function buildFcQuizOpts(cur, allCards) {
+        const distractors = allCards.filter((c) => c.id !== cur.id && c.back && c.back !== cur.back);
+        const picks = [];
+        const used = new Set([cur.back]);
+        for (let guard = 0; guard < 40 && picks.length < 3 && distractors.length; guard++) {
+          const r = distractors[Math.floor(Math.random() * distractors.length)];
+          if (!used.has(r.back)) { used.add(r.back); picks.push({ text: fcReverse ? r.front : r.back, ok: false }); }
+        }
+        const opts = [...picks, { text: fcReverse ? cur.front : cur.back, ok: true }];
+        for (let i = opts.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [opts[i], opts[j]] = [opts[j], opts[i]];
+        }
+        return opts;
+      }
+      function makeHintText(str) {
+        const clean = String(str || '').trim();
+        if (!clean) return '';
+        return clean.split(/\s+/).map((w) => w.length <= 2 ? w : (w[0] + '•'.repeat(Math.min(6, w.length - 1)))).join(' ');
+      }
+      function spawnXpPop(txt = '+10 XP') {
+        const stage = document.getElementById('extFcStage');
+        if (!stage) return;
+        const pop = document.createElement('div');
+        pop.className = 'ext-xp-pop';
+        pop.textContent = txt;
+        stage.appendChild(pop);
+        setTimeout(() => pop.remove(), 900);
+      }
+
+      // ---- Pomodoro (synced via room broadcast) ----
+      function fmtClock(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+      function syncPomoQuickBtn() {
+        const el = document.getElementById('extPomoQuickTxt');
+        if (!el) return;
+        el.textContent = pomo.running ? `${pomo.phase === 'focus' ? 'Học' : 'Nghỉ'} ${fmtClock(pomo.remaining)}` : 'Pomodoro';
+      }
+      function ensurePomoInterval() {
+        if (pomo.timerId) { clearInterval(pomo.timerId); pomo.timerId = null; }
+        if (!pomo.running) { syncPomoQuickBtn(); return; }
+        pomo.timerId = setInterval(() => {
+          if (!pomo.running) return;
+          pomo.remaining -= 1;
+          if (pomo.remaining <= 0) {
+            pomo.phase = pomo.phase === 'focus' ? 'break' : 'focus';
+            const focusMin = pomo.mode === '50/10' ? 50 : 25;
+            const breakMin = pomo.mode === '50/10' ? 10 : 5;
+            pomo.remaining = (pomo.phase === 'focus' ? focusMin : breakMin) * 60;
+            playChime(pomo.phase === 'focus' ? 880 : 660, 0.22);
+            toast(pomo.phase === 'focus' ? 'Pomodoro: Hết giờ nghỉ, quay lại tập trung!' : 'Pomodoro: Xong phiên học, nghỉ ngơi chút nhé!');
+          }
+          syncPomoQuickBtn();
+          const clk = document.getElementById('extPomoClock');
+          if (clk) clk.textContent = fmtClock(pomo.remaining);
+        }, 1000);
+        syncPomoQuickBtn();
+      }
+      function broadcastPomo() {
+        const b = B(); const st = b?.getState?.();
+        if (st?.studyRoomId) {
+          b.broadcastStudyEvent({
+            type: 'room_pomodoro',
+            roomId: st.studyRoomId,
+            running: pomo.running,
+            mode: pomo.mode,
+            phase: pomo.phase,
+            remaining: pomo.remaining,
+            sender: b.getRoomMe().name
+          });
+        }
+      }
+
+      // ---- Whiteboard (synced via room broadcast) ----
+      function wbDrawSegment(x0, y0, x1, y1, color, size, erase) {
+        const canvas = document.getElementById('extWbCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = Number(size) || 3;
+        if (erase) {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.strokeStyle = 'rgba(0,0,0,1)';
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = color || '#2563eb';
+        }
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+        ctx.restore();
+      }
+      function wbClearLocal() {
+        const canvas = document.getElementById('extWbCanvas');
+        if (!canvas) return;
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      }
+      function bindWhiteboard() {
+        const canvas = document.getElementById('extWbCanvas');
+        if (!canvas) return;
+        const pos = (ev) => {
+          const r = canvas.getBoundingClientRect();
+          const t = ev.touches ? ev.touches[0] : ev;
+          return { x: (t.clientX - r.left) * (canvas.width / r.width), y: (t.clientY - r.top) * (canvas.height / r.height) };
+        };
+        const start = (ev) => { ev.preventDefault(); wbDrawing = true; wbLast = pos(ev); };
+        const move = (ev) => {
+          if (!wbDrawing || !wbLast) return;
+          ev.preventDefault();
+          const p = pos(ev);
+          const color = document.getElementById('extWbColor')?.value || '#2563eb';
+          const size = Number(document.getElementById('extWbSize')?.value || 3);
+          wbDrawSegment(wbLast.x, wbLast.y, p.x, p.y, color, size, wbErasing);
+          const b = B(); const st = b?.getState?.();
+          if (st?.studyRoomId) {
+            b.broadcastStudyEvent({ type: 'room_wb_draw', roomId: st.studyRoomId, x0: wbLast.x, y0: wbLast.y, x1: p.x, y1: p.y, color, size, erase: wbErasing });
+          }
+          wbLast = p;
+        };
+        const end = () => { wbDrawing = false; wbLast = null; };
+        canvas.addEventListener('pointerdown', start);
+        canvas.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', end);
+        document.getElementById('extWbEraserBtn')?.addEventListener('click', (e) => {
+          wbErasing = !wbErasing;
+          e.currentTarget.textContent = wbErasing ? 'Tẩy' : 'Bút';
+        });
+        document.getElementById('extWbClearBtn')?.addEventListener('click', () => {
+          wbClearLocal();
+          const b = B(); const st = b?.getState?.();
+          if (st?.studyRoomId) b.broadcastStudyEvent({ type: 'room_wb_clear', roomId: st.studyRoomId });
+        });
+        document.getElementById('extWbCloseBtn')?.addEventListener('click', () => {
+          document.getElementById('extWbModal')?.classList.add('hidden');
+        });
+      }
+
+      // ---- Audio Mode ----
+      function stopAudioMode() {
+        audioState.playing = false;
+        audioState.phase = 'idle';
+        if (audioState.timerId) { clearTimeout(audioState.timerId); audioState.timerId = null; }
+        try { window.speechSynthesis?.cancel(); } catch (_) {}
+      }
+      function speakVi(text, onDone) {
+        if (!('speechSynthesis' in window)) { onDone && onDone(); return; }
+        try {
+          window.speechSynthesis.cancel();
+          const clean = String(text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          const u = new SpeechSynthesisUtterance(clean);
+          u.lang = audioState.subject === 'tieng-anh' ? 'en-US' : 'vi-VN';
+          u.rate = 1.0;
+          u.onend = () => onDone && onDone();
+          u.onerror = () => onDone && onDone();
+          window.speechSynthesis.speak(u);
+        } catch (_) { onDone && onDone(); }
+      }
+      function runAudioStep() {
+        if (!audioState.playing || !audioState.pool.length) return;
+        const q = audioState.pool[audioState.idx % audioState.pool.length];
+        audioState.phase = 'question';
+        renderTab();
+        const optsText = (q.options || []).map((o, i) => `${'ABCD'[i]}: ${o}`).join('. ');
+        speakVi(`Câu ${audioState.idx + 1}. ${q.question}. ${optsText}`, () => {
+          if (!audioState.playing) return;
+          audioState.phase = 'wait';
+          renderTab();
+          audioState.timerId = setTimeout(() => {
+            if (!audioState.playing) return;
+            audioState.phase = 'answer';
+            renderTab();
+            const ans = q.options?.[q.correctIndex] || '';
+            speakVi(`Đáp án đúng là ${'ABCD'[q.correctIndex] || ''}. ${ans}. ${q.explanation || ''}`, () => {
+              if (!audioState.playing) return;
+              audioState.idx = (audioState.idx + 1) % audioState.pool.length;
+              audioState.timerId = setTimeout(runAudioStep, 900);
+            });
+          }, 4000);
+        });
+      }
+
+      // ---- Survival / Tower Climb RPG Mode ----
+      function stopSurvTimer() {
+        if (surv.timerId) { clearInterval(surv.timerId); surv.timerId = null; }
+      }
+      function getSurvStats() {
+        return getJson(LS_SURV_STATS, { bestFloor: Number(localStorage.getItem(LS_SURV_BEST) || 0), bestScore: 0, bestCombo: 0, runs: 0 });
+      }
+      function saveSurvStats(st) {
+        localStorage.setItem(LS_SURV_BEST, String(st.bestFloor || 0));
+        setJson(LS_SURV_STATS, st);
+      }
+      function getSurvDiffTime(diff) {
+        return diff === 'hard' ? 8 : (diff === 'fast' ? 10 : 15);
+      }
+      function startSurvFloorTimer() {
+        stopSurvTimer();
+        if (!surv.active || surv.locked) return;
+        surv.frozen = false;
+        surv.timerId = setInterval(() => {
+          if (!surv.active || surv.locked || activeTab !== 'survival') return;
+          if (document.getElementById('extHubModal')?.classList.contains('hidden')) return;
+          surv.timeLeft = Math.max(0, surv.timeLeft - 0.25);
+          const bar = document.getElementById('extSurvTimerBar');
+          const txt = document.getElementById('extSurvTimerTxt');
+          const pct = Math.max(0, Math.min(100, (surv.timeLeft / Math.max(1, surv.maxTime)) * 100));
+          if (bar) {
+            bar.style.width = `${pct}%`;
+            bar.style.backgroundColor = pct > 50 ? '#10b981' : (pct > 25 ? '#f59e0b' : '#ef4444');
+          }
+          if (txt) txt.textContent = `${Math.ceil(surv.timeLeft)}s`;
+          if (surv.timeLeft <= 0) {
+            handleSurvAnswer(-1, true);
+          }
+        }, 250);
+      }
+      function startSurvival(subjectId, diff = 'normal') {
+        const b = B();
+        const subjects = (b?.getSubjects?.() || []).filter((s) => (b?.getExams?.(s.id) || []).length > 0);
+        const pool = (subjectId === 'all'
+          ? subjects.flatMap((s) => buildP1Pool(s.id))
+          : buildP1Pool(subjectId)
+        ).filter((q) => q && Array.isArray(q.options) && q.options.length >= 2);
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        const t = getSurvDiffTime(diff);
+        const st = getSurvStats();
+        surv = {
+          active: true, over: false, lives: 3, floor: 1,
+          best: st.bestFloor || 0, score: 0, combo: 0, maxCombo: 0,
+          diff, subject: subjectId, pool, cursor: 0, q: pool[0] || null,
+          locked: false, feedback: '',
+          timeLeft: t, maxTime: t, timerId: null, frozen: false,
+          hiddenOpts: [], powers: { fifty: 1, freeze: 1, skip: 1 },
+          lastCorrectTxt: '', shake: false
+        };
+        touchStreak();
+        renderTab();
+        startSurvFloorTimer();
+      }
+      function handleSurvAnswer(pickIdx, isTimeout = false) {
+        if (!surv.active || surv.locked || !surv.q) return;
+        stopSurvTimer();
+        surv.locked = true;
+        const isBoss = surv.floor % 5 === 0;
+        const isOk = !isTimeout && pickIdx === surv.q.correctIndex;
+        const correctLetter = 'ABCD'[surv.q.correctIndex] || '?';
+        const correctTxt = `${correctLetter}. ${surv.q.options?.[surv.q.correctIndex] || ''}`;
+        surv.lastCorrectTxt = correctTxt;
+        if (isOk) {
+          surv.combo += 1;
+          if (surv.combo > surv.maxCombo) surv.maxCombo = surv.combo;
+          const mult = Math.min(4, 1 + Math.floor(surv.combo / 3));
+          const timeBonus = Math.round(surv.timeLeft * 2);
+          const gained = (isBoss ? 50 : 20) * mult + timeBonus;
+          surv.score += gained;
+          let bonusMsg = '';
+          if (isBoss) {
+            if (surv.lives < 3) { surv.lives += 1; bonusMsg = ' • +1❤️ Hồi tim!'; }
+            else { surv.powers.fifty += 1; bonusMsg = ' • +1 trợ giúp 50/50!'; }
+          }
+          surv.feedback = `✓ +${gained} điểm (x${mult})${bonusMsg}`;
+          surv.floor += 1;
+          surv.shake = false;
+          playChime(isBoss ? 1040 : 920, 0.14);
+        } else {
+          surv.combo = 0;
+          surv.lives -= 1;
+          surv.shake = true;
+          surv.feedback = isTimeout ? `⏰ Hết giờ! Đáp án: ${correctLetter}` : `✕ Sai rồi! Đáp án: ${correctLetter}`;
+          playChime(260, 0.24);
+        }
+        const st = getSurvStats();
+        st.bestFloor = Math.max(st.bestFloor || 0, surv.floor);
+        st.bestScore = Math.max(st.bestScore || 0, surv.score);
+        st.bestCombo = Math.max(st.bestCombo || 0, surv.maxCombo);
+        surv.best = st.bestFloor;
+        saveSurvStats(st);
+        renderTab();
+        setTimeout(() => {
+          surv.shake = false;
+          if (surv.lives <= 0) {
+            surv.active = false;
+            surv.over = true;
+            st.runs = (st.runs || 0) + 1;
+            saveSurvStats(st);
+            renderTab();
+            return;
+          }
+          surv.cursor = (surv.cursor + 1) % Math.max(1, surv.pool.length);
+          surv.q = surv.pool[surv.cursor] || null;
+          surv.hiddenOpts = [];
+          surv.locked = false;
+          surv.feedback = '';
+          surv.maxTime = getSurvDiffTime(surv.diff);
+          surv.timeLeft = surv.maxTime;
+          renderTab();
+          startSurvFloorTimer();
+        }, 950);
+      }
+
+      // ---- Quick AI Ask ----
+      async function askGeminiQuick(questionText) {
+        const b = B();
+        const key = b?.getEffectiveGeminiKey?.();
+        if (!key) return 'Chưa cấu hình Gemini API Key trong bảng Admin nên chưa gọi được AI trực tiếp.';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Bạn là gia sư ôn thi lớp 12 tại Việt Nam. Giải thích ngắn gọn, dễ hiểu, có mẹo nhớ nhanh cho câu hỏi sau:\n${questionText}` }] }]
+          })
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text || 'AI chưa trả về nội dung.';
+      }
+
+      // ---- Render Active Tab ----
+      function renderTab() {
+        updateHeaderPills();
+        document.querySelectorAll('[data-ext-tab]').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-ext-tab') === activeTab);
+        });
+        const body = document.getElementById('extHubBody');
+        if (!body) return;
+        const allSubjects = B()?.getSubjects?.() || [];
+        const subjects = allSubjects.filter((s) => {
+          const ex = B()?.getExams?.(s.id) || [];
+          return ex.length > 0;
+        });
+        const activeSubjList = subjects.length ? subjects : allSubjects;
+        if (!activeSubjList.some((s) => s.id === fcSubject) && activeSubjList[0]) fcSubject = activeSubjList[0].id;
+        if (!activeSubjList.some((s) => s.id === audioState.subject) && activeSubjList[0]) audioState.subject = activeSubjList[0].id;
+        const subjOpts = (cur) => activeSubjList.map((s) => `<option value="${esc(s.id)}" ${s.id === cur ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+
+        if (activeTab === 'mistakes') {
+          const list = getMistakes();
+          body.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-bold">Đã lưu <span class="text-rose-600">${list.length}</span> câu trả lời sai</div>
+              <div class="flex flex-wrap gap-2">
+                <button id="extStartRevengeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold disabled:opacity-40" ${list.length ? '' : 'disabled'}>🔥 Tạo Đề Phục Thù</button>
+                <button id="extShareDeckBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold disabled:opacity-40" ${list.length ? '' : 'disabled'}>Copy mã chia sẻ</button>
+                <button id="extClearMistakesBtn" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">Xóa hết</button>
+              </div>
+            </div>
+            ${list.length === 0 ? `<div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-sm text-slate-500">Chưa có câu sai nào. Khi bạn nộp bài thi tính giờ, câu sai sẽ tự động được lưu vào đây để ôn lại!</div>` :
+              `<div class="space-y-2 max-h-[52vh] overflow-y-auto">${list.slice(0, 40).map((m, i) => `
+                <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 text-xs space-y-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="font-bold text-slate-800 dark:text-slate-100">${fmt(m.question)}</div>
+                    <button type="button" data-ext-del-mistake="${i}" class="shrink-0 text-slate-400 hover:text-rose-500 font-bold">✕</button>
+                  </div>
+                  <div class="text-emerald-700 dark:text-emerald-400 font-semibold">Đáp án đúng: ${'ABCD'[m.correctIndex] || '?'}. ${fmt(m.options?.[m.correctIndex] || '')}</div>
+                  ${m.explanation ? `<div class="text-slate-500 dark:text-slate-400">${fmt(m.explanation)}</div>` : ''}
+                </div>`).join('')}</div>`}`;
+          document.getElementById('extStartRevengeBtn')?.addEventListener('click', () => {
+            const pick = getMistakes().slice(0, 20).map((m, i) => ({
+              id: `rev_${i}_${Date.now()}`,
+              question: m.question, options: m.options, correctIndex: m.correctIndex, explanation: m.explanation
+            }));
+            document.getElementById('extHubModal')?.classList.add('hidden');
+            B()?.startCustomExam(pick[0]?.subjectId || 'hoa-hoc', `Đề Phục Thù (${pick.length} câu hay sai)`, pick, Math.max(10, pick.length));
+          });
+          document.getElementById('extShareDeckBtn')?.addEventListener('click', async () => {
+            const compact = JSON.stringify(getMistakes().slice(0, 15).map((m) => [m.subjectId, m.question, m.options, m.correctIndex]));
+            const code = btoa(unescape(encodeURIComponent(compact)));
+            try { await navigator.clipboard.writeText(code); toast('Đã copy mã chia sẻ Đề Phục Thù!'); } catch (_) { toast('Trình duyệt chặn copy tự động.'); }
+          });
+          document.getElementById('extClearMistakesBtn')?.addEventListener('click', () => { saveMistakes([]); renderTab(); toast('Đã dọn sạch Sổ tay lỗi sai'); });
+          body.querySelectorAll('[data-ext-del-mistake]').forEach((btn) => btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-ext-del-mistake'));
+            const arr = getMistakes(); arr.splice(idx, 1); saveMistakes(arr); renderTab();
+          }));
+        } else if (activeTab === 'flashcard') {
+          const theoryIds = getTheorySubjectIds();
+          if (theoryIds.length && !theoryIds.includes(fcSubject)) fcSubject = theoryIds[0];
+          const rawPool = getFlashRawPool();
+          const units = getFlashUnits();
+          if (fcUnit !== 'all' && !units.includes(fcUnit)) fcUnit = 'all';
+          const pool = getFlashPool();
+          const doneIds = new Set(getJson(LS_FLASH_DONE, []));
+          const starIds = new Set(getJson(LS_FLASH_STAR, []));
+          const xp = Number(localStorage.getItem(LS_FLASH_XP) || 0);
+          const rawDoneCount = rawPool.filter((c) => doneIds.has(c.id)).length;
+          const pct = rawPool.length ? Math.round((rawDoneCount / rawPool.length) * 100) : 0;
+          const cur = pool.length ? pool[fcIndex % pool.length] : null;
+          const isStar = cur ? starIds.has(cur.id) : false;
+          const frontMain = cur ? (fcReverse ? (cur.back || '') : (cur.front || '')) : '';
+          const backMain = cur ? (fcReverse ? (cur.front || '') : (cur.back || '')) : '';
+          if (cur && fcQuizMode && (!fcQuizOpts.length || fcQuizOpts._cardId !== cur.id || fcQuizOpts._rev !== fcReverse)) {
+            fcQuizOpts = buildFcQuizOpts(cur, rawPool);
+            fcQuizOpts._cardId = cur.id;
+            fcQuizOpts._rev = fcReverse;
+            fcQuizAnswered = null;
+          }
+
+          const theorySubjOpts = theoryIds.map((sid) => {
+            const info = allSubjects.find((s) => s.id === sid);
+            const count = (getTheoryMap()[sid] || []).length;
+            return `<option value="${esc(sid)}" ${sid === fcSubject ? 'selected' : ''}>${esc(info ? info.name : sid)} (${count})</option>`;
+          }).join('');
+          const unitOpts = `<option value="all" ${fcUnit === 'all' ? 'selected' : ''}>Tất cả Unit</option>` + units.map((u) => `<option value="${esc(u)}" ${fcUnit === u ? 'selected' : ''}>${esc(u)}</option>`).join('');
+
+          body.innerHTML = `
+            <div class="space-y-2.5">
+              <!-- Thanh tiến độ & XP -->
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 px-3 py-2 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold">
+                  <span class="text-emerald-700 dark:text-emerald-300">Tiến độ: ${rawDoneCount}/${rawPool.length} thẻ (${pct}%)</span>
+                  <span class="text-indigo-600 dark:text-indigo-300">⭐ ${starIds.size} đánh dấu • ⚡ ${xp} XP</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="ext-fc-progress-fill h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-indigo-500" style="width:${pct}%"></div>
+                </div>
+              </div>
+
+              <!-- Hàng lọc môn / Unit / Trạng thái -->
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                ${theoryIds.length ? `<select id="extFcSubj" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 font-bold">${theorySubjOpts}</select>` : ''}
+                ${units.length ? `<select id="extFcUnit" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 font-bold">${unitOpts}</select>` : ''}
+                <select id="extFcFilter" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 font-bold">
+                  <option value="all" ${fcFilter === 'all' ? 'selected' : ''}>Tất cả (${rawPool.length})</option>
+                  <option value="todo" ${fcFilter === 'todo' ? 'selected' : ''}>Chưa thuộc</option>
+                  <option value="star" ${fcFilter === 'star' ? 'selected' : ''}>Đánh dấu ⭐ (${starIds.size})</option>
+                  <option value="done" ${fcFilter === 'done' ? 'selected' : ''}>Đã thuộc (${rawDoneCount})</option>
+                </select>
+                <button id="extFcSoundBtn" type="button" class="ext-fc-chip ml-auto ${fcSoundOn ? 'is-on' : ''}" title="Bật/tắt âm hiệu">${fcSoundOn ? '🔔' : '🔕'}</button>
+              </div>
+
+              <!-- Thanh nút chức năng sáng tạo -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="extFcShuffleBtn" type="button" class="ext-fc-chip" title="Trộn ngẫu nhiên">🔀 Trộn</button>
+                <button id="extFcReverseBtn" type="button" class="ext-fc-chip ${fcReverse ? 'is-on' : ''}" title="Đảo mặt Anh ↔ Việt">⇄ ${fcReverse ? 'Việt→Anh' : 'Anh→Việt'}</button>
+                <button id="extFcHintBtn" type="button" class="ext-fc-chip ${fcHintShown ? 'is-on' : ''}" title="Gợi ý chữ cái đầu (phím H)">💡 Gợi ý</button>
+                <button id="extFcQuizBtn" type="button" class="ext-fc-chip ${fcQuizMode ? 'is-on' : ''}" title="Chuyển chế độ Đố nhanh 4 đáp án">🎯 ${fcQuizMode ? 'Thoát đố' : 'Đố nhanh'}</button>
+                <button id="extFcAutoBtn" type="button" class="ext-fc-chip ${fcAutoPlay ? 'is-on' : ''}" title="Tự phát & lật thẻ rảnh tay">${fcAutoPlay ? '⏸ Dừng tự chạy' : '▶ Tự chạy'}</button>
+                <button id="extFcResetBtn" type="button" class="ext-fc-chip" title="Đặt lại tiến độ đã thuộc">↻ Reset</button>
+              </div>
+
+              ${!cur ? `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500">Không có thẻ nào khớp bộ lọc hiện tại.</div>` : fcQuizMode ? `
+                <!-- Chế độ Đố nhanh 4 đáp án -->
+                <div class="ext-fc-enter rounded-2xl border-2 border-indigo-300 dark:border-indigo-700 bg-gradient-to-br from-indigo-50/80 to-sky-50/70 dark:from-indigo-950/40 dark:to-slate-900 p-4 space-y-3">
+                  <div class="flex items-center justify-between text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+                    <span>🎯 ĐỐ NHANH • ${esc(cur.unit || 'Ôn lý thuyết')} (${(fcIndex % pool.length) + 1}/${pool.length})</span>
+                    <button id="extFcStarBtn" type="button" class="ext-fc-chip is-star ${isStar ? 'is-on' : ''}">⭐</button>
+                  </div>
+                  <div class="text-center py-2 text-xl sm:text-2xl font-extrabold">${fmt(frontMain)} ${!fcReverse && cur.pos ? `<span class="text-sm font-semibold text-slate-500">(${esc(cur.pos)})</span>` : ''}</div>
+                  ${fcSubject === 'tieng-anh' && !fcReverse ? `<div class="text-center"><button id="extFcSpeakBtn" type="button" class="ext-fc-chip">🔊 Nghe</button></div>` : ''}
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${fcQuizOpts.map((opt, idx) => {
+                      const cls = fcQuizAnswered === null
+                        ? 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-indigo-500'
+                        : opt.ok
+                          ? 'border-emerald-500 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-900 dark:text-emerald-100'
+                          : (fcQuizAnswered === idx ? 'border-rose-500 bg-rose-100 dark:bg-rose-900/50 text-rose-900 dark:text-rose-100' : 'border-slate-200 dark:border-slate-700 opacity-55');
+                      return `<button type="button" data-ext-fc-quiz="${idx}" class="text-left px-3 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-bold transition ${cls}">${'ABCD'[idx]}. ${fmt(opt.text)}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : `
+                <!-- Thẻ Flashcard 3D lật mượt -->
+                <div id="extFcStage" class="ext-fc-stage ext-fc-enter">
+                  <div id="extFcSwipeLeftBadge" class="ext-fc-badge-swipe left">ÔN LẠI ↩</div>
+                  <div id="extFcSwipeRightBadge" class="ext-fc-badge-swipe right">ĐÃ THUỘC ✓</div>
+                  <div id="extFcInner" class="ext-fc-inner ${fcFlipped ? 'is-flipped' : ''}">
+                    <div class="ext-fc-face ext-fc-front">
+                      <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">${esc(cur.unit ? cur.unit + ' • ' : '')}Thẻ ${(fcIndex % pool.length) + 1}/${pool.length}</div>
+                      <div class="text-2xl sm:text-3xl font-black leading-tight">${fmt(frontMain)}</div>
+                      ${!fcReverse && cur.pos ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-200/70 dark:bg-emerald-900/70 text-emerald-900 dark:text-emerald-200">${esc(cur.pos)}</span>` : ''}
+                      ${fcHintShown ? `<div class="mt-1 px-3 py-1 rounded-lg bg-amber-100/90 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-xs font-mono font-bold text-amber-900 dark:text-amber-200">Gợi ý: ${esc(makeHintText(backMain))}</div>` : `<div class="text-[11px] text-slate-500 dark:text-slate-400">Chạm để lật 3D • Vuốt trái/phải</div>`}
+                      ${fcSubject === 'tieng-anh' && !fcReverse ? `
+                        <div class="flex items-center gap-1.5 mt-1">
+                          <button id="extFcSpeakBtn" type="button" class="ext-fc-chip">🔊 Nghe</button>
+                          <button id="extFcSlowBtn" type="button" class="ext-fc-chip">🐢 Chậm</button>
+                        </div>` : ''}
+                    </div>
+                    <div class="ext-fc-face ext-fc-back">
+                      <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">${fcReverse ? 'Từ tiếng Anh' : 'Nghĩa tiếng Việt'}</div>
+                      <div class="text-2xl sm:text-3xl font-black leading-tight">${fmt(backMain)}</div>
+                      ${fcReverse && cur.pos ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-200/70 dark:bg-indigo-900/70 text-indigo-900 dark:text-indigo-200">${esc(cur.pos)}</span>` : ''}
+                      <div class="text-xs text-slate-500 dark:text-slate-400">Mặt trước: <strong>${esc(frontMain)}</strong></div>
+                      ${fcSubject === 'tieng-anh' && fcReverse ? `
+                        <div class="flex items-center gap-1.5 mt-1">
+                          <button id="extFcSpeakBackBtn" type="button" class="ext-fc-chip">🔊 Nghe từ</button>
+                        </div>` : ''}
+                    </div>
+                  </div>
+                </div>
+              `}
+
+              ${cur ? `
+                <!-- Thanh nút điều khiển chính dưới thẻ -->
+                <div class="grid grid-cols-4 gap-2">
+                  <button id="extFcUndoBtn" type="button" class="py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-extrabold text-xs disabled:opacity-40" ${fcHistory.length ? '' : 'disabled'} title="Quay lại thẻ trước (phím Z)">↩ Lùi</button>
+                  <button id="extFcSkipBtn" type="button" class="py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 font-extrabold text-xs" title="Ôn lại sau (phím ←)">⏳ Ôn lại</button>
+                  <button id="extFcStarBtn" type="button" class="py-2.5 rounded-xl border font-extrabold text-xs ${isStar ? 'border-amber-400 bg-amber-400 text-slate-950' : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800'}" title="Đánh dấu sao khó (phím S)">${isStar ? '★ Đã lưu' : '☆ Sao'}</button>
+                  <button id="extFcKnowBtn" type="button" class="py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white font-extrabold text-xs shadow-sm" title="Đã thuộc (phím →)">✓ Thuộc</button>
+                </div>
+                <div class="hidden sm:block text-center text-[10px] text-slate-400">Phím tắt: Space lật • ← ôn lại • → đã thuộc • H gợi ý • S đánh dấu sao • Z quay lại</div>
+              ` : ''}
+            </div>`;
+
+          const goCard = (delta, markKnow = false) => {
+            if (!pool.length) return;
+            fcHistory.push(fcIndex);
+            if (fcHistory.length > 30) fcHistory.shift();
+            if (markKnow && cur?.id) {
+              const wasDone = doneIds.has(cur.id);
+              doneIds.add(cur.id);
+              setJson(LS_FLASH_DONE, Array.from(doneIds).slice(-500));
+              if (!wasDone) {
+                localStorage.setItem(LS_FLASH_XP, String(xp + 10));
+                spawnXpPop('+10 XP');
+              }
+              if (fcSoundOn) playChime(920, 0.11);
+              touchStreak();
+            } else if (delta > 0 && fcSoundOn) {
+              playChime(520, 0.08);
+            }
+            fcIndex = (fcIndex + delta + pool.length) % pool.length;
+            fcFlipped = false; fcHintShown = false; fcQuizAnswered = null; fcQuizOpts = [];
+            setTimeout(() => renderTab(), markKnow ? 180 : 60);
+          };
+
+          document.getElementById('extFcSubj')?.addEventListener('change', (e) => { stopFcAuto(); fcSubject = e.target.value; fcUnit = 'all'; fcShuffleOrder = null; fcIndex = 0; fcFlipped = false; fcHintShown = false; renderTab(); });
+          document.getElementById('extFcUnit')?.addEventListener('change', (e) => { stopFcAuto(); fcUnit = e.target.value; fcIndex = 0; fcFlipped = false; fcHintShown = false; renderTab(); });
+          document.getElementById('extFcFilter')?.addEventListener('change', (e) => { stopFcAuto(); fcFilter = e.target.value; fcIndex = 0; fcFlipped = false; fcHintShown = false; renderTab(); });
+          document.getElementById('extFcSoundBtn')?.addEventListener('click', () => { fcSoundOn = !fcSoundOn; renderTab(); });
+          document.getElementById('extFcShuffleBtn')?.addEventListener('click', () => {
+            const ids = rawPool.map((c) => c.id);
+            for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+            fcShuffleOrder = ids; fcIndex = 0; fcFlipped = false; fcHintShown = false;
+            toast('Đã trộn ngẫu nhiên bộ thẻ!');
+            renderTab();
+          });
+          document.getElementById('extFcReverseBtn')?.addEventListener('click', () => { fcReverse = !fcReverse; fcFlipped = false; fcHintShown = false; fcQuizOpts = []; renderTab(); });
+          document.getElementById('extFcHintBtn')?.addEventListener('click', () => { fcHintShown = !fcHintShown; renderTab(); });
+          document.getElementById('extFcQuizBtn')?.addEventListener('click', () => { stopFcAuto(); fcQuizMode = !fcQuizMode; fcQuizOpts = []; fcQuizAnswered = null; renderTab(); });
+          document.getElementById('extFcAutoBtn')?.addEventListener('click', () => {
+            if (fcAutoPlay) { stopFcAuto(); renderTab(); }
+            else { fcQuizMode = false; fcAutoPlay = true; runFcAutoStep(); }
+          });
+          document.getElementById('extFcResetBtn')?.addEventListener('click', () => {
+            const rawSet = new Set(rawPool.map((c) => c.id));
+            const remain = Array.from(doneIds).filter((id) => !rawSet.has(id));
+            setJson(LS_FLASH_DONE, remain);
+            fcIndex = 0; fcFlipped = false; toast('Đã reset tiến độ đã thuộc!'); renderTab();
+          });
+          document.getElementById('extFcSpeakBtn')?.addEventListener('click', (e) => { e.stopPropagation(); if (cur?.front) B()?.speakEnglish?.(cur.front, 1.0); });
+          document.getElementById('extFcSlowBtn')?.addEventListener('click', (e) => { e.stopPropagation(); if (cur?.front) B()?.speakEnglish?.(cur.front, 0.7); });
+          document.getElementById('extFcSpeakBackBtn')?.addEventListener('click', (e) => { e.stopPropagation(); if (cur?.front) B()?.speakEnglish?.(cur.front, 1.0); });
+          document.getElementById('extFcStarBtn')?.addEventListener('click', () => {
+            if (!cur?.id) return;
+            if (starIds.has(cur.id)) starIds.delete(cur.id); else starIds.add(cur.id);
+            setJson(LS_FLASH_STAR, Array.from(starIds));
+            renderTab();
+          });
+          document.getElementById('extFcUndoBtn')?.addEventListener('click', () => {
+            if (!fcHistory.length) return;
+            fcIndex = fcHistory.pop(); fcFlipped = false; fcHintShown = false; renderTab();
+          });
+          document.getElementById('extFcSkipBtn')?.addEventListener('click', () => goCard(1, false));
+          document.getElementById('extFcKnowBtn')?.addEventListener('click', () => goCard(1, true));
+
+          body.querySelectorAll('[data-ext-fc-quiz]').forEach((btn) => btn.addEventListener('click', () => {
+            if (fcQuizAnswered !== null) return;
+            const pick = Number(btn.getAttribute('data-ext-fc-quiz'));
+            fcQuizAnswered = pick;
+            const isOk = Boolean(fcQuizOpts[pick]?.ok);
+            if (isOk) {
+              if (cur?.id) { doneIds.add(cur.id); setJson(LS_FLASH_DONE, Array.from(doneIds).slice(-500)); }
+              localStorage.setItem(LS_FLASH_XP, String(xp + 15));
+              if (fcSoundOn) playChime(980, 0.14);
+              toast('Chính xác! +15 XP');
+              touchStreak();
+            } else {
+              if (fcSoundOn) playChime(280, 0.2);
+              toast('Chưa đúng, xem lại nhé!');
+            }
+            renderTab();
+            setTimeout(() => { fcIndex = (fcIndex + 1) % Math.max(1, pool.length); fcQuizOpts = []; fcQuizAnswered = null; if (activeTab === 'flashcard' && fcQuizMode) renderTab(); }, 950);
+          }));
+
+          const inner = document.getElementById('extFcInner');
+          const stage = document.getElementById('extFcStage');
+          const bLeft = document.getElementById('extFcSwipeLeftBadge');
+          const bRight = document.getElementById('extFcSwipeRightBadge');
+          if (inner && stage) {
+            let sx = 0, dx = 0, moved = false;
+            inner.addEventListener('click', (e) => {
+              if (moved) { moved = false; return; }
+              if (e.target.closest('button')) return;
+              fcFlipped = !fcFlipped;
+              inner.classList.toggle('is-flipped', fcFlipped);
+              if (fcSoundOn) playChime(fcFlipped ? 680 : 540, 0.05);
+            });
+            stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; dx = 0; moved = false; }, { passive: true });
+            stage.addEventListener('touchmove', (e) => {
+              dx = e.touches[0].clientX - sx;
+              if (Math.abs(dx) > 10) moved = true;
+              stage.style.transform = `translateX(${dx * 0.45}px) rotate(${dx * 0.03}deg)`;
+              if (bRight) bRight.style.opacity = String(Math.max(0, Math.min(1, dx / 70)));
+              if (bLeft) bLeft.style.opacity = String(Math.max(0, Math.min(1, -dx / 70)));
+            }, { passive: true });
+            stage.addEventListener('touchend', () => {
+              stage.style.transform = '';
+              if (bLeft) bLeft.style.opacity = '0';
+              if (bRight) bRight.style.opacity = '0';
+              if (Math.abs(dx) > 70) { goCard(1, dx > 0); }
+              dx = 0;
+            }, { passive: true });
+          }
+
+          window.__EXT_FC_KEY_HANDLER__ = (ev) => {
+            if (activeTab !== 'flashcard') return;
+            const modal = document.getElementById('extHubModal');
+            if (!modal || modal.classList.contains('hidden')) return;
+            if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+            const k = ev.key.toLowerCase();
+            if (k === ' ') { ev.preventDefault(); fcFlipped = !fcFlipped; const el = document.getElementById('extFcInner'); if (el) el.classList.toggle('is-flipped', fcFlipped); }
+            else if (k === 'arrowright') goCard(1, true);
+            else if (k === 'arrowleft') goCard(1, false);
+            else if (k === 'h') { fcHintShown = !fcHintShown; renderTab(); }
+            else if (k === 's') document.getElementById('extFcStarBtn')?.click();
+            else if (k === 'z') document.getElementById('extFcUndoBtn')?.click();
+          };
+        } else if (activeTab === 'survival') {
+          const st = getSurvStats();
+          const isBoss = surv.floor % 5 === 0;
+          const mult = Math.min(4, 1 + Math.floor(surv.combo / 3));
+          const pctTime = Math.max(0, Math.min(100, (surv.timeLeft / Math.max(1, surv.maxTime)) * 100));
+
+          if (!surv.active && surv.over) {
+            body.innerHTML = `
+              <div class="ext-fc-enter rounded-2xl border-2 border-rose-300 dark:border-rose-800 bg-gradient-to-br from-rose-50 to-amber-50 dark:from-rose-950/40 dark:to-slate-900 p-5 text-center space-y-3">
+                <div class="text-4xl">🏁</div>
+                <div class="text-xl font-black text-rose-700 dark:text-rose-300">Dừng chân ở Tầng ${surv.floor}</div>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                  <div class="rounded-xl bg-white/80 dark:bg-slate-800/80 p-2.5"><div class="text-slate-500">Điểm</div><div class="text-base font-black text-indigo-600">${surv.score}</div></div>
+                  <div class="rounded-xl bg-white/80 dark:bg-slate-800/80 p-2.5"><div class="text-slate-500">Combo max</div><div class="text-base font-black text-amber-600">x${surv.maxCombo}</div></div>
+                  <div class="rounded-xl bg-white/80 dark:bg-slate-800/80 p-2.5"><div class="text-slate-500">Kỷ lục</div><div class="text-base font-black text-emerald-600">Tầng ${st.bestFloor}</div></div>
+                </div>
+                ${surv.lastCorrectTxt ? `<div class="rounded-xl bg-white/80 dark:bg-slate-800/70 p-2.5 text-xs text-slate-700 dark:text-slate-200">Đáp án câu cuối: <strong>${fmt(surv.lastCorrectTxt)}</strong></div>` : ''}
+                <div class="flex flex-wrap justify-center gap-2 pt-1">
+                  <button id="extSurvRetryBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm">🔥 Leo lại ngay</button>
+                  <button id="extSurvMenuBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-bold text-sm">Đổi môn / độ khó</button>
+                </div>
+              </div>`;
+            document.getElementById('extSurvRetryBtn')?.addEventListener('click', () => startSurvival(surv.subject, surv.diff));
+            document.getElementById('extSurvMenuBtn')?.addEventListener('click', () => { surv.over = false; renderTab(); });
+          } else if (!surv.active) {
+            body.innerHTML = `
+              <div class="rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-gradient-to-br from-indigo-50 via-sky-50 to-amber-50 dark:from-indigo-950/40 dark:via-slate-900 dark:to-amber-950/20 p-5 space-y-4 text-center">
+                <div class="text-4xl">🏰</div>
+                <div>
+                  <div class="text-lg font-black">Leo tháp 3 tim — Phiên bản RPG</div>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Combo nhân điểm • Tầng Boss mỗi 5 tầng hồi tim • 3 kỹ năng trợ giúp</p>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                  <div class="rounded-xl bg-white/80 dark:bg-slate-800/80 p-2.5 border border-slate-200/70 dark:border-slate-700"><div class="text-slate-500">Tầng cao nhất</div><div class="text-base font-black text-emerald-600">${st.bestFloor}</div></div>
+                  <div class="rounded-xl bg-white/80 dark:bg-slate-800/80 p-2.5 border border-slate-200/70 dark:border-slate-700"><div class="text-slate-500">Điểm kỷ lục</div><div class="text-base font-black text-indigo-600">${st.bestScore}</div></div>
+                  <div class="rounded-xl bg-white/80 dark:bg-slate-800/80 p-2.5 border border-slate-200/70 dark:border-slate-700"><div class="text-slate-500">Combo max</div><div class="text-base font-black text-amber-600">x${st.bestCombo}</div></div>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+                  <select id="extSurvSubj" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-bold">
+                    <option value="all" ${surv.subject === 'all' ? 'selected' : ''}>Tổng hợp tất cả môn</option>
+                    ${subjOpts(surv.subject)}
+                  </select>
+                  <select id="extSurvDiff" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-bold">
+                    <option value="normal" ${surv.diff === 'normal' ? 'selected' : ''}>Thường (15s)</option>
+                    <option value="fast" ${surv.diff === 'fast' ? 'selected' : ''}>Nhanh (10s)</option>
+                    <option value="hard" ${surv.diff === 'hard' ? 'selected' : ''}>Khó (8s)</option>
+                  </select>
+                </div>
+                <button id="extSurvStartBtn" type="button" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 text-white font-black text-sm shadow-md">⚔️ Bắt đầu leo tháp</button>
+              </div>`;
+            document.getElementById('extSurvStartBtn')?.addEventListener('click', () => {
+              const sid = document.getElementById('extSurvSubj')?.value || 'all';
+              const diff = document.getElementById('extSurvDiff')?.value || 'normal';
+              startSurvival(sid, diff);
+            });
+          } else {
+            body.innerHTML = `
+              <div class="space-y-2.5">
+                <!-- Thanh trạng thái Tầng / Điểm / Combo / Tim -->
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+                  <span class="px-2.5 py-1 rounded-full ${isBoss ? 'bg-amber-500 text-slate-950' : 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300'}">${isBoss ? '👑 TẦNG BOSS ' : '🏰 Tầng '}${surv.floor}</span>
+                  <span class="text-slate-600 dark:text-slate-300">${surv.score}đ ${surv.combo >= 2 ? `<span class="text-amber-500">🔥x${mult}</span>` : ''}</span>
+                  <span>${'❤️'.repeat(Math.max(0, surv.lives))}${'🖤'.repeat(Math.max(0, 3 - surv.lives))}</span>
+                </div>
+
+                <!-- Thanh thời gian -->
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                    <div id="extSurvTimerBar" class="ext-surv-timer-fill h-full rounded-full" style="width:${pctTime}%;background:${pctTime > 50 ? '#10b981' : (pctTime > 25 ? '#f59e0b' : '#ef4444')}"></div>
+                  </div>
+                  <span id="extSurvTimerTxt" class="text-[11px] font-black tabular-nums w-8 text-right">${Math.ceil(surv.timeLeft)}s</span>
+                </div>
+
+                <!-- Hàng 3 kỹ năng trợ giúp -->
+                <div class="grid grid-cols-3 gap-2 text-[11px]">
+                  <button id="extSurvFiftyBtn" type="button" class="ext-fc-chip justify-center ${surv.powers.fifty > 0 ? '' : 'opacity-40'}" ${surv.powers.fifty > 0 && !surv.locked ? '' : 'disabled'}>✂️ 50/50 (${surv.powers.fifty})</button>
+                  <button id="extSurvFreezeBtn" type="button" class="ext-fc-chip justify-center ${surv.powers.freeze > 0 ? '' : 'opacity-40'}" ${surv.powers.freeze > 0 && !surv.locked ? '' : 'disabled'}>❄️ +10s (${surv.powers.freeze})</button>
+                  <button id="extSurvSkipBtn" type="button" class="ext-fc-chip justify-center ${surv.powers.skip > 0 ? '' : 'opacity-40'}" ${surv.powers.skip > 0 && !surv.locked ? '' : 'disabled'}>⏭ Đổi câu (${surv.powers.skip})</button>
+                </div>
+
+                <!-- Thẻ câu hỏi -->
+                <div class="rounded-2xl border-2 border-slate-200 dark:border-slate-700 p-4 space-y-3 ${isBoss ? 'ext-surv-boss' : ''} ${surv.shake ? 'ext-surv-shake' : ''}">
+                  <div class="text-sm font-bold leading-relaxed">${fmt(surv.q?.question || '')}</div>
+                  <div class="grid gap-2">${(surv.q?.options || []).map((o, idx) => {
+                    const hidden = surv.hiddenOpts.includes(idx);
+                    return `<button type="button" data-ext-surv-opt="${idx}" class="text-left px-3 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-xs sm:text-sm font-semibold transition ${hidden ? 'opacity-20 pointer-events-none line-through' : ''}">${'ABCD'[idx]}. ${fmt(o)}</button>`;
+                  }).join('')}</div>
+                  ${surv.feedback ? `<div class="text-xs font-extrabold ${surv.feedback.startsWith('✓') ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${esc(surv.feedback)}</div>` : ''}
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>Phím tắt: 1–4 hoặc A–D để chọn nhanh</span>
+                  <button id="extSurvQuitBtn" type="button" class="underline hover:text-rose-500 font-bold">Dừng lượt</button>
+                </div>
+              </div>`;
+
+            body.querySelectorAll('[data-ext-surv-opt]').forEach((btn) => btn.addEventListener('click', () => {
+              handleSurvAnswer(Number(btn.getAttribute('data-ext-surv-opt')), false);
+            }));
+            document.getElementById('extSurvFiftyBtn')?.addEventListener('click', () => {
+              if (surv.powers.fifty <= 0 || surv.locked || !surv.q) return;
+              surv.powers.fifty -= 1;
+              const wrong = (surv.q.options || []).map((_, i) => i).filter((i) => i !== surv.q.correctIndex);
+              for (let i = wrong.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [wrong[i], wrong[j]] = [wrong[j], wrong[i]]; }
+              surv.hiddenOpts = wrong.slice(0, 2);
+              playChime(740, 0.1);
+              renderTab();
+            });
+            document.getElementById('extSurvFreezeBtn')?.addEventListener('click', () => {
+              if (surv.powers.freeze <= 0 || surv.locked) return;
+              surv.powers.freeze -= 1;
+              surv.timeLeft += 10;
+              surv.maxTime = Math.max(surv.maxTime, surv.timeLeft);
+              playChime(1120, 0.12);
+              toast('❄️ Đã đóng băng & cộng thêm 10 giây!');
+              renderTab();
+            });
+            document.getElementById('extSurvSkipBtn')?.addEventListener('click', () => {
+              if (surv.powers.skip <= 0 || surv.locked) return;
+              surv.powers.skip -= 1;
+              surv.cursor = (surv.cursor + 1) % Math.max(1, surv.pool.length);
+              surv.q = surv.pool[surv.cursor] || null;
+              surv.hiddenOpts = [];
+              surv.maxTime = getSurvDiffTime(surv.diff);
+              surv.timeLeft = surv.maxTime;
+              playChime(600, 0.1);
+              renderTab();
+            });
+            document.getElementById('extSurvQuitBtn')?.addEventListener('click', () => {
+              stopSurvTimer(); surv.active = false; surv.over = true; renderTab();
+            });
+          }
+        } else if (activeTab === 'audio') {
+          const curQ = audioState.pool[audioState.idx % Math.max(1, audioState.pool.length)];
+          body.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <select id="extAudioSubj" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 font-semibold">${subjOpts(audioState.subject)}</select>
+              <button id="extAudioToggleBtn" type="button" class="px-4 py-1.5 rounded-xl ${audioState.playing ? 'bg-rose-600' : 'bg-emerald-600'} text-white font-extrabold">${audioState.playing ? '⏸ Tạm dừng' : '▶ Bắt đầu nghe'}</button>
+              <button id="extAudioNextBtn" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold">Câu tiếp ⏭</button>
+            </div>
+            <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 text-sm space-y-2">
+              <div class="text-xs font-bold text-indigo-600 dark:text-indigo-300">${audioState.phase === 'wait' ? 'Đang đếm 4 giây cho bạn tự nhẩm...' : (audioState.phase === 'answer' ? 'Đang đọc đáp án đúng' : (audioState.playing ? 'Đang đọc câu hỏi' : 'Sẵn sàng đọc câu hỏi bằng giọng nói'))}</div>
+              <div>${curQ ? fmt(curQ.question) : 'Bấm "Bắt đầu nghe" để nạp đề môn đã chọn.'}</div>
+              ${curQ && audioState.phase === 'answer' ? `<div class="text-emerald-600 font-bold">Đáp án: ${'ABCD'[curQ.correctIndex]}. ${fmt(curQ.options?.[curQ.correctIndex] || '')}</div>` : ''}
+            </div>`;
+          document.getElementById('extAudioSubj')?.addEventListener('change', (e) => { audioState.subject = e.target.value; audioState.pool = buildP1Pool(audioState.subject); audioState.idx = 0; renderTab(); });
+          document.getElementById('extAudioToggleBtn')?.addEventListener('click', () => {
+            if (audioState.playing) { stopAudioMode(); renderTab(); }
+            else {
+              if (!audioState.pool.length) audioState.pool = buildP1Pool(audioState.subject);
+              audioState.playing = true;
+              touchStreak();
+              runAudioStep();
+            }
+          });
+          document.getElementById('extAudioNextBtn')?.addEventListener('click', () => {
+            if (!audioState.pool.length) audioState.pool = buildP1Pool(audioState.subject);
+            audioState.idx = (audioState.idx + 1) % Math.max(1, audioState.pool.length);
+            if (audioState.playing) runAudioStep(); else renderTab();
+          });
+        } else if (activeTab === 'room') {
+          const inRoom = Boolean(B()?.getState?.()?.studyRoomId);
+          body.innerHTML = `
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 text-center">
+              <div class="text-xs font-bold uppercase text-slate-500">Pomodoro đồng bộ (${pomo.mode}) • ${pomo.phase === 'focus' ? 'Đang học' : 'Nghỉ giải lao'}</div>
+              <div id="extPomoClock" class="text-4xl font-extrabold tabular-nums tracking-wide">${fmtClock(pomo.remaining)}</div>
+              <div class="flex flex-wrap justify-center gap-2 text-xs">
+                <button id="extPomoStartBtn" type="button" class="px-4 py-2 rounded-xl ${pomo.running ? 'bg-amber-600' : 'bg-indigo-600'} text-white font-extrabold">${pomo.running ? 'Tạm dừng' : 'Bắt đầu'}</button>
+                <button id="extPomo25Btn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-bold">25/5</button>
+                <button id="extPomo50Btn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-bold">50/10</button>
+                <button id="extPomoResetBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-bold">Đặt lại</button>
+              </div>
+              <div class="flex flex-wrap justify-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+                <button id="extOpenWbFromTabBtn" type="button" class="px-3 py-2 rounded-xl bg-sky-600 text-white font-bold">✏️ Mở Bảng nháp chung</button>
+                <button id="extBuzzFromTabBtn" type="button" class="px-3 py-2 rounded-xl bg-yellow-500 text-slate-950 font-extrabold">🔔 Giơ tay / Bấm chuông</button>
+              </div>
+              ${inRoom ? '<div class="text-[11px] text-emerald-600 font-semibold">Đang đồng bộ trực tiếp trong phòng học!</div>' : '<div class="text-[11px] text-slate-500">Vào phòng học chung để đồng bộ Pomodoro, bảng nháp và chuông giơ tay với bạn bè.</div>'}
+            </div>`;
+          document.getElementById('extPomoStartBtn')?.addEventListener('click', () => { pomo.running = !pomo.running; ensurePomoInterval(); broadcastPomo(); renderTab(); });
+          document.getElementById('extPomo25Btn')?.addEventListener('click', () => { pomo.mode = '25/5'; pomo.phase = 'focus'; pomo.remaining = 25 * 60; pomo.running = false; ensurePomoInterval(); broadcastPomo(); renderTab(); });
+          document.getElementById('extPomo50Btn')?.addEventListener('click', () => { pomo.mode = '50/10'; pomo.phase = 'focus'; pomo.remaining = 50 * 60; pomo.running = false; ensurePomoInterval(); broadcastPomo(); renderTab(); });
+          document.getElementById('extPomoResetBtn')?.addEventListener('click', () => { pomo.phase = 'focus'; pomo.remaining = (pomo.mode === '50/10' ? 50 : 25) * 60; pomo.running = false; ensurePomoInterval(); broadcastPomo(); renderTab(); });
+          document.getElementById('extOpenWbFromTabBtn')?.addEventListener('click', () => { document.getElementById('extHubModal')?.classList.add('hidden'); document.getElementById('extWbModal')?.classList.remove('hidden'); });
+          document.getElementById('extBuzzFromTabBtn')?.addEventListener('click', triggerBuzz);
+        } else if (activeTab === 'goal') {
+          body.innerHTML = `
+            <div class="space-y-3">
+              <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2 text-xs">
+                <div class="font-extrabold text-sm">Đặt ngày thi mục tiêu</div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="extExamDateInput" type="date" value="${esc(getTargetExamDate())}" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 font-semibold" />
+                  <button id="extSaveDateBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">Lưu ngày thi</button>
+                </div>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2 text-xs">
+                <div class="font-extrabold text-sm">Hỏi nhanh Gia sư AI</div>
+                <textarea id="extAiAskInput" rows="3" placeholder="Dán câu hỏi hoặc hỏi mẹo nhớ nhanh (ví dụ: So sánh glucose và fructose)..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-2.5 outline-none"></textarea>
+                <button id="extAiAskBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Hỏi Gemini</button>
+                <div id="extAiAskOut" class="text-xs leading-relaxed whitespace-pre-wrap text-slate-700 dark:text-slate-200"></div>
+              </div>
+            </div>`;
+          document.getElementById('extSaveDateBtn')?.addEventListener('click', () => {
+            const val = document.getElementById('extExamDateInput')?.value;
+            if (val) { localStorage.setItem(LS_EXAM_DATE, val); updateHeaderPills(); toast('Đã lưu ngày thi mục tiêu!'); }
+          });
+          document.getElementById('extAiAskBtn')?.addEventListener('click', async () => {
+            const q = document.getElementById('extAiAskInput')?.value?.trim();
+            const out = document.getElementById('extAiAskOut');
+            if (!q || !out) return;
+            out.textContent = 'Đang hỏi AI...';
+            try { out.textContent = await askGeminiQuick(q); }
+            catch (err) { out.textContent = `Không gọi được AI (${err?.message || 'lỗi mạng'}).`; }
+          });
+        }
+      }
+
+      function triggerBuzz() {
+        const b = B(); const st = b?.getState?.(); const me = b?.getRoomMe?.();
+        playChime(1040, 0.14);
+        if (st?.studyRoomId && me) {
+          b.broadcastStudyEvent({ type: 'room_buzz', roomId: st.studyRoomId, memberId: me.id, name: me.name, ts: Date.now() });
+        }
+        highlightMemberCard(me?.id, `${me?.name || 'Bạn'} đã giơ tay / bấm chuông!`);
+      }
+      function highlightMemberCard(memberId, msg) {
+        if (msg) toast(msg);
+        if (!memberId) return;
+        const card = document.querySelector(`[data-room-member-id="${CSS.escape ? CSS.escape(memberId) : memberId}"]`);
+        if (card) {
+          card.classList.add('ext-buzz-glow');
+          setTimeout(() => card.classList.remove('ext-buzz-glow'), 3500);
+        }
+      }
+
+      function onRoomEvent(msg) {
+        if (!msg) return;
+        if (msg.type === 'room_pomodoro') {
+          pomo.mode = msg.mode || pomo.mode;
+          pomo.phase = msg.phase || pomo.phase;
+          pomo.remaining = Number(msg.remaining) || pomo.remaining;
+          pomo.running = Boolean(msg.running);
+          ensurePomoInterval();
+          toast(`${msg.sender || 'Phòng học'} đã cập nhật Pomodoro (${pomo.running ? 'Đang chạy' : 'Tạm dừng'})`);
+          if (!document.getElementById('extHubModal')?.classList.contains('hidden') && activeTab === 'room') renderTab();
+        } else if (msg.type === 'room_wb_draw') {
+          wbDrawSegment(msg.x0, msg.y0, msg.x1, msg.y1, msg.color, msg.size, msg.erase);
+        } else if (msg.type === 'room_wb_clear') {
+          wbClearLocal();
+        } else if (msg.type === 'room_buzz') {
+          playChime(1040, 0.14);
+          highlightMemberCard(msg.memberId, `🔔 ${msg.name || 'Thành viên'} vừa giơ tay / bấm chuông!`);
+        }
+      }
+
+      window.__ONTHI12_EXT__ = { onTimedSubmit: recordMistakes, onRoomEvent };
+
+      function initExt() {
+        const fab = document.getElementById('extHubFab');
+        if (fab && fab.parentElement !== document.body) {
+          document.body.appendChild(fab);
+        }
+        updateHeaderPills();
+        bindWhiteboard();
+        document.getElementById('extHubFab')?.addEventListener('click', () => {
+          document.getElementById('extHubModal')?.classList.remove('hidden');
+          renderTab();
+        });
+        document.getElementById('extHubCloseBtn')?.addEventListener('click', () => {
+          document.getElementById('extHubModal')?.classList.add('hidden');
+        });
+        document.getElementById('extHubModal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'extHubModal') document.getElementById('extHubModal')?.classList.add('hidden');
+        });
+        document.addEventListener('keydown', (ev) => {
+          try { window.__EXT_FC_KEY_HANDLER__?.(ev); } catch (_) {}
+          if (activeTab === 'survival' && surv.active && !surv.locked) {
+            const modal = document.getElementById('extHubModal');
+            if (!modal || modal.classList.contains('hidden')) return;
+            if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+            const k = ev.key.toLowerCase();
+            const map = { '1':0,'a':0,'2':1,'b':1,'3':2,'c':2,'4':3,'d':3 };
+            if (k in map && !surv.hiddenOpts.includes(map[k])) handleSurvAnswer(map[k], false);
+          }
+        });
+        document.querySelectorAll('[data-ext-tab]').forEach((btn) => btn.addEventListener('click', () => {
+          stopFcAuto();
+          const nextTab = btn.getAttribute('data-ext-tab') || 'mistakes';
+          if (nextTab !== 'survival') stopSurvTimer();
+          activeTab = nextTab;
+          if (activeTab === 'survival' && surv.active && !surv.locked) startSurvFloorTimer();
+          renderTab();
+        }));
+        document.getElementById('extPomoQuickBtn')?.addEventListener('click', () => {
+          activeTab = 'room';
+          document.getElementById('extHubModal')?.classList.remove('hidden');
+          renderTab();
+        });
+        document.getElementById('extWbQuickBtn')?.addEventListener('click', () => {
+          document.getElementById('extWbModal')?.classList.remove('hidden');
+        });
+        document.getElementById('extBuzzQuickBtn')?.addEventListener('click', triggerBuzz);
+        document.getElementById('extRtcFixBtn')?.addEventListener('click', () => {
+          B()?.reconnectRtc?.();
+        });
+        setInterval(() => {
+          const inLobby = B()?.getState?.()?.view === 'room-lobby';
+          document.getElementById('extRoomDock')?.classList.toggle('show', Boolean(inLobby));
+          if (inLobby) {
+            const st = B()?.getRtcStatus?.();
+            const txt = document.getElementById('extRtcFixTxt');
+            if (txt && st) {
+              if (st.peers === 0) txt.textContent = 'Chờ kết nối...';
+              else if (st.states.some((x) => x === 'connected' || x === 'completed')) txt.textContent = 'Mic/Cam OK ✓';
+              else if (st.states.some((x) => x === 'failed')) txt.textContent = 'Lỗi mạng — Bấm nối lại';
+              else txt.textContent = `Đang nối (${st.states[0] || '...'})`;
+            }
+          }
+        }, 600);
+      }
+
+      // Double-click / tap video card to toggle cover <-> contain framing
+      document.addEventListener('dblclick', (ev) => {
+        const card = ev.target?.closest?.('.room-slot-card.has-video');
+        if (!card) return;
+        const vid = card.querySelector('video.room-video-feed');
+        if (!vid) return;
+        const isContain = vid.classList.toggle('fit-contain');
+        toast(isContain ? 'Chế độ khung hình: Đầy đủ (không cắt)' : 'Chế độ khung hình: Lấp đầy khung');
+      });
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initExt);
+      else initExt();
+    })();
+  </script>
 </body>
 </html>
