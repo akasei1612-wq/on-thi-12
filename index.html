@@ -11387,8 +11387,10 @@
               if (item.hostingRoom && item.hostingRoom.roomId && item.hostingRoom.status !== 'closed') {
                 const nr = normalizeStudyRoom(item.hostingRoom);
                 if (nr) {
-                  rMap.set(nr.roomId, nr);
-                  saveLocalStudyRoom(nr);
+                  const prev = _sbRoomsMap.get(nr.roomId);
+                  const best = (prev && prev.status !== 'closed' && (Number(prev.updatedAt) || 0) > (Number(nr.updatedAt) || 0)) ? prev : nr;
+                  rMap.set(best.roomId, best);
+                  saveLocalStudyRoom(best);
                 }
               }
             });
@@ -11466,6 +11468,9 @@
             try {
               await ch.track({ id: me.id, name: me.name, joinedAt: Date.now() });
             } catch (_) {}
+            if (_roomCamOn) broadcastMyCamState();
+            if (_roomMicOn) broadcastMyMicState(true);
+            setTimeout(() => { try { pollRtcSignaling(); } catch (_) {} }, 250);
           }
         });
         _sbRoomChannel = ch;
@@ -11511,14 +11516,20 @@
         if (msg.type === 'room_state' && msg.room) {
           const nr = normalizeStudyRoom(msg.room);
           if (!nr) return;
+          const prevRoom = _sbRoomsMap.get(nr.roomId);
           if (nr.status === 'closed') {
             _sbRoomsMap.delete(nr.roomId);
-          } else {
+          } else if (!prevRoom || (Number(nr.updatedAt) || 0) >= (Number(prevRoom.updatedAt) || 0)) {
             _sbRoomsMap.set(nr.roomId, nr);
           }
           saveLocalStudyRoom(nr);
+          if (nr.hostId === me.id && nr.status !== 'closed') {
+            updateSupabaseHostPresence(nr);
+          }
+          if (!document.getElementById('studyRoomModal')?.classList.contains('hidden') && _studyRoomModalMode === 'join') {
+            loadAndRenderJoinRooms();
+          }
           if ((state.view === 'room-lobby' || state.view === 'room-exam') && state.studyRoomId === nr.roomId) {
-            saveLocalStudyRoom(nr);
             if (nr.status === 'closed' || nr.closedReason === 'host_offline') {
               if (nr.hostId !== me.id) handleHostOfflineExit();
               return;
@@ -11536,6 +11547,8 @@
               renderSilent();
               const newInput = document.getElementById('roomChatInput');
               if (newInput && draft) newInput.value = draft;
+              applyRoomCamVisuals();
+              applyRoomMicVisuals();
             }
           }
         } else if (msg.type === 'rooms_updated') {
@@ -22046,11 +22059,13 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           const fmtpIdx = lines.findIndex((l) => l.startsWith('a=fmtp:' + pt + ' '));
           const params = 'stereo=0;sprop-stereo=0;useinbandfec=1;usedtx=0;minptime=10;ptime=20;maxaveragebitrate=48000';
           if (fmtpIdx !== -1) {
-            let line = lines[fmtpIdx];
-            ['stereo', 'sprop-stereo', 'useinbandfec', 'usedtx', 'minptime', 'ptime', 'maxaveragebitrate'].forEach((k) => {
-              line = line.replace(new RegExp(';?\\s*' + k + '=[^;]+', 'gi'), '');
-            });
-            lines[fmtpIdx] = line.replace(/\s+$/, '') + ';' + params;
+            const prefix = 'a=fmtp:' + pt + ' ';
+            const rawParams = lines[fmtpIdx].slice(prefix.length).trim();
+            const overrideKeys = new Set(['stereo', 'sprop-stereo', 'useinbandfec', 'usedtx', 'minptime', 'ptime', 'maxaveragebitrate']);
+            const kept = rawParams
+              ? rawParams.split(';').map((p) => p.trim()).filter((p) => p && !overrideKeys.has(p.split('=')[0].trim().toLowerCase()))
+              : [];
+            lines[fmtpIdx] = prefix + [...kept, params].join(';');
           } else {
             const rtpmapIdx = lines.indexOf(opusLine);
             lines.splice(rtpmapIdx + 1, 0, 'a=fmtp:' + pt + ' ' + params);
@@ -22379,6 +22394,9 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         const now = Date.now();
         _studyCurrentRoom.hostLastSeen = now;
         _studyCurrentRoom.updatedAt = now;
+        if (isSupabaseReady()) {
+          updateSupabaseHostPresence(_studyCurrentRoom);
+        }
         // Cập nhật cục bộ giữ nguyên danh sách members mới nhất
         try {
           const localRoom = loadLocalStudyRooms().find((r) => r.roomId === _studyCurrentRoom.roomId);
@@ -24228,7 +24246,8 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
               }
             }
           }
-        } catch (_) {
+        } catch (err) {
+          console.warn('[WebRTC Poll]', err);
         } finally {
           _rtcSignalBusy = false;
         }
@@ -24528,6 +24547,8 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             renderSilent();
             const newInput = document.getElementById('roomChatInput');
             if (newInput && draft) newInput.value = draft;
+            applyRoomCamVisuals();
+            applyRoomMicVisuals();
           }
         }
       }
