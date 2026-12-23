@@ -11309,6 +11309,10 @@
           const entry = ensureRtcPeer(peerId);
           const desc = JSON.parse(msg.sdp);
           if (msg.kind === 'offer') {
+            if (entry.pc.connectionState === 'connected') return;
+            if (entry.pc.signalingState !== 'stable') {
+              try { await entry.pc.setLocalDescription({ type: 'rollback' }); } catch (_) {}
+            }
             await entry.pc.setRemoteDescription(new RTCSessionDescription(desc));
             const answer = await entry.pc.createAnswer();
             await entry.pc.setLocalDescription(answer);
@@ -11322,10 +11326,15 @@
               sdp: JSON.stringify(entry.pc.localDescription),
               updatedAt: Date.now()
             });
-          } else if (msg.kind === 'answer' && entry.pc.signalingState === 'have-local-offer') {
-            await entry.pc.setRemoteDescription(new RTCSessionDescription(desc));
+          } else if (msg.kind === 'answer') {
+            if (entry.pc.signalingState === 'have-local-offer') {
+              await entry.pc.setRemoteDescription(new RTCSessionDescription(desc));
+              entry.remoteAnswerTs = Date.now();
+            }
           }
-        } catch (_) {}
+        } catch (err) {
+          console.warn('[WebRTC Supabase]', err);
+        }
       }
 
       let _fbFetching = false;
@@ -23157,8 +23166,12 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             getRemoteAudioContainer().appendChild(audio);
             entry.audioEl = audio;
           }
+          entry.audioEl.muted = false;
+          entry.audioEl.volume = 1;
           entry.audioEl.srcObject = stream;
-          entry.audioEl.play().catch(() => {});
+          entry.audioEl.play().catch(() => {
+            showToast('Chạm nhẹ vào màn hình để bật âm thanh nghe mic từ phòng');
+          });
 
           try {
             if (!entry.ctx) {
@@ -23246,7 +23259,27 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
 
             if (me.id < peerId) {
               const entry = ensureRtcPeer(peerId);
-              if (entry.pc.signalingState === 'stable' && !entry.pc.remoteDescription && entry.remoteOfferTs === 0) {
+              const needsOffer = (
+                entry.pc.connectionState !== 'connected' &&
+                !entry.pc.remoteDescription &&
+                (entry.remoteOfferTs === 0 || (isSupabaseReady() && Date.now() - entry.remoteOfferTs > 6000))
+              );
+              if (needsOffer && (entry.pc.signalingState === 'stable' || entry.pc.signalingState === 'have-local-offer')) {
+                if (entry.pc.signalingState === 'have-local-offer' && entry.pc.localDescription) {
+                  if (isSupabaseReady()) {
+                    sendSupabaseEvent({
+                      type: 'rtc_signal',
+                      roomId,
+                      fromId: me.id,
+                      toId: peerId,
+                      kind: 'offer',
+                      sdp: JSON.stringify(entry.pc.localDescription),
+                      updatedAt: Date.now()
+                    });
+                    entry.remoteOfferTs = Date.now();
+                  }
+                  continue;
+                }
                 const offer = await entry.pc.createOffer();
                 await entry.pc.setLocalDescription(offer);
                 await waitForIceGathering(entry.pc, 2500);
@@ -23265,7 +23298,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                   await fsUpsertDoc(STUDY_RTC_COL, rtcSignalDocId(roomId, me.id, peerId, 'offer'), offerPayload);
                 }
               }
-              if (entry.pc.signalingState === 'have-local-offer') {
+              if (!isSupabaseReady() && entry.pc.signalingState === 'have-local-offer') {
                 const ansDoc = await fsGetDoc(STUDY_RTC_COL, rtcSignalDocId(roomId, peerId, me.id, 'answer'));
                 if (ansDoc && ansDoc.sdp && Number(ansDoc.updatedAt) > entry.remoteAnswerTs) {
                   const ansDesc = JSON.parse(ansDoc.sdp);
@@ -23273,7 +23306,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                   entry.remoteAnswerTs = Number(ansDoc.updatedAt);
                 }
               }
-            } else {
+            } else if (!isSupabaseReady()) {
               const offerDoc = await fsGetDoc(STUDY_RTC_COL, rtcSignalDocId(roomId, peerId, me.id, 'offer'));
               if (!offerDoc || !offerDoc.sdp) continue;
               const entry = ensureRtcPeer(peerId);
@@ -23346,7 +23379,19 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             }
           }, 90);
         } catch (err) {
-          showToast('Không thể truy cập mic. Vui lòng cấp quyền micro.');
+          const ename = String(err?.name || '');
+          if (ename === 'NotFoundError' || ename === 'DevicesNotFoundError') {
+            showToast('Máy tính chưa tìm thấy micro nào được cắm hoặc đang bị tắt trong Windows.');
+          } else if (ename === 'NotReadableError' || ename === 'TrackStartError') {
+            showToast('Micro đang bị ứng dụng khác chiếm (Discord/Zalo/OBS...). Hãy tắt bớt rồi thử lại.');
+          } else if (ename === 'NotAllowedError' || ename === 'PermissionDeniedError') {
+            showToast('Bị chặn quyền micro: kiểm tra cả quyền Chrome lẫn Cài đặt Windows → Quyền riêng tư → Micro.');
+          } else if (ename === 'SecurityError') {
+            showToast('Web cần chạy qua HTTPS để bật micro.');
+          } else {
+            showToast(`Không bật được mic (${ename || err?.message || 'lỗi không rõ'}).`);
+          }
+          console.warn('[Mic]', err);
         }
       }
 
@@ -24344,7 +24389,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         window.addEventListener('beforeunload', closeRoomByHostUnload);
         document.addEventListener('pointerdown', () => {
           _rtcPeers.forEach((entry) => {
-            if (entry.audioEl && entry.audioEl.paused) entry.audioEl.play().catch(() => {});
+            if (entry.audioEl) { entry.audioEl.muted = false; entry.audioEl.volume = 1; if (entry.audioEl.paused) entry.audioEl.play().catch(() => {}); }
             if (entry.ctx && entry.ctx.state === 'suspended') entry.ctx.resume().catch(() => {});
           });
         }, { passive: true });
