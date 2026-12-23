@@ -3055,6 +3055,522 @@
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="./tts-engine.js" defer></script>
+  <style id="aether-nexus-theme">
+    /* =====================================================================
+       AETHER NEXUS — NEXT GENERATION AI LEARNING EXPERIENCE
+       Cohesive Futuristic Holographic & Liquid Glass Design System
+       ===================================================================== */
+    :root {
+      --an-deep-space: #070A16;
+      --an-navy: #0B1225;
+      --an-cosmic: #14264A;
+      --an-cyan: #00E5FF;
+      --an-plasma: #4285FF;
+      --an-violet: #9B5CFF;
+      --an-aurora: #C084FC;
+      --an-white: #F4F7FF;
+      --an-muted: #A8B3CC;
+      --an-success: #35E6A0;
+      --an-warn: #FFBF5E;
+      --an-error: #FF5C78;
+      --an-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --an-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --an-glass-bg: rgba(255, 255, 255, 0.78);
+      --an-glass-strong: rgba(255, 255, 255, 0.90);
+      --an-glass-border: rgba(66, 133, 255, 0.22);
+      --an-glass-highlight: rgba(255, 255, 255, 0.92);
+      --an-text: #0f172a;
+      --an-text-soft: #475569;
+      --an-shadow-lg: 0 22px 52px -18px rgba(20, 38, 74, 0.20), 0 0 0 1px rgba(66, 133, 255, 0.14);
+      --an-shadow-card: 0 10px 28px -12px rgba(20, 38, 74, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --an-shadow-hover: 0 20px 44px -14px rgba(0, 229, 255, 0.20), 0 10px 26px -10px rgba(155, 92, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    html.dark {
+      --an-glass-bg: rgba(11, 18, 37, 0.66);
+      --an-glass-strong: rgba(11, 18, 37, 0.84);
+      --an-glass-border: rgba(0, 229, 255, 0.18);
+      --an-glass-highlight: rgba(244, 247, 255, 0.16);
+      --an-text: #F4F7FF;
+      --an-text-soft: #A8B3CC;
+      --an-shadow-lg: 0 28px 70px -20px rgba(0, 0, 0, 0.72), 0 0 42px -14px rgba(0, 229, 255, 0.18), 0 0 0 1px rgba(155, 92, 255, 0.20);
+      --an-shadow-card: 0 14px 36px -14px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(244, 247, 255, 0.12);
+      --an-shadow-hover: 0 24px 54px -14px rgba(0, 0, 0, 0.68), 0 0 32px -6px rgba(0, 229, 255, 0.28), 0 0 22px -6px rgba(155, 92, 255, 0.24), inset 0 1px 0 rgba(0, 229, 255, 0.34);
+    }
+
+    /* ---------- Deep Space Atmospheric Canvas ---------- */
+    body {
+      background-color: #eef4ff;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 15% -10%, rgba(0, 229, 255, 0.16), transparent 60%),
+        radial-gradient(ellipse 70% 55% at 88% 12%, rgba(155, 92, 255, 0.15), transparent 58%),
+        radial-gradient(ellipse 65% 50% at 50% 100%, rgba(66, 133, 255, 0.12), transparent 62%),
+        linear-gradient(160deg, #f3f7ff 0%, #e9efff 50%, #f1edff 100%);
+      background-attachment: fixed;
+      color: var(--an-text);
+      overflow-x: hidden;
+    }
+    html.dark body {
+      background-color: var(--an-deep-space) !important;
+      background-image:
+        radial-gradient(ellipse 82% 58% at 14% -8%, rgba(0, 229, 255, 0.13), transparent 58%),
+        radial-gradient(ellipse 76% 52% at 86% 6%, rgba(155, 92, 255, 0.16), transparent 56%),
+        radial-gradient(ellipse 62% 48% at 52% 96%, rgba(20, 38, 74, 0.65), transparent 62%),
+        linear-gradient(165deg, #070A16 0%, #0B1225 52%, #070A16 100%) !important;
+      background-attachment: fixed;
+      color: var(--an-white) !important;
+    }
+
+    /* Soft ambient volumetric aura behind entire UI */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+      background:
+        radial-gradient(circle at 20% 28%, rgba(0, 229, 255, 0.08), transparent 36%),
+        radial-gradient(circle at 78% 68%, rgba(155, 92, 255, 0.09), transparent 38%);
+      animation: aetherNebulaDrift 22s ease-in-out infinite alternate;
+    }
+    html:not(.dark) body::before { opacity: 0.3; }
+    body.aether-mode-low::before { animation: none !important; opacity: 0.18; }
+    body.aether-fx-off::before { display: none !important; }
+
+    @keyframes aetherNebulaDrift {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(1.5%, -1.5%, 0) scale(1.06); }
+    }
+
+    /* ---------- Scroll Energy Progress Bar ---------- */
+    #scrollProgressBar {
+      background: linear-gradient(90deg, var(--an-cyan), var(--an-plasma), var(--an-violet), var(--an-aurora)) !important;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.55), 0 0 24px rgba(155, 92, 255, 0.35) !important;
+      height: 3px !important;
+    }
+
+    /* ---------- Desktop Cursor Energy Light ---------- */
+    #aetherCursorLight {
+      position: fixed;
+      width: 340px;
+      height: 340px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 1;
+      transform: translate3d(-9999px, -9999px, 0) translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.10) 0%, rgba(155, 92, 255, 0.06) 36%, transparent 70%);
+      transition: opacity 0.35s ease;
+      will-change: transform;
+      opacity: 0;
+    }
+    html:not(.dark) #aetherCursorLight {
+      background: radial-gradient(circle, rgba(66, 133, 255, 0.10) 0%, rgba(155, 92, 255, 0.05) 38%, transparent 72%);
+    }
+    body.aether-mode-low #aetherCursorLight,
+    body.aether-fx-off #aetherCursorLight { display: none !important; }
+    @media (hover: none), (pointer: coarse) {
+      #aetherCursorLight { display: none !important; }
+    }
+
+    /* ---------- Liquid Glass Header ---------- */
+    header.site-header {
+      background: rgba(244, 248, 255, 0.72) !important;
+      backdrop-filter: blur(22px) saturate(1.4) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(1.4) !important;
+      border-bottom: 1px solid rgba(66, 133, 255, 0.18) !important;
+      box-shadow: 0 8px 32px -12px rgba(20, 38, 74, 0.12) !important;
+    }
+    html.dark header.site-header {
+      background: rgba(7, 10, 22, 0.68) !important;
+      border-bottom: 1px solid rgba(0, 229, 255, 0.16) !important;
+      box-shadow: 0 12px 38px -12px rgba(0, 0, 0, 0.62), inset 0 -1px 0 rgba(155, 92, 255, 0.12) !important;
+    }
+    #brandHomeBtn .brand-mark {
+      background: linear-gradient(135deg, var(--an-cyan), var(--an-plasma) 55%, var(--an-violet)) !important;
+      color: #070A16 !important;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+      border-radius: 13px !important;
+    }
+    #brandHomeBtn strong {
+      background: linear-gradient(90deg, var(--an-cyan), var(--an-aurora));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+    }
+    html:not(.dark) #brandHomeBtn strong {
+      background: linear-gradient(90deg, #0284c7, #7c3aed);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+    }
+    header.site-header button:not(#brandHomeBtn) {
+      background: rgba(255, 255, 255, 0.62);
+      border-color: rgba(66, 133, 255, 0.22);
+      border-radius: 12px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.22s var(--an-ease), box-shadow 0.22s var(--an-ease), border-color 0.22s ease, background 0.22s ease;
+    }
+    html.dark header.site-header button:not(#brandHomeBtn) {
+      background: rgba(20, 38, 74, 0.42);
+      border-color: rgba(0, 229, 255, 0.20);
+      color: var(--an-white);
+    }
+    header.site-header button:not(#brandHomeBtn):hover {
+      border-color: rgba(0, 229, 255, 0.55) !important;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.22);
+      transform: translateY(-1px);
+    }
+    /* ---------- Cinematic Hero Banner + Aether Energy Core ---------- */
+    .study-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px !important;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.88) 0%, rgba(235,244,255,0.82) 55%, rgba(242,235,255,0.84) 100%) !important;
+      border: 1px solid rgba(66, 133, 255, 0.26) !important;
+      box-shadow: var(--an-shadow-lg) !important;
+      backdrop-filter: blur(24px) saturate(1.35) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(1.35) !important;
+      padding: 2rem 2.2rem !important;
+      transition: transform 0.35s var(--an-ease), box-shadow 0.35s var(--an-ease), border-color 0.35s ease;
+    }
+    html.dark .study-banner {
+      background:
+        radial-gradient(ellipse 68% 95% at 82% 48%, rgba(0, 229, 255, 0.16), transparent 62%),
+        radial-gradient(ellipse 56% 80% at 14% 12%, rgba(155, 92, 255, 0.18), transparent 60%),
+        linear-gradient(135deg, rgba(11, 18, 37, 0.88) 0%, rgba(13, 23, 46, 0.82) 55%, rgba(18, 16, 44, 0.86) 100%) !important;
+      border: 1px solid rgba(0, 229, 255, 0.24) !important;
+      box-shadow: var(--an-shadow-lg) !important;
+    }
+    /* Liquid energy sheen running softly across top border */
+    .study-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(120deg, rgba(0,229,255,0.65), rgba(66,133,255,0.12), rgba(155,92,255,0.58), rgba(0,229,255,0.08));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+    .study-banner::after {
+      content: "";
+      position: absolute;
+      inset: -40% -20%;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--mx, 70%) var(--my, 40%), rgba(0, 229, 255, 0.14), transparent 36%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .study-banner:hover::after { opacity: 1; }
+
+    .study-banner .banner-copy h2 {
+      color: var(--an-text) !important;
+      font-weight: 900 !important;
+      letter-spacing: -0.02em !important;
+      text-shadow: 0 0 28px rgba(0, 229, 255, 0.12);
+    }
+    html.dark .study-banner .banner-copy h2 span {
+      background: linear-gradient(95deg, var(--an-cyan), #7cc7ff 48%, var(--an-aurora));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+    }
+    html:not(.dark) .study-banner .banner-copy h2 span {
+      background: linear-gradient(95deg, #0284c7, #4f46e5 55%, #9333ea);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+    }
+    .study-banner .banner-copy h2 span svg {
+      color: rgba(0, 229, 255, 0.55) !important;
+    }
+    .study-banner .banner-copy p {
+      color: var(--an-text-soft) !important;
+    }
+    .study-banner .exam-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem !important;
+      margin-top: 1.1rem !important;
+    }
+    .study-banner .exam-stats > span {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 0.45rem !important;
+      padding: 0.48rem 0.85rem !important;
+      border-radius: 14px !important;
+      background: rgba(255, 255, 255, 0.66) !important;
+      border: 1px solid rgba(66, 133, 255, 0.20) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85) !important;
+      font-size: 0.82rem !important;
+      font-weight: 700 !important;
+      color: var(--an-text) !important;
+      backdrop-filter: blur(12px);
+    }
+    html.dark .study-banner .exam-stats > span {
+      background: rgba(20, 38, 74, 0.46) !important;
+      border: 1px solid rgba(0, 229, 255, 0.20) !important;
+      box-shadow: inset 0 1px 0 rgba(244,247,255,0.08), 0 6px 18px -10px rgba(0,0,0,0.6) !important;
+      color: var(--an-white) !important;
+    }
+    .study-banner .exam-stats b {
+      color: #0284c7 !important;
+      font-weight: 900 !important;
+      font-variant-numeric: tabular-nums;
+    }
+    html.dark .study-banner .exam-stats b {
+      color: var(--an-cyan) !important;
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+    }
+
+    /* ---------- Hero Aether Energy Core ---------- */
+    .aether-core-stage {
+      position: relative;
+      width: 296px;
+      height: 204px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #aetherHeroCoreCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transform-origin: center center;
+      will-change: transform;
+      filter: drop-shadow(0 0 22px rgba(0, 229, 255, 0.34));
+    }
+    #aetherHeroCoreCanvas.is-dropping {
+      position: fixed !important;
+      z-index: 9996 !important;
+      pointer-events: auto !important;
+      cursor: grab !important;
+      touch-action: none !important;
+      margin: 0 !important;
+    }
+    #aetherHeroCoreCanvas.is-dropping.is-dragging {
+      cursor: grabbing !important;
+    }
+    @media (max-width: 768px) {
+      .study-banner { padding: 1.35rem 1.25rem !important; }
+      .aether-core-stage { width: 220px; height: 152px; margin: 0.25rem auto 0; }
+    }
+
+    /* ---------- Liquid Glass 3D Subject Cards ---------- */
+    .subject-toolbar h2 {
+      color: var(--an-text) !important;
+      font-weight: 900 !important;
+    }
+    .subject-toolbar h2 span {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(155, 92, 255, 0.24)) !important;
+      border: 1px solid rgba(0, 229, 255, 0.32) !important;
+      color: var(--an-text) !important;
+    }
+    .home-room-btn {
+      background: linear-gradient(135deg, #00c4ff, #4285FF 52%, #9B5CFF) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      box-shadow: 0 10px 26px -8px rgba(66, 133, 255, 0.55), 0 0 18px -6px rgba(0, 229, 255, 0.45) !important;
+      transition: transform 0.24s var(--an-ease), box-shadow 0.24s var(--an-ease) !important;
+    }
+    .home-room-btn:hover {
+      transform: translateY(-2px) !important;
+      box-shadow: 0 16px 34px -8px rgba(0, 229, 255, 0.52), 0 0 26px -4px rgba(155, 92, 255, 0.48) !important;
+    }
+    #checkInvitesManualBtn,
+    .layout-picker {
+      background: var(--an-glass-bg) !important;
+      border-color: var(--an-glass-border) !important;
+      backdrop-filter: blur(16px);
+    }
+
+    .subject-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--an-glass-bg) !important;
+      border: 1px solid var(--an-glass-border) !important;
+      border-radius: 22px !important;
+      box-shadow: var(--an-shadow-card) !important;
+      backdrop-filter: blur(18px) saturate(1.3) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(1.3) !important;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.28s var(--an-ease), box-shadow 0.28s var(--an-ease), border-color 0.28s ease !important;
+    }
+    .subject-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(0, 229, 255, 0.16), transparent 56%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .subject-card::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 12%; right: 12%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.55), rgba(155, 92, 255, 0.45), transparent);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .subject-card:hover {
+      border-color: rgba(0, 229, 255, 0.52) !important;
+      box-shadow: var(--an-shadow-hover) !important;
+    }
+    .subject-card:hover::before { opacity: 1; }
+    .subject-card .subject-name { color: var(--an-text) !important; font-weight: 800 !important; }
+    .subject-card .subject-meta { color: var(--an-text-soft) !important; }
+    .subject-card .subject-meta .available {
+      color: #0284c7 !important;
+      font-weight: 800;
+    }
+    html.dark .subject-card .subject-meta .available {
+      color: var(--an-cyan) !important;
+    }
+    .subject-card .subject-arrow {
+      color: var(--an-text-soft);
+      transition: transform 0.24s var(--an-ease), color 0.24s ease;
+    }
+    .subject-card:hover .subject-arrow {
+      color: var(--an-cyan) !important;
+      transform: translate(3px, -3px);
+    }
+
+    /* ---------- Modals, Panels & Toast ---------- */
+    .modal-panel,
+    #extHubModal > div,
+    #studyRoomModal > div {
+      background: var(--an-glass-strong) !important;
+      border-color: var(--an-glass-border) !important;
+      box-shadow: var(--an-shadow-lg) !important;
+      backdrop-filter: blur(24px) saturate(1.35) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(1.35) !important;
+    }
+    html.dark .bg-white,
+    html.dark .dark\:bg-slate-900 {
+      background-color: rgba(11, 18, 37, 0.78);
+    }
+    html.dark .dark\:border-slate-800,
+    html.dark .dark\:border-slate-700 {
+      border-color: rgba(0, 229, 255, 0.16);
+    }
+    #toastBubble {
+      background: rgba(11, 18, 37, 0.90) !important;
+      color: #F4F7FF !important;
+      border: 1px solid rgba(0, 229, 255, 0.36) !important;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52), 0 0 24px rgba(0, 229, 255, 0.20) !important;
+      backdrop-filter: blur(18px) !important;
+    }
+
+    /* ---------- Footer ---------- */
+    #siteMainFooter {
+      background: rgba(255, 255, 255, 0.42);
+      border-top: 1px solid var(--an-glass-border) !important;
+      backdrop-filter: blur(14px);
+    }
+    html.dark #siteMainFooter {
+      background: rgba(7, 10, 22, 0.55);
+      border-top: 1px solid rgba(0, 229, 255, 0.14) !important;
+      color: var(--an-muted) !important;
+    }
+
+    /* ---------- Exam & Quiz High-Readability Cards ---------- */
+    .question-card,
+    .exam-card,
+    .room-slot-card.occupied,
+    .room-chat-card {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    html.dark .room-slot-card.occupied {
+      background: rgba(11, 18, 37, 0.76) !important;
+      border-color: rgba(0, 229, 255, 0.24) !important;
+    }
+    html.dark .room-slot-card.is-host {
+      border-color: rgba(192, 132, 252, 0.55) !important;
+      box-shadow: 0 0 24px -8px rgba(155, 92, 255, 0.42) !important;
+    }
+
+    /* ---------- Floating Hub & Room Dock ---------- */
+    #extHubFab {
+      background: linear-gradient(135deg, rgba(11, 18, 37, 0.88), rgba(20, 38, 74, 0.88)) !important;
+      border: 1px solid rgba(0, 229, 255, 0.42) !important;
+      color: #F4F7FF !important;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42), 0 0 22px -6px rgba(0, 229, 255, 0.45) !important;
+      backdrop-filter: blur(16px) !important;
+      transition: transform 0.24s var(--an-ease), box-shadow 0.24s var(--an-ease) !important;
+    }
+    #extHubFab:hover {
+      transform: translateY(-2px) scale(1.03) !important;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52), 0 0 28px -4px rgba(155, 92, 255, 0.55) !important;
+    }
+
+    /* ---------- Motion: View Transitions, Scroll Reveal, Button Ripple ---------- */
+    #appRoot.an-view-enter {
+      animation: anViewEnter 0.42s var(--an-ease);
+    }
+    @keyframes anViewEnter {
+      from { opacity: 0.01; transform: translate3d(0, 12px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .an-reveal {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+      transition: opacity 0.52s var(--an-ease), transform 0.52s var(--an-ease);
+    }
+    .an-reveal.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    .an-ripple {
+      position: fixed;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 9997;
+      transform: translate(-50%, -50%) scale(0);
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.42), rgba(155, 92, 255, 0.14) 60%, transparent 72%);
+      animation: anRippleOut 0.55s var(--an-ease) forwards;
+    }
+    @keyframes anRippleOut {
+      to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+    }
+
+    /* ---------- Custom Scrollbar ---------- */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(66, 133, 255, 0.34);
+      border-radius: 999px;
+    }
+    html.dark ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(0, 229, 255, 0.36), rgba(155, 92, 255, 0.36));
+    }
+
+    /* ---------- Reduced Motion Safety ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      #aetherCursorLight { display: none !important; }
+      .an-reveal { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
 </head>
 <body class="text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
   <div id="scrollProgressBar" aria-hidden="true"></div>
@@ -3102,8 +3618,8 @@
       </div>
     </div>
   </header>
-
-  <main id="appRoot" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+  <div id="aetherCursorLight" aria-hidden="true"></div>
+<main id="appRoot" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
 
   <footer id="siteMainFooter" class="border-t border-slate-200/70 dark:border-slate-800/70 py-5 mt-auto">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -9920,7 +10436,305 @@
     ]
   },
   "lich-su": {
-    "exams": []
+    "exams": [
+      {
+        "id": "lich-su-ck1-2026-2027",
+        "title": "Đề 1: Đề thi SỬ-CK1-2026.2027",
+        "source": "Azota (Mã đề: y14kec) • 40 phút • 24 câu trắc nghiệm",
+        "part1": [
+          {
+            "id": "ls-ck1-p1-1",
+            "question": "Ý nào sau đây là một trong những nội dung chính của đường lối đổi mới ở Việt Nam giai đoạn 1996 - 2006 trên lĩnh vực kinh tế?",
+            "options": [
+              "Phấn đấu bắt đầu có tích lũy nội bộ từ nền kinh tế.",
+              "Phấn đấu đưa Việt Nam trở thành nước có nền công nghiệp theo hướng hiện đại.",
+              "Xây dựng nền kinh tế mở, hội nhập với khu vực và thế giới.",
+              "Tăng cường xây dựng hệ thống chính trị trong sạch, vững mạnh."
+            ],
+            "correctIndex": 2,
+            "explanation": "Giai đoạn 1996 - 2006 về kinh tế gắn với đẩy mạnh CNH, HĐH và xây dựng nền kinh tế mở, hội nhập khu vực và thế giới. Phương án A thuộc 1986 - 1995; phương án B và D thuộc giai đoạn từ 2006 đến nay."
+          },
+          {
+            "id": "ls-ck1-p1-2",
+            "question": "Đọc đoạn tư liệu và trả lời câu hỏi bên dưới:\n“Tin vào dân, dựa vào dân, Đảng đã kiên quyết phát động, tổ chức và không ngừng mở rộng khối đoàn kết toàn dân, dựa vào sức mạnh toàn dân đoàn kết để đẩy mạnh kháng chiến, vượt qua mọi khó khăn, thử thách. Không chỉ có quân đội, không chỉ có các lực lượng vũ trang đánh giặc, mà toàn dân Việt Nam, không phân biệt già trẻ, gái trai, dân tộc, tôn giáo, đảng phái... đều đánh giặc”.\n(Ban Chỉ đạo tổng kết chiến tranh trực thuộc Bộ Chính trị, Chiến tranh cách mạng Việt Nam 1945 - 1975: Thắng lợi và bài học, NXB Chính trị Quốc gia, 2000, tr.212)\n\nĐoạn tư liệu cho thấy trong các cuộc đấu tranh bảo vệ Tổ quốc từ năm 1945 đến nay, khối đại đoàn kết dân tộc Việt Nam đóng vai trò quan trọng nào sau đây?",
+            "options": [
+              "Nền tảng tạo nên sức mạnh tổng hợp để chiến thắng.",
+              "Động cơ phấn đấu cho các tổ chức, đoàn thể yêu nước.",
+              "Mục tiêu, động lực phát triển cho mỗi thời kì lịch sử.",
+              "Động lực hình thành các đoàn thể chính trị, xã hội."
+            ],
+            "correctIndex": 0,
+            "explanation": "Tư liệu nhấn mạnh toàn dân không phân biệt thành phần đều tham gia đánh giặc → khối đại đoàn kết là nền tảng tạo sức mạnh tổng hợp."
+          },
+          {
+            "id": "ls-ck1-p1-3",
+            "question": "Nội dung nào sau đây không phải thành tựu cơ bản của Việt Nam trong công cuộc Đổi mới (từ năm 1986 đến nay) trên lĩnh vực kinh tế?",
+            "options": [
+              "Đưa Việt Nam ra khỏi tình trạng khủng hoảng kinh tế - xã hội.",
+              "Thị trường xuất, nhập khẩu mở rộng, nguồn vốn đầu tư nước ngoài tăng nhanh chóng.",
+              "Tốc độ tăng trưởng kinh tế khá cao và tương đối bền vững.",
+              "Tỉ lệ hộ có thu nhập trung bình và thu nhập cao ngày càng tăng, tỉ lệ hộ nghèo giảm."
+            ],
+            "correctIndex": 3,
+            "explanation": "Tỉ lệ hộ thu nhập trung bình/cao tăng, hộ nghèo giảm là thành tựu về xã hội, không phải kinh tế."
+          },
+          {
+            "id": "ls-ck1-p1-4",
+            "question": "Ý nào sau đây không phải nội dung cơ bản của đường lối đổi mới ở Việt Nam giai đoạn 1986 - 1995?",
+            "options": [
+              "Phát triển kinh tế hàng hóa theo định hướng xã hội chủ nghĩa.",
+              "Thực hiện đa phương hóa, đa dạng hóa quan hệ đối ngoại.",
+              "Xây dựng nền dân chủ xã hội chủ nghĩa, đảm bảo quyền lực thuộc về nhà nước.",
+              "Đổi mới kinh tế gắn với đổi mới chính trị, văn hóa - xã hội, chú trọng nhân tố con người."
+            ],
+            "correctIndex": 2,
+            "explanation": "Nội dung đúng phải là đảm bảo quyền lực thuộc về nhân dân, không phải nhà nước."
+          },
+          {
+            "id": "ls-ck1-p1-5",
+            "question": "Từ thực tiễn các cuộc đấu tranh bảo vệ Tổ quốc từ 1945 đến nay, bài học kinh nghiệm nào sau đây tiếp tục được vận dụng trong sự nghiệp bảo vệ Tổ quốc Việt Nam hiện nay?",
+            "options": [
+              "Kết hợp chặt chẽ hai nhiệm vụ chiến lược: xây dựng và bảo vệ Tổ quốc.",
+              "Phát huy yếu tố ngoại lực, là nhân tố quyết định trong công cuộc bảo vệ Tổ quốc.",
+              "Xem tăng cường sức mạnh quân sự là biện pháp duy nhất để bảo vệ Tổ quốc.",
+              "Tăng cường các hoạt động ngoại giao nhằm mở đường cho đấu tranh quân sự."
+            ],
+            "correctIndex": 0,
+            "explanation": "Kết hợp chặt chẽ hai nhiệm vụ chiến lược xây dựng và bảo vệ Tổ quốc là bài học xuyên suốt tiếp tục được vận dụng hiện nay."
+          },
+          {
+            "id": "ls-ck1-p1-6",
+            "question": "Ý nào sau đây là một trong những nội dung chính của đường lối đổi mới ở Việt Nam giai đoạn 1996 - 2006 trên lĩnh vực đối ngoại?",
+            "options": [
+              "Đặt trọng tâm chủ trương “hội nhập kinh tế quốc tế và khu vực”.",
+              "“Chủ động, tích cực hội nhập quốc tế toàn diện và sâu rộng”.",
+              "Thực hiện đa phương hóa, đa dạng hóa quan hệ đối ngoại.",
+              "Xây dựng và tăng cường an ninh - quốc phòng."
+            ],
+            "correctIndex": 0,
+            "explanation": "Đối ngoại giai đoạn 1996 - 2006 đặt trọng tâm chủ trương “hội nhập kinh tế quốc tế và khu vực”."
+          },
+          {
+            "id": "ls-ck1-p1-7",
+            "question": "Nội dung nào sau đây không phải là thành tựu hội nhập quốc tế về chính trị của Việt Nam thời kì Đổi mới (từ 1986 đến nay)?",
+            "options": [
+              "Có quan hệ với Quốc hội và Nghị viện của hơn 140 nước.",
+              "Thiết lập quan hệ với 247 chính đảng ở 111 quốc gia.",
+              "Thành viên của gần 100 tổ chức quốc tế về khoa học - công nghệ.",
+              "Thiết lập quan hệ ngoại giao với 189/193 quốc gia và vùng lãnh thổ trên thế giới."
+            ],
+            "correctIndex": 2,
+            "explanation": "Tham gia gần 100 tổ chức quốc tế về khoa học - công nghệ là thành tựu hội nhập về khoa học - công nghệ / văn hóa - xã hội, không phải chính trị."
+          },
+          {
+            "id": "ls-ck1-p1-8",
+            "question": "Đọc đoạn thông tin và trả lời câu hỏi bên dưới:\nĐây là chiến dịch đầu tiên mà bộ đội Việt Minh chủ động tấn công quân Pháp, làm thay đổi cục diện chiến trường: bắt đầu giành quyền chủ động chiến lược trên chiến trường chính Bắc Bộ. Quân Pháp thất bại lớn cả về quân sự và chính trị, bị đẩy lùi vào thế phòng ngự bị động. Chiến dịch này có ý nghĩa bản lề quan trọng, là bước ngoặt của cuộc chiến tranh.\n\nĐoạn thông tin trên phản ánh nội dung nào sau đây?",
+            "options": [
+              "Ý nghĩa lịch sử của Chiến dịch Điện Biên Phủ năm 1954.",
+              "Ý nghĩa lịch sử của Chiến dịch Việt Bắc thu - đông năm 1947.",
+              "Ý nghĩa lịch sử của Chiến dịch Biên giới thu - đông năm 1950.",
+              "Ý nghĩa lịch sử cuộc kháng chiến của nhân dân Nam Bộ chống thực dân Pháp trở lại xâm lược."
+            ],
+            "correctIndex": 2,
+            "explanation": "Chiến dịch Biên giới thu - đông 1950 là chiến dịch chủ động tiến công lớn đầu tiên, giúp ta giành quyền chủ động chiến lược trên chiến trường chính Bắc Bộ."
+          },
+          {
+            "id": "ls-ck1-p1-9",
+            "question": "Đọc đoạn tư liệu và trả lời câu hỏi bên dưới:\n“Trước những kẻ thù to lớn, quân đông và thiện chiến, cuộc chiến đấu của dân tộc ta thường mang tính toàn dân, toàn diện, cả nước đánh giặc. Những cuộc đọ sức ấy biểu hiện trên tất cả các mặt hoạt động xã hội, nhưng trong đó, đấu tranh quân sự là lĩnh vực chủ yếu phải tập trung nhiều tinh lực nhất và diễn ra quyết liệt nhất”.\n(Viện Lịch sử quân sự Việt Nam, Lịch sử quân sự Việt Nam, tập 1, NXB Chính trị Quốc gia Sự thật, 2024, trang 17-18)\n\nCác cuộc đấu tranh bảo vệ Tổ quốc từ 1945 đến nay đã để lại bài học kinh nghiệm nào sau đây cho công cuộc bảo vệ chủ quyền và toàn vẹn lãnh thổ hiện nay của Việt Nam?",
+            "options": [
+              "Phát triển sáng tạo nghệ thuật chiến tranh nhân dân, xây dựng nền quốc phòng toàn dân.",
+              "Xây dựng sức mạnh tổng hợp, lấy ngoại giao làm trọng tâm.",
+              "Luôn đẩy mạnh các hoạt động ngoại giao để mở đường cho đấu tranh quân sự.",
+              "Phát huy yếu tố ngoại lực làm nhân tố quyết định trong sự nghiệp bảo vệ Tổ quốc."
+            ],
+            "correctIndex": 0,
+            "explanation": "Tính toàn dân, toàn diện để lại bài học phát triển chiến tranh nhân dân và xây dựng nền quốc phòng toàn dân."
+          },
+          {
+            "id": "ls-ck1-p1-10",
+            "question": "Sự kiện lịch sử nào sau đây đánh dấu sự sụp đổ hoàn toàn của chế độ phong kiến Việt Nam?",
+            "options": [
+              "Vua Bảo Đại tuyên bố thoái vị.",
+              "Khởi nghĩa giành chính quyền ở Hà Nội thắng lợi.",
+              "Khởi nghĩa giành chính quyền ở Huế thắng lợi.",
+              "Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn độc lập."
+            ],
+            "correctIndex": 0,
+            "explanation": "Sự kiện Vua Bảo Đại tuyên bố thoái vị (30/8/1945) đánh dấu sự sụp đổ hoàn toàn của chế độ phong kiến Việt Nam."
+          },
+          {
+            "id": "ls-ck1-p1-11",
+            "question": "Ngày 2 - 9 - 1945, Chủ tịch Hồ Chí Minh thay mặt Chính phủ lâm thời đọc Tuyên ngôn Độc lập, tuyên bố với toàn thể nhân dân và thế giới sự ra đời của",
+            "options": [
+              "Nhà nước Cộng hòa xã hội chủ nghĩa Việt Nam.",
+              "Nhà nước Việt Nam Dân chủ Cộng hòa.",
+              "Ủy ban Dân tộc giải phóng Việt Nam.",
+              "Ủy ban Khởi nghĩa toàn quốc."
+            ],
+            "correctIndex": 1,
+            "explanation": "Ngày 2/9/1945 khai sinh nước Việt Nam Dân chủ Cộng hòa."
+          },
+          {
+            "id": "ls-ck1-p1-12",
+            "question": "Đọc đoạn thông tin và trả lời câu hỏi bên dưới:\nTính đến năm 2023, Việt Nam đã thiết lập quan hệ ngoại giao với 193 quốc gia và vùng lãnh thổ trên thế giới; kí kết và thực hiện 16 hiệp định thương mại tự do (FTA), trong đó có một số FTA với các đối tác lớn, quan trọng; hai lần đảm nhiệm vai trò Ủy viên không thường trực Hội đồng Bảo an Liên hợp quốc.\n\nThành tựu cơ bản của công cuộc Đổi mới (từ 1986 đến nay) ở Việt Nam được đề cập trong đoạn trích trên lĩnh vực nào?",
+            "options": [
+              "Kinh tế.",
+              "An ninh - quốc phòng.",
+              "Hội nhập quốc tế.",
+              "Chính trị."
+            ],
+            "correctIndex": 2,
+            "explanation": "Quan hệ ngoại giao 193 nước, 16 FTA, Ủy viên không thường trực HĐBA LHQ đều là thành tựu hội nhập quốc tế."
+          },
+          {
+            "id": "ls-ck1-p1-13",
+            "question": "Thắng lợi của cuộc kháng chiến chống thực dân Pháp (1945 - 1954) của nhân dân Việt Nam đã bảo vệ và phát triển thành quả của Cách mạng tháng Tám vì một trong những lí do nào sau đây?",
+            "options": [
+              "Chấm dứt ách hoàn toàn ách thống trị của thực dân Pháp trên đất nước Việt Nam, miền Bắc được giải phóng, đi lên chủ nghĩa xã hội.",
+              "Đập tan ách thống trị của thực dân Pháp trên toàn bán đảo Đông Dương, giải phóng đất nước, cả nước đi lên chủ nghĩa xã hội.",
+              "Thiết lập chế độ xã hội chủ nghĩa, tạo điều kiện giải phóng hoàn miền Nam, thống nhất đất nước, cả nước đi lên chủ nghĩa xã hội.",
+              "Giáng đòn nặng nề vào tham vọng xâm lược, nô dịch của chủ nghĩa đế quốc sau Chiến tranh thế giới thứ hai."
+            ],
+            "correctIndex": 0,
+            "explanation": "Kháng chiến chống Pháp thắng lợi chấm dứt ách thống trị của Pháp ở Việt Nam, giải phóng miền Bắc đi lên CNXH."
+          },
+          {
+            "id": "ls-ck1-p1-14",
+            "question": "Phân tích nào sau đây phản ánh không đúng giá trị một trong những bài học lịch sử được rút ra từ các cuộc kháng chiến bảo vệ Tổ quốc từ năm 1945 đến nay?",
+            "options": [
+              "Tinh thần yêu nước tạo nên sức mạnh tổng hợp của dân tộc trong cuộc đấu tranh giành độc lập, tự do và bảo vệ Tổ quốc.",
+              "Kết hợp sức mạnh dân tộc với sức mạnh thời đại góp phần tăng cường sức mạnh để tận dụng thời cơ, vượt qua thách thức, tạo thế và lực để đất nước phát triển.",
+              "Tiếp tục phát huy vai trò quan trọng của Mặt trận Việt Minh trong việc củng cố, tăng cường khối đại đoàn kết toàn dân tộc.",
+              "Kết hợp chặt chẽ hai nhiệm vụ xây dựng và bảo vệ Tổ quốc, xây dựng đất nước vững mạnh, đời sống nhân dân được nâng cao là điều kiện vững chắc để bảo vệ Tổ quốc và ngược lại."
+            ],
+            "correctIndex": 2,
+            "explanation": "Mặt trận Việt Minh không còn tồn tại riêng rẽ (đã hợp nhất vào Liên Việt rồi Mặt trận Tổ quốc Việt Nam); không thể nói \"tiếp tục phát huy vai trò của Mặt trận Việt Minh\" hiện nay."
+          },
+          {
+            "id": "ls-ck1-p1-15",
+            "question": "Ngày 18 - 8 - 1945, nhân dân các tỉnh nào dưới đây giành chính quyền sớm nhất cả nước trong Cách mạng tháng Tám năm 1945 ở Việt Nam?",
+            "options": [
+              "Quảng Ngãi, Quảng Nam, Hà Tĩnh, Quảng Bình.",
+              "Bắc Giang, Hà Nội, Huế, Sài Gòn.",
+              "Hà Nội, Sài Gòn, Bình Định, Quảng Nam.",
+              "Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam."
+            ],
+            "correctIndex": 3,
+            "explanation": "4 tỉnh giành chính quyền sớm nhất ngày 18/8/1945 là Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam."
+          },
+          {
+            "id": "ls-ck1-p1-16",
+            "question": "Một trong những nội dung cơ bản của đường lối đổi mới ở Việt Nam trong giai đoạn 1996 - 2006 về đối ngoại là",
+            "options": [
+              "đặt trọng tâm chủ trương “hội nhập kinh tế quốc tế và khu vực”.",
+              "xây dựng và phát triển nền văn hóa tiên tiến, đậm đà bản sắc dân tộc.",
+              "tiếp tục phát triển kinh tế thị trường định hướng xã hội chủ nghĩa.",
+              "đẩy mạnh cải cách tổ chức và hoạt động của Nhà nước pháp quyền xã hội chủ nghĩa."
+            ],
+            "correctIndex": 0,
+            "explanation": "Đối ngoại 1996 - 2006 đặt trọng tâm “hội nhập kinh tế quốc tế và khu vực”."
+          },
+          {
+            "id": "ls-ck1-p1-17",
+            "question": "Đường lối đổi mới toàn diện và đồng bộ đất nước được đề ra tại Đại hội đại biểu toàn quốc lần thứ VI (1986), trọng tâm là đổi mới về",
+            "options": [
+              "xã hội.",
+              "chính trị.",
+              "kinh tế.",
+              "văn hóa."
+            ],
+            "correctIndex": 2,
+            "explanation": "Đại hội VI (1986) xác định trọng tâm đổi mới là kinh tế."
+          },
+          {
+            "id": "ls-ck1-p1-18",
+            "question": "Nội dung nào sau đây không phải là thành tựu cơ bản của công cuộc Đổi mới đất nước (từ 1986 đến nay) trên lĩnh vực kinh tế?",
+            "options": [
+              "Chủ động tham gia và đề xuất sáng kiến tại các diễn đàn hợp tác quốc phòng đa phương trong khu vực và trên thế giới.",
+              "Các ngành công nghiệp, dịch vụ chiếm tỉ lệ ngày càng cao trong cơ cấu GDP (phân theo khu vực kinh tế).",
+              "Cơ cấu kinh tế theo thành phần có sự thay đổi theo hướng đa dạng hóa, các thành phần kinh tế đóng vai trò tích cực và phát triển đất nước.",
+              "Chuyển đổi từ mô hình quản lí kinh tế theo cơ chế tập trung bao cấp sang mô hình kinh tế thị trường định hướng xã hội chủ nghĩa."
+            ],
+            "correctIndex": 0,
+            "explanation": "Diễn đàn hợp tác quốc phòng đa phương thuộc lĩnh vực quốc phòng - an ninh, không phải kinh tế."
+          },
+          {
+            "id": "ls-ck1-p1-19",
+            "question": "Trong công cuộc Đổi mới đất nước (từ 1986 đến nay), một trong những thành tựu Việt Nam đạt được trong hội nhập về chính trị là",
+            "options": [
+              "tăng cường mối quan hệ với các đối tác chiến lược, đối tác toàn diện và bạn bè truyền thống.",
+              "triển khai hợp tác, giao lưu văn hóa, thông tin đối ngoại với nhiều quốc gia và khu vực.",
+              "đạt nhiều kết quả quan trọng trong giữ gìn hòa bình và hợp tác khắc phục hậu quả chiến tranh.",
+              "chủ động tham gia các diễn đàn hợp tác quốc phòng đa phương trong khu vực và trên thế giới."
+            ],
+            "correctIndex": 0,
+            "explanation": "Tăng cường quan hệ với đối tác chiến lược, đối tác toàn diện và bạn bè truyền thống là thành tựu hội nhập về chính trị."
+          },
+          {
+            "id": "ls-ck1-p1-20",
+            "question": "Đọc đoạn thông tin và trả lời câu hỏi bên dưới:\nSau 10 năm đổi mới (1986 - 1995), Việt Nam đã vượt qua khủng hoảng kinh tế - xã hội. Đến năm 2008, Việt Nam ra khỏi nhóm nước có thu nhập thấp, từng bước vươn lên trở thành nước đang phát triển có thu nhập trung bình.\n\nThành tựu của công cuộc Đổi mới đất nước (từ 1986 đến nay) được nhắc đến trong đoạn thông tin thuộc lĩnh vực nào?",
+            "options": [
+              "Kinh tế.",
+              "Văn hóa.",
+              "Chính trị.",
+              "Xã hội."
+            ],
+            "correctIndex": 0,
+            "explanation": "Ra khỏi nhóm nước thu nhập thấp, vươn lên nước đang phát triển có thu nhập trung bình là thành tựu về kinh tế. (Lưu ý: đề gốc Azota bị gộp/nhầm nhãn ở 3 phương án còn lại: Văn hóa, Chính trị, Xã hội.)"
+          },
+          {
+            "id": "ls-ck1-p1-21",
+            "question": "Phân tích nào sau đây không phải là ý nghĩa lịch sử của cuộc kháng chiến chống thực dân Pháp (1945 - 1954) của nhân dân Việt Nam?",
+            "options": [
+              "Cổ vũ phong trào giải phóng dân tộc ở các nước thuộc địa và phụ thuộc trên thế giới.",
+              "Miền Bắc được giải phóng, chuyển sang giai đoạn cách mạng xã hội chủ nghĩa.",
+              "Chấm dứt cuộc chiến tranh xâm lược và ách thống trị gần một thế kỉ của thực dân Pháp.",
+              "Đánh dấu hoàn thành cách mạng dân tộc dân chủ nhân dân trên phạm vi cả nước."
+            ],
+            "correctIndex": 3,
+            "explanation": "Phải đến Đại thắng mùa Xuân 1975 mới hoàn thành cách mạng dân tộc dân chủ nhân dân trên phạm vi cả nước."
+          },
+          {
+            "id": "ls-ck1-p1-22",
+            "question": "Ý nào sau đây không đúng về nội dung cơ bản của đường lối đổi mới đất nước giai đoạn 1986 - 1995 trên lĩnh vực kinh tế?",
+            "options": [
+              "Tham gia phân công lao động quốc tế.",
+              "Hình thành cơ chế thị trường, có sự quản lí của Nhà nước.",
+              "Đẩy lùi và kiểm soát lạm phát.",
+              "Xây dựng và tổ chức Ba chương trình kinh tế lớn."
+            ],
+            "correctIndex": 0,
+            "explanation": "Tham gia phân công lao động quốc tế là nội dung thuộc lĩnh vực đối ngoại giai đoạn 1986 - 1995."
+          },
+          {
+            "id": "ls-ck1-p1-23",
+            "question": "Ngày 28 - 8 - 1945, hai địa phương giành chính quyền cuối cùng trong Cách mạng Tháng Tám là",
+            "options": [
+              "Bình Định và Huế.",
+              "Hà Nội và Sài Gòn.",
+              "Quảng Bình và Hưng Yên.",
+              "Đồng Nai Thượng và Hà Tiên."
+            ],
+            "correctIndex": 3,
+            "explanation": "Đồng Nai Thượng và Hà Tiên là hai địa phương cuối cùng giành chính quyền (28/8/1945)."
+          },
+          {
+            "id": "ls-ck1-p1-24",
+            "question": "Nhận xét nào sau đây đúng về cuộc kháng chiến chống thực dân Pháp xâm lược (1945 - 1954) của nhân dân Việt Nam?",
+            "options": [
+              "Thắng lợi của cuộc kháng chiến chống thực dân Pháp đã xóa bỏ sự chia cắt về lãnh thổ và hoàn thành thống nhất đất nước về mặt nhà nước.",
+              "Thắng lợi của cuộc kháng chiến chống thực dân Pháp đã góp phần làm tan rã hệ thống thuộc địa của chủ nghĩa đế quốc.",
+              "Thắng lợi của cuộc kháng chiến chống thực dân Pháp đã bước đầu hoàn thành cuộc cách mạng dân tộc dân chủ nhân dân trên phạm vi cả nước.",
+              "Thắng lợi của cuộc kháng chiến chống thực dân Pháp đã làm tan rã hệ thống thuộc địa của chủ nghĩa thực dân mới."
+            ],
+            "correctIndex": 1,
+            "explanation": "Chiến thắng chống Pháp góp phần làm tan rã hệ thống thuộc địa của chủ nghĩa đế quốc (chủ nghĩa thực dân cũ)."
+          }
+        ],
+        "part2": [],
+        "part3": []
+      }
+    ]
   },
   "gdkt-pl": {
     "exams": [
@@ -13006,150 +13820,6 @@
         });
       }
 
-      // ==================== ƯỚC TÍNH LƯỢT DÙNG AI HÔM NAY (0 TOKEN GEMINI) ====================
-      const AI_QUOTA_CONFIG = {
-        storageKey: 'on_thi_12_ai_quota_v1',
-        dailyRpdLimit: 500,        // Hạn mức Free tham khảo của gemini-3.5-flash-lite (500 lượt/ngày)
-        dailyTokenBudget: 1500000, // Quỹ token tham khảo hiển thị theo dõi
-        essaysPerFullExam: 4       // Trung bình 1 bài kiểm tra đầy đủ có 4 câu tự luận/TLN
-      };
-      function getAiQuotaDayKey() {
-        try {
-          return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
-        } catch {
-          return new Date().toISOString().slice(0, 10);
-        }
-      }
-      function defaultAiQuotaObj() {
-        return {
-          dayKey: getAiQuotaDayKey(),
-          usedRequests: 0,
-          usedTokens: 0,
-          usedGradeCount: 0,
-          usedSearchCount: 0,
-          updatedAt: ''
-        };
-      }
-      function loadAiQuotaState() {
-        const today = getAiQuotaDayKey();
-        try {
-          const raw = localStorage.getItem(AI_QUOTA_CONFIG.storageKey);
-          if (raw) {
-            const p = JSON.parse(raw);
-            if (p && p.dayKey === today) {
-              return {
-                dayKey: today,
-                usedRequests: Math.max(0, parseInt(p.usedRequests, 10) || 0),
-                usedTokens: Math.max(0, parseInt(p.usedTokens, 10) || 0),
-                usedGradeCount: Math.max(0, parseInt(p.usedGradeCount, 10) || 0),
-                usedSearchCount: Math.max(0, parseInt(p.usedSearchCount, 10) || 0),
-                updatedAt: String(p.updatedAt || '')
-              };
-            }
-          }
-        } catch {}
-        return defaultAiQuotaObj();
-      }
-      function saveAiQuotaState(q) {
-        try { localStorage.setItem(AI_QUOTA_CONFIG.storageKey, JSON.stringify(q)); } catch {}
-      }
-      function getAiQuotaEstimates() {
-        const q = loadAiQuotaState();
-        const limit = AI_QUOTA_CONFIG.dailyRpdLimit;
-        const remainingRpd = Math.max(0, limit - q.usedRequests);
-        const fullExamsLeft = Math.floor(remainingRpd / AI_QUOTA_CONFIG.essaysPerFullExam);
-        const singleQuestionsLeft = remainingRpd;
-        const soSearchesLeft = remainingRpd;
-        const pctLeft = Math.max(0, Math.min(100, Math.round((remainingRpd / limit) * 100)));
-        return {
-          ...q,
-          dailyRpdLimit: limit,
-          remainingRpd,
-          fullExamsLeft,
-          singleQuestionsLeft,
-          soSearchesLeft,
-          pctLeft
-        };
-      }
-      function renderAiQuotaHomeStripHtml() {
-        const est = getAiQuotaEstimates();
-        const hasKey = Boolean(getEffectiveGeminiKey());
-        const toneCls = !hasKey
-          ? 'border-slate-200/90 bg-white/70 text-slate-600 dark:border-slate-700/70 dark:bg-slate-900/50 dark:text-slate-300'
-          : (est.pctLeft > 30
-            ? 'border-emerald-200/90 bg-emerald-50/75 text-emerald-900 dark:border-emerald-800/60 dark:bg-emerald-950/30 dark:text-emerald-200'
-            : (est.pctLeft > 10
-              ? 'border-amber-200/90 bg-amber-50/80 text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200'
-              : 'border-rose-200/90 bg-rose-50/80 text-rose-900 dark:border-rose-800/60 dark:bg-rose-950/30 dark:text-rose-200'));
-        const tokText = est.usedTokens >= 1000 ? `${(est.usedTokens / 1000).toFixed(1)}k` : `${est.usedTokens}`;
-        return `
-          <div data-ai-quota-strip class="mt-3 rounded-xl border px-3 py-2 text-[11.5px] leading-relaxed ${toneCls}">
-            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <span class="font-bold whitespace-nowrap">✨ Ước tính AI hôm nay${hasKey ? '' : ' (chưa bật key)'}:</span>
-              <span class="whitespace-nowrap"><b>~${est.fullExamsLeft}</b> bài kiểm tra đầy đủ (4 câu TL)</span>
-              <span class="opacity-40">•</span>
-              <span class="whitespace-nowrap"><b>~${est.singleQuestionsLeft}</b> câu tự luận lẻ</span>
-              <span class="opacity-40">•</span>
-              <span class="whitespace-nowrap"><b>~${est.soSearchesLeft}</b> lượt tra cứu đề Sở</span>
-            </div>
-            <div class="mt-0.5 text-[10.5px] opacity-80">
-              Đã dùng ${est.usedRequests}/${est.dailyRpdLimit} lượt (${tokText} token thực tế) • Ước tính cục bộ, không tốn token Gemini • Làm mới lúc 15:00
-            </div>
-          </div>
-        `;
-      }
-      function renderAiQuotaSoLineHtml() {
-        const est = getAiQuotaEstimates();
-        const tokText = est.usedTokens >= 1000 ? `${(est.usedTokens / 1000).toFixed(1)}k` : `${est.usedTokens}`;
-        return `
-          <div data-ai-quota-so class="text-[11px] text-sky-800/90 dark:text-sky-200/90 bg-white/65 dark:bg-slate-900/55 border border-sky-200/70 dark:border-sky-800/60 rounded-lg px-2.5 py-1.5 leading-relaxed">
-            <strong>Ước tính còn ~${est.soSearchesLeft} lượt gọi AI tra cứu câu hỏi hôm nay</strong>
-            (tương đương ~${est.fullExamsLeft} bài kiểm tra đầy đủ hoặc ~${est.singleQuestionsLeft} câu tự luận lẻ • đã dùng ${est.usedRequests}/${est.dailyRpdLimit} lượt, ${tokText} token • không tốn token để ước tính).
-          </div>
-        `;
-      }
-      function updateAiQuotaDom() {
-        document.querySelectorAll('[data-ai-quota-strip]').forEach((el) => {
-          el.outerHTML = renderAiQuotaHomeStripHtml();
-        });
-        document.querySelectorAll('[data-ai-quota-so]').forEach((el) => {
-          el.outerHTML = renderAiQuotaSoLineHtml();
-        });
-      }
-      async function syncAiQuotaFromCloud() {
-        try {
-          const doc = await fsGetDoc('config', 'ai_quota_usage');
-          const today = getAiQuotaDayKey();
-          const local = loadAiQuotaState();
-          if (doc && doc.dayKey === today) {
-            const merged = {
-              dayKey: today,
-              usedRequests: Math.max(local.usedRequests, parseInt(doc.usedRequests, 10) || 0),
-              usedTokens: Math.max(local.usedTokens, parseInt(doc.usedTokens, 10) || 0),
-              usedGradeCount: Math.max(local.usedGradeCount, parseInt(doc.usedGradeCount, 10) || 0),
-              usedSearchCount: Math.max(local.usedSearchCount, parseInt(doc.usedSearchCount, 10) || 0),
-              updatedAt: String(doc.updatedAt || local.updatedAt || '')
-            };
-            saveAiQuotaState(merged);
-            updateAiQuotaDom();
-          }
-        } catch (e) {
-          // Best-effort cloud sync; keep local fallback silently
-        }
-      }
-      function recordAiUsage({ kind = 'grade', tokens = 0 } = {}) {
-        const q = loadAiQuotaState();
-        q.usedRequests += 1;
-        q.usedTokens += Math.max(0, Math.round(Number(tokens) || 0));
-        if (kind === 'search') q.usedSearchCount += 1;
-        else q.usedGradeCount += 1;
-        q.updatedAt = new Date().toISOString();
-        saveAiQuotaState(q);
-        updateAiQuotaDom();
-        fsUpsertDoc('config', 'ai_quota_usage', q).catch(() => {});
-      }
-
-
       function simpleHashKey(str) {
         let h = 2166136261;
         for (let i = 0; i < str.length; i++) {
@@ -13260,7 +13930,6 @@ Bài:${draft.slice(0, 700)}`;
           clearTimeout(timer);
           if (!resp.ok) return localFallback();
           const data = await resp.json();
-          recordAiUsage({ kind: 'grade', tokens: data?.usageMetadata?.totalTokenCount || 550 });
           const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
           if (!rawText) return localFallback();
           const parsed = JSON.parse(rawText);
@@ -16227,21 +16896,10 @@ Bài:${draft.slice(0, 700)}`;
                 <span><i data-lucide="list-checks"></i><b data-countup="${totals.p1}">${totals.p1}</b> câu trắc nghiệm</span>
                 <span><i data-lucide="circle-check-big"></i><b data-countup="${totals.p2}">${totals.p2}</b> câu đúng/sai</span>
               </div>
-              ${renderAiQuotaHomeStripHtml()}
             </div>
-            <svg class="study-art" viewBox="0 0 320 175" aria-hidden="true" fill="none" stroke="#49342b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-              <ellipse cx="162" cy="155" rx="140" ry="10" fill="#edba84" opacity=".45" stroke="none"/>
-              <path fill="#ffae54" d="M79 118Q65 93 84 63L87 19Q88 9 100 16L136 39Q160 33 185 39L220 15Q231 9 232 23L235 65Q254 96 233 122Z"/>
-              <path fill="#ffcfab" stroke="none" d="M96 51L97 26L119 42ZM202 42L222 26L223 52Z"/>
-              <path d="M148 39l2 11m11-13v15m12-14-2 11M69 86l-19-6m20 16-21 3m200-13 19-6m-20 16 21 3"/>
-              <g fill="#fff9ea"><circle cx="125" cy="78" r="23"/><circle cx="195" cy="78" r="23"/></g>
-              <path d="M148 77q12-9 24 0m-70-3-19-6m135 6 18-6m-115 13q5-8 10 0m59 0q5-8 10 0m-50 13q5 7 10 0 5 7 10 0"/>
-              <path fill="#f4793d" d="M27 116l122 14h22l122-14-17 39-106 4q-10 9-20 0l-106-4Z"/>
-              <path fill="#fffdf4" d="M160 125Q116 101 35 107l17 39q72-4 108 10 36-14 108-10l17-39q-81-6-125 18Z"/>
-              <path d="M160 125v30m-92-30 55 5m79 0 52-5" stroke="#c89d78"/>
-              <path fill="#ffb65d" d="M80 117q-8-22 13-22t18 22q-14 10-31 0Zm129 0q-3-22 18-22t13 22q-16 10-31 0Z"/>
-              <path class="art-star" fill="#ffcd58" stroke="#dc8123" d="M39 28q1 14 14 16-13 2-14 16-2-14-15-16 13-2 15-16Z"/><path class="art-star art-star-2" fill="#ffcd58" stroke="#dc8123" d="M278 32q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11Z"/>
-            </svg>
+            <div class="aether-core-stage" aria-hidden="true">
+              <canvas id="aetherHeroCoreCanvas" width="320" height="220"></canvas>
+            </div>
           </section>
           <section aria-labelledby="subject-heading">
             <div class="subject-toolbar">
@@ -16681,7 +17339,6 @@ Bài:${draft.slice(0, 700)}`;
               if (!gResp.ok) {
                 throw new Error(gJson?.error?.message || `HTTP ${gResp.status}`);
               }
-              recordAiUsage({ kind: 'search', tokens: gJson?.usageMetadata?.totalTokenCount || 1800 });
               let rawText = gJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
               rawText = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
               const parsed = JSON.parse(rawText);
@@ -16983,7 +17640,6 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             });
             const gJson = await gResp.json();
             if (!gResp.ok) throw new Error(gJson?.error?.message || `HTTP ${gResp.status}`);
-            recordAiUsage({ kind: 'search', tokens: gJson?.usageMetadata?.totalTokenCount || 2200 });
             let rawText = gJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
             rawText = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
             const parsed = JSON.parse(rawText);
@@ -23843,21 +24499,41 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
       let _roomCamStream = null;
       let _roomCamStates = {};
 
+      let _roomCamFacing = 'user';
+      let _roomScreenStream = null;
+      let _roomScreenOn = false;
+      let _roomScreenRes = '730p';
+      let _roomScreenFps = 30;
+      let _roomCamSwitching = false;
+
+      function getActiveLocalVideoStream() {
+        if (_roomScreenOn && _roomScreenStream && _roomScreenStream.getVideoTracks().some((t) => t.readyState === 'live')) {
+          return _roomScreenStream;
+        }
+        if (_roomCamOn && _roomCamStream && _roomCamStream.getVideoTracks().some((t) => t.readyState === 'live')) {
+          return _roomCamStream;
+        }
+        return null;
+      }
+
       function broadcastMyCamState() {
         const rid = state.studyRoomId || _studyCurrentRoom?.roomId;
         if (!rid) return;
         const me = getRoomMe();
-        _roomCamStates[me.id] = { on: _roomCamOn, updatedAt: Date.now() };
+        const anyVideoOn = Boolean(_roomCamOn || _roomScreenOn);
+        _roomCamStates[me.id] = { on: anyVideoOn, screen: _roomScreenOn, updatedAt: Date.now() };
         broadcastStudyEvent({
           type: 'room_cam',
           roomId: rid,
           memberId: me.id,
-          on: _roomCamOn
+          on: anyVideoOn,
+          screen: _roomScreenOn
         });
       }
 
       function syncLocalVideoToAllRtcPeers() {
-        const vTrack = (_roomCamOn && _roomCamStream) ? (_roomCamStream.getVideoTracks()[0] || null) : null;
+        const activeLocalStream = getActiveLocalVideoStream();
+        const vTrack = activeLocalStream ? (activeLocalStream.getVideoTracks()[0] || null) : null;
         _rtcPeers.forEach((entry) => {
           try {
             if (!entry.videoSender && entry.pc && typeof entry.pc.getTransceivers === 'function') {
@@ -23872,8 +24548,10 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                 if (!vTrack || typeof entry.videoSender.getParameters !== 'function') return;
                 const params = entry.videoSender.getParameters();
                 if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
-                params.encodings[0].maxBitrate = 2500000; // 2.5 Mbps cho HD 720p 50-60fps
-                params.encodings[0].maxFramerate = 60;
+                const targetFps = _roomScreenOn ? _roomScreenFps : 60;
+                const targetBitrate = _roomScreenOn ? (_roomScreenRes === '1080p' ? 4500000 : 2800000) : 2500000;
+                params.encodings[0].maxBitrate = targetBitrate;
+                params.encodings[0].maxFramerate = targetFps;
                 params.degradationPreference = 'maintain-framerate';
                 entry.videoSender.setParameters(params).catch(() => {});
               }).catch(() => {});
@@ -23885,26 +24563,66 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
       function attachVideoToCard(card, stream, isLocal) {
         if (!card) return;
         let vid = card.querySelector('video.room-video-feed');
+        let flipBtn = card.querySelector('#roomCamFlipBtn');
+        let screenBadge = card.querySelector('.room-screen-badge');
         if (!stream) {
           card.classList.remove('has-video');
           if (vid) {
             try { vid.srcObject = null; } catch (_) {}
             vid.remove();
           }
+          if (flipBtn) flipBtn.remove();
+          if (screenBadge) screenBadge.remove();
           return;
         }
+        const shouldMirror = Boolean(isLocal && !_roomScreenOn && _roomCamFacing === 'user');
+        const shouldContain = Boolean(isLocal && _roomScreenOn);
         if (!vid) {
           vid = document.createElement('video');
-          vid.className = 'room-video-feed' + (isLocal ? ' is-local' : '');
+          vid.className = 'room-video-feed';
           vid.autoplay = true;
           vid.playsInline = true;
           vid.setAttribute('playsinline', '');
           vid.muted = true; // luôn mute thẻ video vì âm thanh phát riêng qua audioEl WebRTC
           card.insertBefore(vid, card.firstChild);
         }
+        vid.classList.toggle('is-local', shouldMirror);
+        if (shouldContain) vid.classList.add('fit-contain');
         if (vid.srcObject !== stream) vid.srcObject = stream;
         vid.play().catch(() => {});
         card.classList.add('has-video');
+
+        if (isLocal && _roomCamOn && !_roomScreenOn) {
+          if (!flipBtn) {
+            flipBtn = document.createElement('button');
+            flipBtn.id = 'roomCamFlipBtn';
+            flipBtn.type = 'button';
+            flipBtn.className = 'room-cam-flip-btn';
+            flipBtn.title = 'Xoay camera (trước / sau)';
+            flipBtn.setAttribute('aria-label', 'Xoay camera');
+            flipBtn.innerHTML = '<i data-lucide="switch-camera" class="w-4 h-4"></i>';
+            flipBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              switchRoomCamera();
+            });
+            card.appendChild(flipBtn);
+            if (window.lucide?.createIcons) window.lucide.createIcons();
+          }
+          if (screenBadge) screenBadge.remove();
+        } else {
+          if (flipBtn) flipBtn.remove();
+        }
+
+        if (isLocal && _roomScreenOn) {
+          if (!screenBadge) {
+            screenBadge = document.createElement('div');
+            screenBadge.className = 'room-screen-badge';
+            card.appendChild(screenBadge);
+          }
+          screenBadge.textContent = `Share ${_roomScreenRes} • ${_roomScreenFps}fps`;
+        } else if (screenBadge) {
+          screenBadge.remove();
+        }
       }
 
       function applyRoomCamVisuals() {
@@ -23917,11 +24635,17 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           camBtn.innerHTML = `<i data-lucide="${_roomCamOn ? 'video' : 'video-off'}" class="w-5 h-5"></i>`;
           if (window.lucide?.createIcons) window.lucide.createIcons();
         }
+        const shareBtn = document.getElementById('studyRoomFabShareBtn');
+        if (shareBtn) {
+          shareBtn.classList.toggle('share-on', _roomScreenOn);
+          shareBtn.title = _roomScreenOn ? `Dừng chia sẻ (${_roomScreenRes} • ${_roomScreenFps}fps)` : 'Chia sẻ màn hình';
+          shareBtn.setAttribute('aria-label', shareBtn.title);
+        }
         document.querySelectorAll('[data-room-member-id]').forEach((card) => {
           const mid = card.getAttribute('data-room-member-id');
           if (mid === me.id) {
-            const hasLocal = Boolean(_roomCamOn && _roomCamStream && _roomCamStream.getVideoTracks().some((t) => t.readyState === 'live'));
-            attachVideoToCard(card, hasLocal ? _roomCamStream : null, true);
+            const activeStream = getActiveLocalVideoStream();
+            attachVideoToCard(card, activeStream, true);
           } else {
             const entry = _rtcPeers.get(mid);
             const rStream = entry?.remoteVideoStream || null;
@@ -23942,6 +24666,138 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         syncLocalVideoToAllRtcPeers();
         broadcastMyCamState();
         applyRoomCamVisuals();
+      }
+
+      async function switchRoomCamera() {
+        if (!_roomCamOn || _roomCamSwitching) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        _roomCamSwitching = true;
+        const flipBtn = document.getElementById('roomCamFlipBtn');
+        if (flipBtn) flipBtn.classList.add('is-spinning');
+        const nextFacing = _roomCamFacing === 'user' ? 'environment' : 'user';
+        try {
+          let newStream;
+          try {
+            newStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { exact: nextFacing }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 60 } },
+              audio: false
+            });
+          } catch (_) {
+            newStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: nextFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+              audio: false
+            });
+          }
+          const oldStream = _roomCamStream;
+          _roomCamStream = newStream;
+          _roomCamFacing = nextFacing;
+          const vt = newStream.getVideoTracks()[0];
+          if (vt) {
+            vt.onended = () => {
+              if (_roomCamOn) {
+                stopRoomCam();
+                showToast('Camera đã tạm tắt — chạm lại để bật.');
+              }
+            };
+          }
+          if (oldStream) {
+            try { oldStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+          }
+          syncLocalVideoToAllRtcPeers();
+          applyRoomCamVisuals();
+          showToast(nextFacing === 'user' ? 'Đã chuyển sang camera trước' : 'Đã chuyển sang camera sau');
+        } catch (err) {
+          showToast('Không thể xoay camera trên thiết bị này.');
+          console.warn('[SwitchCam]', err);
+        } finally {
+          _roomCamSwitching = false;
+          setTimeout(() => document.getElementById('roomCamFlipBtn')?.classList.remove('is-spinning'), 420);
+        }
+      }
+
+      function stopRoomScreenShare(silent = false) {
+        _roomScreenOn = false;
+        if (_roomScreenStream) {
+          try { _roomScreenStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+          _roomScreenStream = null;
+        }
+        syncLocalVideoToAllRtcPeers();
+        broadcastMyCamState();
+        applyRoomCamVisuals();
+        if (!silent) showToast('Đã dừng chia sẻ màn hình');
+      }
+
+      async function startRoomScreenShare(res, fps) {
+        const chosenRes = (res === '1080p') ? '1080p' : '730p';
+        const chosenFps = [30, 45, 60].includes(Number(fps)) ? Number(fps) : 30;
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+          showToast('Trình duyệt hoặc thiết bị này chưa hỗ trợ chia sẻ màn hình.');
+          return;
+        }
+        const targetW = chosenRes === '1080p' ? 1920 : 1280;
+        const targetH = chosenRes === '1080p' ? 1080 : 730;
+        try {
+          let stream;
+          try {
+            stream = await navigator.mediaDevices.getDisplayMedia({
+              video: {
+                width: { ideal: targetW },
+                height: { ideal: targetH },
+                frameRate: { ideal: chosenFps, max: chosenFps }
+              },
+              audio: false
+            });
+          } catch (sErr) {
+            if (sErr?.name === 'OverconstrainedError' || sErr?.name === 'TypeError') {
+              stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+            } else {
+              throw sErr;
+            }
+          }
+          if (_roomScreenStream) {
+            try { _roomScreenStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+          }
+          _roomScreenStream = stream;
+          _roomScreenRes = chosenRes;
+          _roomScreenFps = chosenFps;
+          _roomScreenOn = true;
+          const vt = stream.getVideoTracks()[0];
+          if (vt) {
+            try {
+              vt.applyConstraints({
+                width: { ideal: targetW },
+                height: { ideal: targetH },
+                frameRate: { ideal: chosenFps, max: chosenFps }
+              }).catch(() => {});
+            } catch (_) {}
+            vt.onended = () => {
+              if (_roomScreenOn) stopRoomScreenShare(false);
+            };
+          }
+          syncLocalVideoToAllRtcPeers();
+          broadcastMyCamState();
+          pollRtcSignaling();
+          applyRoomCamVisuals();
+          document.getElementById('screenShareModal')?.classList.add('hidden');
+          showToast(`Đang share màn hình ${chosenRes} • ${chosenFps}fps`);
+        } catch (err) {
+          const nm = String(err?.name || '');
+          if (nm !== 'NotAllowedError' && nm !== 'AbortError') {
+            showToast(`Không chia sẻ được màn hình (${nm || err?.message || 'lỗi'}).`);
+          }
+        }
+      }
+
+      function openScreenShareModal() {
+        if (_roomScreenOn) {
+          stopRoomScreenShare(false);
+          return;
+        }
+        const m = document.getElementById('screenShareModal');
+        if (!m) return;
+        m.classList.remove('hidden');
+        m.querySelectorAll('[data-ss-res]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-ss-res') === _roomScreenRes));
+        m.querySelectorAll('[data-ss-fps]').forEach((b) => b.classList.toggle('active', Number(b.getAttribute('data-ss-fps')) === _roomScreenFps));
       }
 
       async function toggleRoomCam() {
@@ -24747,6 +25603,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         stopRoomExamTimer();
         _roomExamState = null;
         stopRoomMic();
+        stopRoomScreenShare(true);
         stopRoomCam();
         closeAllRtcPeers();
         removeHostConfigWidget();
@@ -25347,6 +26204,9 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
               <button type="button" id="studyRoomFabCamBtn" class="meet-dock-btn ${_roomCamOn ? 'cam-on' : ''}" aria-label="${_roomCamOn ? 'Tắt camera' : 'Bật camera'}" title="${_roomCamOn ? 'Tắt camera' : 'Bật camera'}">
                 <i data-lucide="${_roomCamOn ? 'video' : 'video-off'}" class="w-5 h-5"></i>
               </button>
+              <button type="button" id="studyRoomFabShareBtn" class="meet-dock-btn ${_roomScreenOn ? 'share-on' : ''}" aria-label="Chia sẻ màn hình" title="Chia sẻ màn hình">
+                <i data-lucide="monitor-up" class="w-5 h-5"></i>
+              </button>
               <button type="button" id="studyRoomFabSpeakerBtn" class="meet-dock-btn ${_roomSpeakerMuted ? 'speaker-muted' : ''}" aria-label="${_roomSpeakerMuted ? 'Bật loa nghe phòng' : 'Tắt tiếng loa phòng'}" title="${_roomSpeakerMuted ? 'Bật loa nghe phòng' : 'Tắt tiếng loa phòng'}">
                 <i data-lucide="${_roomSpeakerMuted ? 'volume-x' : 'volume-2'}" class="w-5 h-5"></i>
               </button>
@@ -25494,6 +26354,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         document.getElementById('studyRoomStartBtn')?.addEventListener('click', () => startRoomMatchByHost());
         document.getElementById('studyRoomFabMicBtn')?.addEventListener('click', () => toggleRoomMic());
         document.getElementById('studyRoomFabCamBtn')?.addEventListener('click', () => toggleRoomCam());
+        document.getElementById('studyRoomFabShareBtn')?.addEventListener('click', () => openScreenShareModal());
         document.getElementById('studyRoomFabSpeakerBtn')?.addEventListener('click', () => toggleRoomSpeaker());
         applyRoomCamVisuals();
         document.getElementById('meetDockLeaveBtn')?.addEventListener('click', () => {
@@ -25927,6 +26788,13 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           state.timedIncludeEssay = false;
           startTimedExam();
         },
+        startScreenShare: (res, fps) => startRoomScreenShare(res, fps),
+        stopScreenShare: () => stopRoomScreenShare(false),
+        switchCamera: () => switchRoomCamera(),
+        setScreenSharePreset: (res, fps) => {
+          if (res === '730p' || res === '1080p') _roomScreenRes = res;
+          if ([30, 45, 60].includes(Number(fps))) _roomScreenFps = Number(fps);
+        },
         escapeHtml: (s) => escapeHtml(s),
         formatMathChem: (s) => formatMathChem(s),
         getTheoryFlashcards: () => collectTheoryFlashcards(),
@@ -25967,8 +26835,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         document.getElementById('applyImportBtn')?.addEventListener('click', applyJsonImport);
         document.getElementById('importModal')?.addEventListener('click', (e) => { if (e.target.id === 'importModal') closeImportModal(); });
         initAccountAndHiddenGesture();
-        syncGeminiKeyFromCloud().then(() => updateAiQuotaDom());
-        syncAiQuotaFromCloud();
+        syncGeminiKeyFromCloud();
         initScrollAndTapEffects();
       render();
       startGlobalBattleWatcher();
@@ -28533,22 +29400,135 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
   <canvas id="aetherBgCanvas" aria-hidden="true"></canvas>
   <script id="onthi12-aether-fx-script">
     (function () {
-      const FX_KEY = 'onthi12_aether_fx_v1';
-      let fxEnabled = true;
+      const SETTINGS_KEY = 'aether_nexus_fx_v1';
+      const LEGACY_KEY = 'onthi12_aether_fx_v1';
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 1;
+      const isSmallScreen = window.matchMedia('(max-width: 768px)').matches;
+      const lowMem = (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+
+      const state = {
+        enabled: true,
+        mode: 'ultra',
+        density: 1.0,
+        sound: false,
+        aiState: 'idle' // idle | sending | processing | analyzing | completed | error
+      };
+
       try {
-        const s = localStorage.getItem(FX_KEY);
-        if (s === '0' || s === 'false') fxEnabled = false;
+        const legacy = localStorage.getItem(LEGACY_KEY);
+        if (legacy === '0' || legacy === 'false') state.enabled = false;
+        // Always default to ULTRA (ignore any legacy mode downgrade)
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+          enabled: state.enabled,
+          mode: 'ultra',
+          density: state.density,
+          sound: state.sound
+        }));
       } catch (_) {}
 
-      const bgCanvas = document.getElementById('aetherBgCanvas');
-      if (!bgCanvas) return;
-      const ctx = bgCanvas.getContext('2d');
-      const isMobile = window.matchMedia('(max-width: 768px)').matches || (navigator.maxTouchPoints || 0) > 1;
-      const P_COUNT = isMobile ? 48 : 88;
-      let W = 0, H = 0, DPR = 1, rafId = 0, mx = -9999, my = -9999;
+      function saveSettings() {
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+            enabled: state.enabled,
+            mode: state.mode,
+            density: state.density,
+            sound: state.sound
+          }));
+          localStorage.setItem(LEGACY_KEY, state.enabled ? '1' : '0');
+        } catch (_) {}
+      }
 
-      function resize() {
-        DPR = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+      // ==================== OPTIONAL WEB AUDIO UI SOUND ENGINE ====================
+      let audioCtx = null;
+      function playUiSound(type) {
+        if (!state.sound || !state.enabled) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          if (type === 'click') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(760, now + 0.055);
+            gain.gain.setValueAtTime(0.035, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.start(now); osc.stop(now + 0.085);
+          } else if (type === 'chime') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(587, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+            gain.gain.setValueAtTime(0.04, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now); osc.stop(now + 0.3);
+          }
+        } catch (_) {}
+      }
+
+      // ==================== UNIVERSE CANVAS ENGINE ====================
+      const bgCanvas = document.getElementById('aetherBgCanvas');
+      const ctx = bgCanvas ? bgCanvas.getContext('2d', { alpha: true }) : null;
+      let W = window.innerWidth, H = window.innerHeight, DPR = 1;
+      let rafBg = 0, mx = -9999, my = -9999, smx = -9999, smy = -9999;
+      let t = 0;
+
+      function getParticleTarget() {
+        const base = state.mode === 'low' ? 24 : (state.mode === 'ultra' ? 128 : 74);
+        const mobileScale = isSmallScreen ? 0.56 : 1.0;
+        const hwScale = lowMem ? 0.72 : 1.0;
+        return Math.max(12, Math.round(base * mobileScale * hwScale * state.density));
+      }
+
+      const paletteDark = [
+        [0, 229, 255],   // Electric Cyan
+        [66, 133, 255],  // Plasma Blue
+        [155, 92, 255],  // Neon Violet
+        [192, 132, 252], // Aurora Purple
+      ];
+      const paletteLight = [
+        [2, 132, 199],
+        [66, 133, 255],
+        [124, 58, 237],
+      ];
+
+      let particles = [];
+      let pulses = [];
+      let morphTarget = null;
+      let morphUntil = 0;
+
+      function createParticle(i) {
+        const z = 0.35 + Math.random() * 0.95; // depth layer
+        return {
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.28 * z,
+          vy: (Math.random() - 0.5) * 0.28 * z,
+          r: (0.75 + Math.random() * 1.9) * z,
+          z,
+          colorIdx: i % 4,
+          phase: Math.random() * Math.PI * 2,
+          orbitAmp: Math.random() < 0.35 ? (0.12 + Math.random() * 0.24) : 0,
+          orbitFreq: 0.4 + Math.random() * 0.8,
+          tx: null, ty: null
+        };
+      }
+
+      function rebuildParticles() {
+        const count = getParticleTarget();
+        while (particles.length < count) particles.push(createParticle(particles.length));
+        if (particles.length > count) particles.length = count;
+      }
+
+      let resizeTimer = 0;
+      function resizeBg() {
+        if (!bgCanvas || !ctx) return;
+        DPR = Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.4 : 1.85);
         W = window.innerWidth;
         H = window.innerHeight;
         bgCanvas.width = Math.floor(W * DPR);
@@ -28556,102 +29536,961 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         bgCanvas.style.width = W + 'px';
         bgCanvas.style.height = H + 'px';
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        rebuildParticles();
       }
-      window.addEventListener('resize', resize);
-      resize();
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resizeBg, 140);
+      }, { passive: true });
+      resizeBg();
 
-      window.addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
-      window.addEventListener('pointerleave', () => { mx = -9999; my = -9999; }, { passive: true });
+      // Particle Morphing shapes (centered normalized coordinates)
+      function sampleMorphShape(shape, n) {
+        const pts = [];
+        const cx = W * 0.5, cy = H * 0.46;
+        const S = Math.min(W, H) * 0.22;
+        for (let i = 0; i < n; i++) {
+          const u = (i / Math.max(1, n)) * Math.PI * 2;
+          let x = 0, y = 0;
+          if (shape === 'heart') {
+            x = 16 * Math.pow(Math.sin(u), 3) / 16;
+            y = -(13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) / 16;
+          } else if (shape === 'star') {
+            const rad = (i % 2 === 0) ? 1.0 : 0.44;
+            x = Math.cos(u - Math.PI / 2) * rad;
+            y = Math.sin(u - Math.PI / 2) * rad;
+          } else if (shape === 'check') {
+            const p = i / Math.max(1, n);
+            if (p < 0.36) {
+              const k = p / 0.36;
+              x = -0.65 + k * 0.45;
+              y = 0.05 + k * 0.45;
+            } else {
+              const k = (p - 0.36) / 0.64;
+              x = -0.20 + k * 0.92;
+              y = 0.50 - k * 1.02;
+            }
+          } else if (shape === 'trophy') {
+            const p = i / Math.max(1, n);
+            if (p < 0.65) {
+              const a = (p / 0.65) * Math.PI;
+              x = Math.cos(a) * 0.62;
+              y = -0.35 + Math.sin(a) * 0.65;
+            } else {
+              const k = (p - 0.65) / 0.35;
+              x = (k - 0.5) * 0.72;
+              y = 0.55;
+            }
+          } else {
+            // default AI orbital emblem
+            const ring = i % 2 === 0 ? 1 : 0.55;
+            x = Math.cos(u) * ring;
+            y = Math.sin(u) * (ring === 1 ? 0.52 : 1);
+          }
+          pts.push({ x: cx + x * S, y: cy + y * S });
+        }
+        return pts;
+      }
 
-      const pts = Array.from({ length: P_COUNT }, (_, i) => ({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 0.34,
-        vy: (Math.random() - 0.5) * 0.34,
-        r: 1.0 + Math.random() * 2.1,
-        hue: i % 3 === 0 ? 198 : (i % 3 === 1 ? 258 : 326),
-        phase: Math.random() * Math.PI * 2,
-      }));
+      function triggerMorph(shapeName) {
+        if (!state.enabled || prefersReduced) return;
+        const pts = sampleMorphShape(shapeName || 'ai', particles.length);
+        for (let i = 0; i < particles.length; i++) {
+          particles[i].tx = pts[i].x;
+          particles[i].ty = pts[i].y;
+        }
+        morphTarget = shapeName || 'ai';
+        morphUntil = performance.now() + 2600;
+        playUiSound('chime');
+      }
 
-      let t = 0;
-      function draw() {
-        if (!fxEnabled || document.hidden) {
-          rafId = 0;
+      // Desktop cursor light
+      const cursorLight = document.getElementById('aetherCursorLight');
+      if (!isTouch && !prefersReduced) {
+        window.addEventListener('pointermove', (e) => {
+          mx = e.clientX;
+          my = e.clientY;
+          if (cursorLight && state.enabled && state.mode !== 'low') {
+            cursorLight.style.opacity = '1';
+            cursorLight.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
+          }
+        }, { passive: true });
+        window.addEventListener('pointerleave', () => {
+          mx = -9999; my = -9999;
+          if (cursorLight) cursorLight.style.opacity = '0';
+        }, { passive: true });
+      }
+
+      function drawNebulaAndBeams(isDark) {
+        if (state.mode === 'low') return;
+        // Soft breathing nebula clouds
+        const n1x = W * (0.22 + 0.04 * Math.sin(t * 0.22));
+        const n1y = H * (0.26 + 0.04 * Math.cos(t * 0.18));
+        const g1 = ctx.createRadialGradient(n1x, n1y, 10, n1x, n1y, Math.max(W, H) * 0.42);
+        g1.addColorStop(0, isDark ? 'rgba(0, 229, 255, 0.085)' : 'rgba(0, 180, 255, 0.065)');
+        g1.addColorStop(1, 'transparent');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+
+        const n2x = W * (0.78 + 0.05 * Math.cos(t * 0.17));
+        const n2y = H * (0.68 + 0.04 * Math.sin(t * 0.21));
+        const g2 = ctx.createRadialGradient(n2x, n2y, 10, n2x, n2y, Math.max(W, H) * 0.45);
+        g2.addColorStop(0, isDark ? 'rgba(155, 92, 255, 0.095)' : 'rgba(124, 58, 237, 0.055)');
+        g2.addColorStop(1, 'transparent');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, W, H);
+
+        // Volumetric diagonal light beam (Ultra only or subtle in Balanced dark)
+        if (isDark && (state.mode === 'ultra' || !isSmallScreen)) {
+          ctx.save();
+          const bx = W * (0.5 + 0.16 * Math.sin(t * 0.12));
+          ctx.translate(bx, -H * 0.1);
+          ctx.rotate(0.28);
+          const bg = ctx.createLinearGradient(0, 0, 0, H * 1.15);
+          bg.addColorStop(0, state.mode === 'ultra' ? 'rgba(0, 229, 255, 0.055)' : 'rgba(0, 229, 255, 0.032)');
+          bg.addColorStop(0.5, 'rgba(155, 92, 255, 0.02)');
+          bg.addColorStop(1, 'transparent');
+          ctx.fillStyle = bg;
+          ctx.fillRect(-130, 0, 260, H * 1.2);
+          ctx.restore();
+        }
+      }
+
+      // Occasional cinematic Yellow / Blue / Red ambient light flash
+      const FLASH_COLORS = [
+        [255, 214, 70],   // Vàng (Gold/Yellow)
+        [56, 189, 255],   // Xanh (Electric Blue/Cyan)
+        [255, 78, 106],   // Đỏ (Neon Red)
+      ];
+      let activeFlash = null;
+      let nextFlashAt = performance.now() + 2600 + Math.random() * 2400;
+      let lastFlashIdx = -1;
+
+      function drawColorFlash(now, isDark) {
+        if (prefersReduced) return;
+        if (!activeFlash && now >= nextFlashAt) {
+          let idx = Math.floor(Math.random() * FLASH_COLORS.length);
+          if (idx === lastFlashIdx) idx = (idx + 1) % FLASH_COLORS.length;
+          lastFlashIdx = idx;
+          activeFlash = {
+            color: FLASH_COLORS[idx],
+            x: W * (0.18 + Math.random() * 0.64),
+            y: H * (0.15 + Math.random() * 0.62),
+            start: now,
+            duration: 950 + Math.random() * 650,
+            maxRadius: Math.max(W, H) * (0.42 + Math.random() * 0.24),
+            peakAlpha: isDark ? 0.22 : 0.14
+          };
+        }
+        if (!activeFlash) return;
+        const elapsed = now - activeFlash.start;
+        if (elapsed >= activeFlash.duration) {
+          activeFlash = null;
+          nextFlashAt = now + 2800 + Math.random() * 4200;
           return;
         }
-        t += 0.015;
+        const p = elapsed / activeFlash.duration;
+        // Quick bright inhale + smooth exponential fade out
+        const env = p < 0.18 ? (p / 0.18) : Math.pow(1 - (p - 0.18) / 0.82, 2.0);
+        const alpha = activeFlash.peakAlpha * env;
+        const [r, g, b] = activeFlash.color;
+        const rad = activeFlash.maxRadius * (0.55 + 0.45 * p);
+        const fg = ctx.createRadialGradient(activeFlash.x, activeFlash.y, 10, activeFlash.x, activeFlash.y, rad);
+        fg.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`);
+        fg.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, ${(alpha * 0.35).toFixed(3)})`);
+        fg.addColorStop(1, 'transparent');
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function drawBg() {
+        if (!ctx || !state.enabled || document.hidden || prefersReduced) {
+          rafBg = 0;
+          return;
+        }
+        t += 0.016;
+        if (mx > -999) {
+          smx += (mx - smx) * 0.08;
+          smy += (my - smy) * 0.08;
+        }
         ctx.clearRect(0, 0, W, H);
+
         const isDark = document.documentElement.classList.contains('dark');
-        const maxDist = isMobile ? 95 : 132;
-        const maxDistSq = maxDist * maxDist;
-
-        for (let i = 0; i < P_COUNT; i++) {
-          const p = pts[i];
-          // Soft mouse parallax pull
-          if (mx > -999) {
-            const dx = mx - p.x;
-            const dy = my - p.y;
-            const d2 = dx * dx + dy * dy;
-            if (d2 < 26000 && d2 > 64) {
-              p.vx += dx * 0.000018;
-              p.vy += dy * 0.000018;
-            }
+        const pal = isDark ? paletteDark : paletteLight;
+        const now = performance.now();
+        drawNebulaAndBeams(isDark);
+        drawColorFlash(now, isDark);
+        const isMorphing = morphTarget && now < morphUntil;
+        if (morphTarget && now >= morphUntil) {
+          morphTarget = null;
+          for (let i = 0; i < particles.length; i++) {
+            particles[i].tx = null;
+            particles[i].ty = null;
           }
-          p.vx *= 0.992;
-          p.vy *= 0.992;
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < -12) p.x = W + 12;
-          else if (p.x > W + 12) p.x = -12;
-          if (p.y < -12) p.y = H + 12;
-          else if (p.y > H + 12) p.y = -12;
+        }
 
-          const tw = 0.45 + 0.55 * Math.sin(t * 2 + p.phase);
-          ctx.fillStyle = isDark
-            ? `hsla(${p.hue}, 92%, 74%, ${(tw * 0.58).toFixed(2)})`
-            : `hsla(${p.hue}, 82%, 52%, ${(tw * 0.34).toFixed(2)})`;
+        const n = particles.length;
+        for (let i = 0; i < n; i++) {
+          const p = particles[i];
+          if (isMorphing && p.tx !== null) {
+            p.x += (p.tx - p.x) * 0.065;
+            p.y += (p.ty - p.y) * 0.065;
+          } else {
+            if (!isTouch && mx > -999 && state.mode !== 'low') {
+              const dx = mx - p.x;
+              const dy = my - p.y;
+              const d2 = dx * dx + dy * dy;
+              if (d2 < 34000 && d2 > 144) {
+                p.vx += dx * 0.000012 * p.z;
+                p.vy += dy * 0.000012 * p.z;
+              }
+            }
+            p.vx *= 0.992;
+            p.vy *= 0.992;
+            p.x += p.vx + (p.orbitAmp ? Math.cos(t * p.orbitFreq + p.phase) * p.orbitAmp : 0);
+            p.y += p.vy + (p.orbitAmp ? Math.sin(t * p.orbitFreq + p.phase) * p.orbitAmp : 0);
+            if (p.x < -16) p.x = W + 16;
+            else if (p.x > W + 16) p.x = -16;
+            if (p.y < -16) p.y = H + 16;
+            else if (p.y > H + 16) p.y = -16;
+          }
+
+          const tw = 0.45 + 0.55 * Math.sin(t * 1.9 + p.phase);
+          const col = pal[p.colorIdx % pal.length];
+          const alpha = (isDark ? 0.68 : 0.42) * tw * Math.min(1, p.z + 0.2);
+
+          if (state.mode === 'ultra' && isDark && p.z > 0.92) {
+            ctx.beginPath();
+            ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${(alpha * 0.22).toFixed(3)})`;
+            ctx.arc(p.x, p.y, p.r * 3.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${alpha.toFixed(3)})`;
+          ctx.arc(p.x, p.y, isMorphing ? p.r * 1.35 : p.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Delicate constellation links between nearby particles
-        ctx.lineWidth = isDark ? 0.7 : 0.55;
-        for (let i = 0; i < P_COUNT; i++) {
-          const a = pts[i];
-          for (let j = i + 1; j < P_COUNT; j++) {
-            const b = pts[j];
-            const dx = a.x - b.x;
-            const dy = a.y - b.y;
-            const d2 = dx * dx + dy * dy;
-            if (d2 < maxDistSq) {
-              const alpha = (1 - d2 / maxDistSq) * (isDark ? 0.16 : 0.1);
-              ctx.strokeStyle = isDark
-                ? `rgba(147, 197, 253, ${alpha.toFixed(3)})`
-                : `rgba(79, 70, 229, ${alpha.toFixed(3)})`;
-              ctx.beginPath();
-              ctx.moveTo(a.x, a.y);
-              ctx.lineTo(b.x, b.y);
-              ctx.stroke();
+        // Constellation links (Balanced & Ultra)
+        if (state.mode !== 'low') {
+          const maxDist = isSmallScreen ? 88 : (state.mode === 'ultra' ? 142 : 122);
+          const maxDistSq = maxDist * maxDist;
+          const cap = Math.min(n, state.mode === 'ultra' ? 96 : 64);
+          ctx.lineWidth = isDark ? 0.65 : 0.5;
+          for (let i = 0; i < cap; i++) {
+            const a = particles[i];
+            for (let j = i + 1; j < cap; j++) {
+              const b = particles[j];
+              const dx = a.x - b.x;
+              const dy = a.y - b.y;
+              const d2 = dx * dx + dy * dy;
+              if (d2 < maxDistSq) {
+                const ratio = 1 - d2 / maxDistSq;
+                const al = ratio * (isDark ? 0.16 : 0.09);
+                ctx.strokeStyle = isDark
+                  ? `rgba(0, 229, 255, ${al.toFixed(3)})`
+                  : `rgba(66, 133, 255, ${al.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+
+                if (state.mode === 'ultra' && pulses.length < 6 && Math.random() < 0.0005) {
+                  pulses.push({ ax: a.x, ay: a.y, bx: b.x, by: b.y, p: 0 });
+                }
+              }
+            }
+          }
+
+          // Traveling energy pulses
+          for (let k = pulses.length - 1; k >= 0; k--) {
+            const pl = pulses[k];
+            pl.p += 0.04;
+            if (pl.p >= 1) { pulses.splice(k, 1); continue; }
+            const px = pl.ax + (pl.bx - pl.ax) * pl.p;
+            const py = pl.ay + (pl.by - pl.ay) * pl.p;
+            ctx.beginPath();
+            ctx.fillStyle = isDark ? 'rgba(0, 229, 255, 0.85)' : 'rgba(124, 58, 237, 0.75)';
+            ctx.arc(px, py, 2.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        rafBg = requestAnimationFrame(drawBg);
+      }
+
+      // ==================== HERO AETHER ENERGY CORE RENDERER ====================
+      let coreCanvas = null, coreCtx = null, rafCore = 0, coreAngle = 0;
+      const AI_STATE_META = {
+        idle:       { c1: '#00E5FF', c2: '#9B5CFF', speed: 1.0 },
+        sending:    { c1: '#4285FF', c2: '#00E5FF', speed: 2.0 },
+        processing: { c1: '#9B5CFF', c2: '#00E5FF', speed: 2.6 },
+        analyzing:  { c1: '#C084FC', c2: '#00E5FF', speed: 2.9 },
+        completed:  { c1: '#35E6A0', c2: '#00E5FF', speed: 1.3 },
+        error:      { c1: '#FF5C78', c2: '#FFBF5E', speed: 1.7 }
+      };
+
+      // High-density 3D orbiting micro-sparks around the Aether Core
+      const CORE_SPARKS = Array.from({ length: 30 }, (_, i) => ({
+        theta: Math.random() * Math.PI * 2,
+        phi: (Math.random() - 0.5) * Math.PI * 0.9,
+        dist: 48 + Math.random() * 34,
+        speed: (0.45 + Math.random() * 0.95) * (i % 2 === 0 ? 1 : -1),
+        size: 1.0 + Math.random() * 1.9,
+        phase: Math.random() * Math.PI * 2,
+        isCyan: i % 3 !== 0
+      }));
+
+      // Interactive Double-Click / Double-Tap Drop, Free Drag & Throw, 4-Wall Elastic Bounce, 10s Idle Auto-Return
+      const CORE_IDLE_RETURN_MS = 10000;
+      const coreDrop = {
+        active: false,
+        returning: false,
+        dragging: false,
+        dragPointerId: null,
+        dragOffsetX: 0,
+        dragOffsetY: 0,
+        dragSamples: [],
+        lastInteractAt: 0,
+        x: 0,
+        y: 0,
+        homeX: 0,
+        homeY: 0,
+        w: 296,
+        h: 204,
+        vy: 0,
+        vx: 0,
+        scaleX: 1,
+        scaleY: 1,
+        targetScaleX: 1,
+        targetScaleY: 1,
+        bounces: 0,
+        lastTs: 0,
+        returnT: 0,
+        returnStartX: 0,
+        returnStartY: 0
+      };
+      let lastCoreTapAt = 0;
+
+      function syncCoreCanvasSize() {
+        if (!coreCanvas || !coreCtx) return { w: 296, h: 204 };
+        const rect = coreDrop.active
+          ? { width: coreDrop.w, height: coreDrop.h }
+          : coreCanvas.getBoundingClientRect();
+        const cw = Math.max(120, Math.round(rect.width || 296));
+        const ch = Math.max(100, Math.round(rect.height || 204));
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const bw = Math.round(cw * dpr);
+        const bh = Math.round(ch * dpr);
+        if (coreCanvas.width !== bw || coreCanvas.height !== bh) {
+          coreCanvas.width = bw;
+          coreCanvas.height = bh;
+        }
+        coreCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w: cw, h: ch };
+      }
+
+      function restoreCoreToDock() {
+        coreDrop.active = false;
+        coreDrop.returning = false;
+        coreDrop.dragging = false;
+        coreDrop.dragPointerId = null;
+        coreDrop.dragSamples = [];
+        coreDrop.bounces = 0;
+        coreDrop.vx = 0;
+        coreDrop.vy = 0;
+        coreDrop.scaleX = 1;
+        coreDrop.scaleY = 1;
+        coreDrop.targetScaleX = 1;
+        coreDrop.targetScaleY = 1;
+        if (coreCanvas) {
+          coreCanvas.classList.remove('is-dropping', 'is-dragging');
+          coreCanvas.style.left = '';
+          coreCanvas.style.top = '';
+          coreCanvas.style.width = '';
+          coreCanvas.style.height = '';
+          coreCanvas.style.transform = '';
+          const stage = document.querySelector('.aether-core-stage');
+          if (stage && coreCanvas.parentElement !== stage) {
+            stage.appendChild(coreCanvas);
+          }
+        }
+      }
+
+      function triggerCoreDrop() {
+        if (!coreCanvas || !coreCanvas.isConnected) return;
+        const stage = document.querySelector('.aether-core-stage');
+        const now = performance.now();
+        coreDrop.lastInteractAt = now;
+        if (!coreDrop.active) {
+          const r = (stage || coreCanvas).getBoundingClientRect();
+          coreDrop.w = r.width || 296;
+          coreDrop.h = r.height || 204;
+          coreDrop.homeX = r.left;
+          coreDrop.homeY = r.top;
+          coreDrop.x = r.left;
+          coreDrop.y = r.top;
+          coreDrop.vx = (Math.random() - 0.5) * 60;
+          coreDrop.vy = -180;
+          coreDrop.scaleX = 0.90;
+          coreDrop.scaleY = 1.15;
+          coreDrop.bounces = 0;
+          coreDrop.returning = false;
+          coreDrop.dragging = false;
+          coreDrop.active = true;
+          coreDrop.lastTs = now;
+
+          coreCanvas.classList.add('is-dropping');
+          coreCanvas.style.width = coreDrop.w + 'px';
+          coreCanvas.style.height = coreDrop.h + 'px';
+          coreCanvas.style.left = '0px';
+          coreCanvas.style.top = '0px';
+          document.body.appendChild(coreCanvas);
+          playUiSound('click');
+        } else {
+          // Double-tap/double-click again while free -> energetic upward bounce!
+          coreDrop.returning = false;
+          coreDrop.vy = -680;
+          coreDrop.vx += (Math.random() - 0.5) * 240;
+          coreDrop.scaleX = 0.86;
+          coreDrop.scaleY = 1.22;
+          playUiSound('click');
+        }
+      }
+
+      function stepCorePhysics(now) {
+        if (!coreDrop.active || !coreCanvas) return;
+        const dt = Math.min(0.032, Math.max(0.008, (now - coreDrop.lastTs) / 1000));
+        coreDrop.lastTs = now;
+
+        const stage = document.querySelector('.aether-core-stage');
+        if (stage) {
+          const hr = stage.getBoundingClientRect();
+          coreDrop.homeX = hr.left;
+          coreDrop.homeY = hr.top;
+        }
+
+        // Auto-return to original Hero slot after 10s with no touch/interaction
+        if (!coreDrop.dragging && !coreDrop.returning && (now - coreDrop.lastInteractAt >= CORE_IDLE_RETURN_MS)) {
+          coreDrop.returning = true;
+          coreDrop.returnT = 0;
+          coreDrop.returnStartX = coreDrop.x;
+          coreDrop.returnStartY = coreDrop.y;
+          coreDrop.vx = 0;
+          coreDrop.vy = 0;
+        }
+
+        if (coreDrop.dragging) {
+          coreDrop.lastInteractAt = now;
+          coreDrop.scaleX += (1.06 - coreDrop.scaleX) * 0.22;
+          coreDrop.scaleY += (1.06 - coreDrop.scaleY) * 0.22;
+          coreCanvas.style.transform = `translate3d(${coreDrop.x.toFixed(1)}px, ${coreDrop.y.toFixed(1)}px, 0) scale(${coreDrop.scaleX.toFixed(3)}, ${coreDrop.scaleY.toFixed(3)})`;
+          return;
+        }
+
+        if (coreDrop.returning) {
+          coreDrop.returnT = Math.min(1, coreDrop.returnT + dt * 1.9);
+          const ease = 1 - Math.pow(1 - coreDrop.returnT, 3);
+          coreDrop.x = coreDrop.returnStartX + (coreDrop.homeX - coreDrop.returnStartX) * ease;
+          coreDrop.y = coreDrop.returnStartY + (coreDrop.homeY - coreDrop.returnStartY) * ease;
+          coreDrop.scaleX = 1 + Math.sin(coreDrop.returnT * Math.PI) * -0.06;
+          coreDrop.scaleY = 1 + Math.sin(coreDrop.returnT * Math.PI) * 0.08;
+          coreCanvas.style.transform = `translate3d(${coreDrop.x.toFixed(1)}px, ${coreDrop.y.toFixed(1)}px, 0) scale(${coreDrop.scaleX.toFixed(3)}, ${coreDrop.scaleY.toFixed(3)})`;
+          if (coreDrop.returnT >= 1) {
+            restoreCoreToDock();
+            if (window.__ONTHI12_SPARK_BURST__) {
+              window.__ONTHI12_SPARK_BURST__(coreDrop.homeX + coreDrop.w * 0.5, coreDrop.homeY + coreDrop.h * 0.48, 'rgba(0, 229, 255, 0.85)', false);
+            }
+          }
+          return;
+        }
+
+        // Gravity & gentle air resistance
+        const gravity = 2200;
+        coreDrop.vy += gravity * dt;
+        coreDrop.vx *= Math.pow(0.996, dt * 60);
+        coreDrop.x += coreDrop.vx * dt;
+        coreDrop.y += coreDrop.vy * dt;
+
+        const minX = -coreDrop.w * 0.22;
+        const maxX = window.innerWidth - coreDrop.w * 0.78;
+        const minY = -coreDrop.h * 0.16;
+        const floorY = window.innerHeight - coreDrop.h * 0.78;
+
+        let bounced = false;
+
+        // Left wall bounce
+        if (coreDrop.x < minX) {
+          coreDrop.x = minX;
+          const imp = Math.abs(coreDrop.vx);
+          coreDrop.vx = imp * 0.78;
+          if (imp > 140) {
+            const sq = Math.min(0.28, imp / 2800);
+            coreDrop.scaleX = 1 - sq * 0.9;
+            coreDrop.scaleY = 1 + sq * 1.1;
+            bounced = true;
+            if (window.__ONTHI12_SPARK_BURST__ && imp > 320) {
+              window.__ONTHI12_SPARK_BURST__(8, coreDrop.y + coreDrop.h * 0.5, 'rgba(0, 229, 255, 0.9)', true);
             }
           }
         }
-        rafId = requestAnimationFrame(draw);
+        // Right wall bounce
+        else if (coreDrop.x > maxX) {
+          coreDrop.x = maxX;
+          const imp = Math.abs(coreDrop.vx);
+          coreDrop.vx = -imp * 0.78;
+          if (imp > 140) {
+            const sq = Math.min(0.28, imp / 2800);
+            coreDrop.scaleX = 1 - sq * 0.9;
+            coreDrop.scaleY = 1 + sq * 1.1;
+            bounced = true;
+            if (window.__ONTHI12_SPARK_BURST__ && imp > 320) {
+              window.__ONTHI12_SPARK_BURST__(window.innerWidth - 8, coreDrop.y + coreDrop.h * 0.5, 'rgba(155, 92, 255, 0.9)', true);
+            }
+          }
+        }
+
+        // Ceiling bounce
+        if (coreDrop.y < minY) {
+          coreDrop.y = minY;
+          const imp = Math.abs(coreDrop.vy);
+          coreDrop.vy = imp * 0.74;
+          if (imp > 140) {
+            const sq = Math.min(0.28, imp / 2600);
+            coreDrop.scaleX = 1 + sq * 1.05;
+            coreDrop.scaleY = 1 - sq * 0.85;
+            bounced = true;
+            if (window.__ONTHI12_SPARK_BURST__ && imp > 320) {
+              window.__ONTHI12_SPARK_BURST__(coreDrop.x + coreDrop.w * 0.5, 8, 'rgba(0, 229, 255, 0.9)', true);
+            }
+          }
+        }
+
+        // Floor bounce
+        if (coreDrop.y >= floorY) {
+          coreDrop.y = floorY;
+          const imp = Math.abs(coreDrop.vy);
+          if (imp > 160) {
+            coreDrop.bounces += 1;
+            coreDrop.vy = -imp * 0.72;
+            coreDrop.vx *= 0.88;
+            const sq = Math.min(0.32, imp / 2500);
+            coreDrop.scaleX = 1 + sq * 1.15;
+            coreDrop.scaleY = 1 - sq * 0.92;
+            bounced = true;
+            if (window.__ONTHI12_SPARK_BURST__) {
+              window.__ONTHI12_SPARK_BURST__(
+                coreDrop.x + coreDrop.w * 0.5,
+                window.innerHeight - 10,
+                coreDrop.bounces % 2 === 0 ? 'rgba(155, 92, 255, 0.92)' : 'rgba(0, 229, 255, 0.92)',
+                imp > 320
+              );
+            }
+            if (imp > 280) playUiSound('click');
+          } else {
+            coreDrop.vy = 0;
+            // Rolling friction on the floor
+            coreDrop.vx *= Math.pow(0.92, dt * 60);
+            if (Math.abs(coreDrop.vx) < 8) coreDrop.vx = 0;
+          }
+        }
+
+        if (!bounced) {
+          const vMag = Math.min(0.18, Math.abs(coreDrop.vy) / 5200);
+          const hMag = Math.min(0.14, Math.abs(coreDrop.vx) / 5600);
+          coreDrop.targetScaleY = 1 + vMag - hMag * 0.5;
+          coreDrop.targetScaleX = 1 / Math.sqrt(Math.max(0.75, coreDrop.targetScaleY));
+          coreDrop.scaleX += (coreDrop.targetScaleX - coreDrop.scaleX) * 0.16;
+          coreDrop.scaleY += (coreDrop.targetScaleY - coreDrop.scaleY) * 0.16;
+        }
+
+        coreCanvas.style.transform = `translate3d(${coreDrop.x.toFixed(1)}px, ${coreDrop.y.toFixed(1)}px, 0) scale(${coreDrop.scaleX.toFixed(3)}, ${coreDrop.scaleY.toFixed(3)})`;
       }
 
-      function applyFxState(on) {
-        fxEnabled = Boolean(on);
-        try { localStorage.setItem(FX_KEY, fxEnabled ? '1' : '0'); } catch (_) {}
-        document.body.classList.toggle('aether-fx-off', !fxEnabled);
-        const txt = document.getElementById('extAetherFxTxt');
-        if (txt) txt.textContent = fxEnabled ? 'Hiệu ứng: Bật' : 'Hiệu ứng: Tắt';
-        if (fxEnabled && !rafId) rafId = requestAnimationFrame(draw);
+      // Bind double-click (desktop) & double-tap (mobile) to drop, plus free drag & throw when active
+      document.addEventListener('dblclick', (e) => {
+        if (e.target.closest?.('.aether-core-stage') || e.target === coreCanvas) {
+          e.preventDefault();
+          triggerCoreDrop();
+        }
+      });
+
+      document.addEventListener('pointerdown', (e) => {
+        const hitCore = e.target.closest?.('.aether-core-stage') || e.target === coreCanvas;
+        if (!hitCore) return;
+
+        // Touch double-tap detection
+        if (e.pointerType === 'touch') {
+          const now = performance.now();
+          if (!coreDrop.active && now - lastCoreTapAt < 340) {
+            e.preventDefault();
+            lastCoreTapAt = 0;
+            triggerCoreDrop();
+            return;
+          }
+          lastCoreTapAt = now;
+        }
+
+        // Start free drag if sphere is already dropped
+        if (coreDrop.active) {
+          e.preventDefault();
+          coreDrop.dragging = true;
+          coreDrop.returning = false;
+          coreDrop.dragPointerId = e.pointerId;
+          coreDrop.dragOffsetX = e.clientX - coreDrop.x;
+          coreDrop.dragOffsetY = e.clientY - coreDrop.y;
+          coreDrop.vx = 0;
+          coreDrop.vy = 0;
+          coreDrop.lastInteractAt = performance.now();
+          coreDrop.dragSamples = [{ x: e.clientX, y: e.clientY, t: coreDrop.lastInteractAt }];
+          coreCanvas?.classList.add('is-dragging');
+          try { coreCanvas?.setPointerCapture?.(e.pointerId); } catch (_) {}
+        }
+      }, { passive: false });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!coreDrop.dragging || e.pointerId !== coreDrop.dragPointerId) return;
+        e.preventDefault();
+        const now = performance.now();
+        coreDrop.x = e.clientX - coreDrop.dragOffsetX;
+        coreDrop.y = e.clientY - coreDrop.dragOffsetY;
+        coreDrop.lastInteractAt = now;
+        coreDrop.dragSamples.push({ x: e.clientX, y: e.clientY, t: now });
+        // Keep last 120ms of pointer history for accurate throw velocity
+        while (coreDrop.dragSamples.length > 2 && now - coreDrop.dragSamples[0].t > 120) {
+          coreDrop.dragSamples.shift();
+        }
+      }, { passive: false });
+
+      function endCoreDrag(e) {
+        if (!coreDrop.dragging || (e && e.pointerId !== coreDrop.dragPointerId)) return;
+        const now = performance.now();
+        coreDrop.dragging = false;
+        coreDrop.dragPointerId = null;
+        coreDrop.lastInteractAt = now;
+        coreCanvas?.classList.remove('is-dragging');
+        // Compute throw velocity from recent pointer samples
+        const samples = coreDrop.dragSamples;
+        if (samples.length >= 2) {
+          const first = samples[0];
+          const last = samples[samples.length - 1];
+          const dt = Math.max(0.016, (last.t - first.t) / 1000);
+          coreDrop.vx = Math.max(-2200, Math.min(2200, (last.x - first.x) / dt));
+          coreDrop.vy = Math.max(-2400, Math.min(2400, (last.y - first.y) / dt));
+        }
+        coreDrop.dragSamples = [];
+      }
+      window.addEventListener('pointerup', endCoreDrag, { passive: true });
+      window.addEventListener('pointercancel', endCoreDrag, { passive: true });
+
+      function project3D(x, y, z, cx, cy, fov) {
+        const scale = fov / (fov + z);
+        return { x: cx + x * scale, y: cy + y * scale, s: scale, z };
       }
 
-      // Reusable radial star-spark burst helper (for emoji FAB button & arrival shockwave!)
+      function drawCoreSparks(cx, cy, backPass, meta) {
+        const rotY = coreAngle * 0.72;
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        for (let i = 0; i < CORE_SPARKS.length; i++) {
+          const sp = CORE_SPARKS[i];
+          const a = sp.theta + coreAngle * sp.speed;
+          const x0 = Math.cos(a) * Math.cos(sp.phi) * sp.dist;
+          const y0 = Math.sin(sp.phi) * sp.dist;
+          const z0 = Math.sin(a) * Math.cos(sp.phi) * sp.dist;
+          const rx = x0 * cosY - z0 * sinY;
+          const rz = x0 * sinY + z0 * cosY;
+          if ((backPass && rz <= 0) || (!backPass && rz > 0)) continue;
+
+          const p = project3D(rx, y0, rz, cx, cy, 220);
+          const tw = 0.45 + 0.55 * Math.sin(coreAngle * 3.6 + sp.phase);
+          const alpha = (backPass ? 0.36 : 0.92) * tw;
+          coreCtx.beginPath();
+          coreCtx.fillStyle = sp.isCyan
+            ? `rgba(0, 229, 255, ${alpha.toFixed(3)})`
+            : `rgba(192, 132, 252, ${alpha.toFixed(3)})`;
+          coreCtx.arc(p.x, p.y, sp.size * p.s, 0, Math.PI * 2);
+          coreCtx.fill();
+        }
+      }
+
+      function drawHeroCore() {
+        if (!coreCanvas || !coreCanvas.isConnected) {
+          rafCore = 0;
+          return;
+        }
+        if (document.hidden || !state.enabled) {
+          rafCore = 0;
+          return;
+        }
+        const now = performance.now();
+        stepCorePhysics(now);
+
+        const meta = AI_STATE_META[state.aiState] || AI_STATE_META.idle;
+        const { w, h } = syncCoreCanvasSize();
+        const cx = w * 0.5, cy = h * 0.5;
+        const R = Math.min(w, h) * 0.24; // crisp main sphere radius
+        coreCtx.clearRect(0, 0, w, h);
+        coreAngle += 0.015 * meta.speed * (coreDrop.active ? 1.55 : 1);
+
+        // 1. Deep outer volumetric halo
+        const halo = coreCtx.createRadialGradient(cx, cy, R * 0.35, cx, cy, R * 2.1);
+        halo.addColorStop(0, meta.c1 + '58');
+        halo.addColorStop(0.45, meta.c2 + '24');
+        halo.addColorStop(1, 'transparent');
+        coreCtx.fillStyle = halo;
+        coreCtx.beginPath();
+        coreCtx.arc(cx, cy, R * 2.1, 0, Math.PI * 2);
+        coreCtx.fill();
+
+        // 2. Back orbiting micro-sparks
+        drawCoreSparks(cx, cy, true, meta);
+
+        // 3. Outer HUD precision tick ring
+        coreCtx.save();
+        coreCtx.translate(cx, cy);
+        coreCtx.rotate(-coreAngle * 0.25);
+        coreCtx.strokeStyle = 'rgba(0, 229, 255, 0.28)';
+        coreCtx.lineWidth = 1;
+        coreCtx.setLineDash([2, 8]);
+        coreCtx.beginPath();
+        coreCtx.arc(0, 0, R * 1.56, 0, Math.PI * 2);
+        coreCtx.stroke();
+        coreCtx.setLineDash([]);
+        coreCtx.restore();
+
+        // 4. Multi-layer plasma core sphere
+        const pulse = 1 + 0.04 * Math.sin(coreAngle * 2.8);
+        const coreR = R * pulse;
+        const cg = coreCtx.createRadialGradient(cx - coreR * 0.3, cy - coreR * 0.32, coreR * 0.08, cx, cy, coreR);
+        cg.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+        cg.addColorStop(0.26, meta.c1);
+        cg.addColorStop(0.66, meta.c2);
+        cg.addColorStop(0.92, 'rgba(20, 38, 74, 0.78)');
+        cg.addColorStop(1, 'rgba(7, 10, 22, 0.32)');
+        coreCtx.fillStyle = cg;
+        coreCtx.beginPath();
+        coreCtx.arc(cx, cy, coreR, 0, Math.PI * 2);
+        coreCtx.fill();
+
+        // 5. Dense 3D rotating latitude & longitude wireframe geodesic lattice
+        const rotY = coreAngle * 0.95;
+        const rotX = 0.36 + Math.sin(coreAngle * 0.4) * 0.14;
+        const cY = Math.cos(rotY), sY = Math.sin(rotY);
+        const cX = Math.cos(rotX), sX = Math.sin(rotX);
+        const drawSpherePoint = (lat, lon) => {
+          const x = Math.cos(lat) * Math.cos(lon) * coreR;
+          const y = Math.sin(lat) * coreR;
+          const z = Math.cos(lat) * Math.sin(lon) * coreR;
+          const x1 = x * cY - z * sY;
+          const z1 = x * sY + z * cY;
+          const y2 = y * cX - z1 * sX;
+          const z2 = y * sX + z1 * cX;
+          return project3D(x1, y2, z2, cx, cy, 240);
+        };
+
+        // Longitudes (8 meridians)
+        for (let m = 0; m < 8; m++) {
+          const lon = (m / 8) * Math.PI * 2;
+          coreCtx.beginPath();
+          for (let s = 0; s <= 24; s++) {
+            const lat = -Math.PI / 2 + (s / 24) * Math.PI;
+            const p = drawSpherePoint(lat, lon);
+            if (s === 0) coreCtx.moveTo(p.x, p.y);
+            else coreCtx.lineTo(p.x, p.y);
+          }
+          coreCtx.strokeStyle = m % 2 === 0 ? 'rgba(255, 255, 255, 0.34)' : 'rgba(0, 229, 255, 0.30)';
+          coreCtx.lineWidth = 0.95;
+          coreCtx.stroke();
+        }
+        // Latitudes (5 parallels)
+        for (let l = -2; l <= 2; l++) {
+          const lat = l * 0.44;
+          coreCtx.beginPath();
+          for (let s = 0; s <= 28; s++) {
+            const lon = (s / 28) * Math.PI * 2;
+            const p = drawSpherePoint(lat, lon);
+            if (s === 0) coreCtx.moveTo(p.x, p.y);
+            else coreCtx.lineTo(p.x, p.y);
+          }
+          coreCtx.strokeStyle = l === 0 ? 'rgba(255, 255, 255, 0.50)' : 'rgba(192, 132, 252, 0.28)';
+          coreCtx.lineWidth = l === 0 ? 1.15 : 0.85;
+          coreCtx.stroke();
+        }
+
+        // Crisp glowing rim border on sphere
+        coreCtx.strokeStyle = 'rgba(244, 247, 255, 0.55)';
+        coreCtx.lineWidth = 1.1;
+        coreCtx.beginPath();
+        coreCtx.arc(cx, cy, coreR, 0, Math.PI * 2);
+        coreCtx.stroke();
+
+        // 6. Three tilted gyroscope orbital rings with dual glowing electrons
+        for (let r = 0; r < 3; r++) {
+          coreCtx.save();
+          coreCtx.translate(cx, cy);
+          coreCtx.rotate(r * 1.04 + coreAngle * (r === 1 ? -0.58 : 0.44));
+          coreCtx.scale(1, 0.34 + r * 0.08);
+          const rr = R * (1.26 + r * 0.22);
+
+          coreCtx.beginPath();
+          coreCtx.strokeStyle = r === 0 ? 'rgba(0, 229, 255, 0.82)' : (r === 1 ? 'rgba(155, 92, 255, 0.72)' : 'rgba(66, 133, 255, 0.62)');
+          coreCtx.lineWidth = r === 0 ? 1.8 : 1.35;
+          coreCtx.arc(0, 0, rr, 0, Math.PI * 2);
+          coreCtx.stroke();
+
+          // Orbiting energy arc highlight
+          coreCtx.beginPath();
+          coreCtx.strokeStyle = '#FFFFFF';
+          coreCtx.lineWidth = r === 0 ? 2.1 : 1.5;
+          const arcA = coreAngle * (1.9 + r * 0.35) + r * 2.1;
+          coreCtx.arc(0, 0, rr, arcA, arcA + 0.75);
+          coreCtx.stroke();
+
+          // Dual bright electrons
+          for (let e = 0; e < 2; e++) {
+            const ea = arcA + (e === 0 ? 0.75 : Math.PI + 0.75);
+            const ex = Math.cos(ea) * rr;
+            const ey = Math.sin(ea) * rr;
+            coreCtx.fillStyle = '#FFFFFF';
+            coreCtx.shadowColor = r === 1 ? meta.c2 : meta.c1;
+            coreCtx.shadowBlur = 12;
+            coreCtx.beginPath();
+            coreCtx.arc(ex, ey, e === 0 ? 3.4 : 2.1, 0, Math.PI * 2);
+            coreCtx.fill();
+            coreCtx.shadowBlur = 0;
+          }
+          coreCtx.restore();
+        }
+
+        // 7. Front orbiting micro-sparks
+        drawCoreSparks(cx, cy, false, meta);
+
+        rafCore = requestAnimationFrame(drawHeroCore);
+      }
+
+      function attachHeroCore() {
+        const el = document.getElementById('aetherHeroCoreCanvas');
+        if (!el) {
+          if (!coreDrop.active) { coreCanvas = null; coreCtx = null; }
+          return;
+        }
+        if (coreCanvas !== el) {
+          coreCanvas = el;
+          coreCtx = el.getContext('2d');
+          syncCoreCanvasSize();
+        }
+        if (!rafCore && state.enabled && !document.hidden) {
+          rafCore = requestAnimationFrame(drawHeroCore);
+        }
+      }
+
+      function setAIState(next) {
+        state.aiState = AI_STATE_META[next] ? next : 'idle';
+      }
+
+      // ==================== 3D LIQUID GLASS TILT & SHEEN ====================
+      function bindCardTilt() {
+        if (isTouch || prefersReduced) return;
+        document.addEventListener('pointermove', (e) => {
+          if (!state.enabled || state.mode === 'low') return;
+          const card = e.target.closest?.('.subject-card');
+          if (!card) return;
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width;
+          const py = (e.clientY - r.top) / r.height;
+          card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+          card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+          if (state.mode === 'ultra' || state.mode === 'balanced') {
+            const ry = (px - 0.5) * 9;
+            const rx = -(py - 0.5) * 8;
+            card.style.transform = `perspective(900px) translateY(-6px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+          }
+        }, { passive: true });
+        document.addEventListener('pointerout', (e) => {
+          const card = e.target.closest?.('.subject-card');
+          if (card && !card.contains(e.relatedTarget)) {
+            card.style.transform = '';
+          }
+        }, { passive: true });
+      }
+      bindCardTilt();
+
+      // ==================== SCROLL REVEAL (IntersectionObserver) ====================
+      let revealIO = null;
+      function observeReveals() {
+        if (prefersReduced || !('IntersectionObserver' in window)) return;
+        if (!revealIO) {
+          revealIO = new IntersectionObserver((entries) => {
+            for (const ent of entries) {
+              if (ent.isIntersecting) {
+                ent.target.classList.add('is-visible');
+                revealIO.unobserve(ent.target);
+              }
+            }
+          }, { threshold: 0.08 });
+        }
+        document.querySelectorAll('#appRoot .subject-card').forEach((el) => {
+          if (!el.classList.contains('is-visible')) {
+            el.classList.add('an-reveal');
+            revealIO.observe(el);
+          }
+        });
+      }
+
+      // Observe appRoot for view transitions & dynamic Hero Core re-mount
+      const appRoot = document.getElementById('appRoot');
+      if (appRoot && 'MutationObserver' in window) {
+        const mo = new MutationObserver(() => {
+          attachHeroCore();
+          observeReveals();
+        });
+        mo.observe(appRoot, { childList: true });
+      }
+
+      // ==================== SYNC UI & CONTROL PANEL ====================
+      function syncUI() {
+        document.body.classList.toggle('aether-fx-off', !state.enabled);
+        document.body.classList.toggle('aether-mode-low', state.mode === 'low');
+        document.body.classList.toggle('aether-mode-ultra', state.mode === 'ultra');
+
+        const badge = document.getElementById('aetherFxModeBadge');
+        if (badge) badge.textContent = state.enabled ? state.mode.toUpperCase() : 'OFF';
+
+        document.querySelectorAll('[data-aether-mode]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-aether-mode') === state.mode);
+        });
+
+        const slider = document.getElementById('aetherDensitySlider');
+        const dLbl = document.getElementById('aetherDensityLabel');
+        if (slider) slider.value = String(Math.round(state.density * 100));
+        if (dLbl) dLbl.textContent = Math.round(state.density * 100) + '%';
+
+        const sndBtn = document.getElementById('aetherSoundToggleBtn');
+        if (sndBtn) {
+          sndBtn.classList.toggle('is-on', state.sound);
+          sndBtn.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
+          sndBtn.textContent = state.sound ? 'Bật' : 'Tắt';
+        }
+
+        const allBtn = document.getElementById('aetherToggleAllBtn');
+        if (allBtn) allBtn.textContent = state.enabled ? 'Tắt toàn bộ FX' : 'Bật lại FX';
+
+        const extTxt = document.getElementById('extAetherFxTxt');
+        if (extTxt) extTxt.textContent = state.enabled ? 'Hiệu ứng: Bật' : 'Hiệu ứng: Tắt';
+
+        rebuildParticles();
+        if (state.enabled && !document.hidden && !prefersReduced) {
+          if (!rafBg) rafBg = requestAnimationFrame(drawBg);
+          attachHeroCore();
+        }
+        saveSettings();
+      }
+
+      // Reusable radial star-spark burst helper (compatible with throw FX)
       window.__ONTHI12_SPARK_BURST__ = function (x, y, color, ring = true) {
-        if (!fxEnabled) return;
-        const c = color || 'rgba(125, 211, 252, 0.9)';
+        if (!state.enabled) return;
+        const c = color || 'rgba(0, 229, 255, 0.92)';
         if (ring) {
           const sw = document.createElement('div');
           sw.className = 'room-throw-shockwave';
@@ -28664,7 +30503,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             { transform: 'translate(-50%, -50%) scale(4.6)', opacity: 0 }
           ], { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }).onfinish = () => sw.remove();
         }
-        const n = 10;
+        const n = state.mode === 'low' ? 6 : 10;
         for (let i = 0; i < n; i++) {
           const m = document.createElement('div');
           m.className = i % 2 === 0 ? 'flying-star-mote is-twinkle' : 'flying-star-mote';
@@ -28683,15 +30522,61 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         }
       };
 
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && fxEnabled && !rafId) rafId = requestAnimationFrame(draw);
-      });
-
+      // Global click handlers (FX Panel, Ripple, Existing compat)
       document.addEventListener('click', (e) => {
-        if (e.target.closest?.('#extAetherFxBtn')) {
-          applyFxState(!fxEnabled);
+        const panel = document.getElementById('aetherFxPanel');
+        const ctrlBtn = document.getElementById('aetherFxControlBtn');
+
+        if (e.target.closest?.('#aetherFxControlBtn')) {
+          const open = panel.classList.toggle('is-open');
+          ctrlBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+          playUiSound('click');
           return;
         }
+        if (panel?.classList.contains('is-open') && !e.target.closest?.('#aetherFxPanel')) {
+          panel.classList.remove('is-open');
+          ctrlBtn?.setAttribute('aria-expanded', 'false');
+        }
+
+        const modeBtn = e.target.closest?.('[data-aether-mode]');
+        if (modeBtn) {
+          state.mode = modeBtn.getAttribute('data-aether-mode');
+          state.enabled = true;
+          syncUI();
+          playUiSound('click');
+          return;
+        }
+        if (e.target.closest?.('#aetherSoundToggleBtn')) {
+          state.sound = !state.sound;
+          syncUI();
+          if (state.sound) playUiSound('chime');
+          return;
+        }
+        if (e.target.closest?.('#aetherToggleAllBtn') || e.target.closest?.('#extAetherFxBtn')) {
+          state.enabled = !state.enabled;
+          syncUI();
+          return;
+        }
+        if (e.target.closest?.('#aetherMorphDemoBtn')) {
+          const shapes = ['star', 'trophy', 'heart', 'check', 'ai'];
+          triggerMorph(shapes[Math.floor(Math.random() * shapes.length)]);
+          return;
+        }
+
+        // Subtle energy ripple on interactive buttons
+        const btn = e.target.closest?.('button.home-room-btn, button.subject-card, button#extHubFab');
+        if (btn && state.enabled && state.mode !== 'low') {
+          const rp = document.createElement('div');
+          rp.className = 'an-ripple';
+          rp.style.left = e.clientX + 'px';
+          rp.style.top = e.clientY + 'px';
+          rp.style.width = '120px';
+          rp.style.height = '120px';
+          document.body.appendChild(rp);
+          setTimeout(() => rp.remove(), 580);
+          playUiSound('click');
+        }
+
         const emoFab = e.target.closest?.('#studyRoomFabEmojiBtn');
         if (emoFab) {
           const r = emoFab.getBoundingClientRect();
@@ -28704,13 +30589,41 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         }
       });
 
+      document.getElementById('aetherDensitySlider')?.addEventListener('input', (e) => {
+        state.density = Math.max(0.3, Math.min(1.6, Number(e.target.value) / 100));
+        syncUI();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && state.enabled && !prefersReduced) {
+          if (!rafBg) rafBg = requestAnimationFrame(drawBg);
+          attachHeroCore();
+        }
+      });
+
+      // Public API (preserving legacy window.__ONTHI12_AETHER__)
       window.__ONTHI12_AETHER__ = {
-        isEnabled: () => fxEnabled,
-        setEnabled: applyFxState,
-        toggle: () => applyFxState(!fxEnabled),
+        isEnabled: () => state.enabled,
+        setEnabled: (on) => { state.enabled = Boolean(on); syncUI(); },
+        toggle: () => { state.enabled = !state.enabled; syncUI(); },
       };
 
-      applyFxState(fxEnabled);
+      window.AETHER_ENGINE = {
+        setMode: (m) => { if (['low', 'balanced', 'ultra'].includes(m)) { state.mode = m; syncUI(); } },
+        setDensity: (d) => { state.density = Math.max(0.3, Math.min(1.6, Number(d))); syncUI(); },
+        setSound: (on) => { state.sound = Boolean(on); syncUI(); },
+        setAIState,
+        morph: triggerMorph,
+        playSound: playUiSound,
+        dropCore: triggerCoreDrop,
+        resetCore: restoreCoreToDock,
+        isCoreDropping: () => coreDrop.active,
+        getState: () => ({ ...state, coreDropped: coreDrop.active })
+      };
+
+      syncUI();
+      attachHeroCore();
+      observeReveals();
     })();
   </script>
   <style id="onthi12-throw-fx-style">
@@ -29261,6 +31174,151 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
       }
 
       window.__ONTHI12_CARD_IMPACT__ = triggerCardImpact;
+    })();
+  </script>
+  <style id="onthi12-screen-share-style">
+    .meet-call-dock .meet-dock-btn.share-on {
+      background: linear-gradient(135deg, #0ea5e9, #4f46e5) !important;
+      color: #fff !important;
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.55) !important;
+    }
+    .room-cam-flip-btn {
+      position: absolute !important;
+      top: 8px !important;
+      right: 8px !important;
+      z-index: 18 !important;
+      width: 34px !important;
+      height: 34px !important;
+      border-radius: 9999px !important;
+      border: 1px solid rgba(255, 255, 255, 0.35) !important;
+      background: rgba(15, 23, 42, 0.72) !important;
+      color: #fff !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease !important;
+    }
+    .room-cam-flip-btn:hover {
+      background: rgba(30, 41, 59, 0.92) !important;
+      transform: scale(1.08) !important;
+    }
+    .room-cam-flip-btn.is-spinning svg,
+    .room-cam-flip-btn.is-spinning i {
+      transform: rotate(180deg);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .room-screen-badge {
+      position: absolute !important;
+      top: 8px !important;
+      left: 8px !important;
+      z-index: 18 !important;
+      padding: 3px 9px !important;
+      border-radius: 9999px !important;
+      font-size: 10px !important;
+      font-weight: 800 !important;
+      color: #fff !important;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.9), rgba(79, 70, 229, 0.9)) !important;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.45) !important;
+      pointer-events: none !important;
+    }
+    #screenShareModal.hidden { display: none !important; }
+    .ss-chip {
+      flex: 1 1 0;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.04);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    html.dark .ss-chip {
+      background: rgba(30, 41, 59, 0.72);
+      border-color: rgba(148, 163, 184, 0.25);
+      color: #e2e8f0;
+    }
+    .ss-chip.active {
+      border-color: #0ea5e9;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(79, 70, 229, 0.24));
+      color: #0284c7;
+      box-shadow: 0 0 16px rgba(14, 165, 233, 0.28);
+    }
+    html.dark .ss-chip.active {
+      color: #7dd3fc;
+    }
+  </style>
+  <div id="screenShareModal" class="hidden fixed inset-0 z-[9997] flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden text-slate-900 dark:text-slate-100">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 class="text-sm font-extrabold">Chia sẻ màn hình</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Chọn độ phân giải &amp; FPS rồi bấm Share</p>
+        </div>
+        <button id="ssCloseBtn" type="button" class="px-2 py-1 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div>
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Độ phân giải</div>
+          <div class="flex gap-2">
+            <button type="button" data-ss-res="730p" class="ss-chip active">730p</button>
+            <button type="button" data-ss-res="1080p" class="ss-chip">1080p</button>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Tốc độ khung hình</div>
+          <div class="flex gap-2">
+            <button type="button" data-ss-fps="30" class="ss-chip active">30fps</button>
+            <button type="button" data-ss-fps="45" class="ss-chip">45fps</button>
+            <button type="button" data-ss-fps="60" class="ss-chip">60fps</button>
+          </div>
+        </div>
+        <button id="ssStartBtn" type="button" class="w-full py-2.5 rounded-xl font-extrabold text-sm text-white bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 shadow-lg transition">
+          Bắt đầu Share
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- /screenShareModal -->
+  <script id="onthi12-screen-share-script">
+    (function () {
+      let selRes = '730p';
+      let selFps = 30;
+      const modal = document.getElementById('screenShareModal');
+      if (!modal) return;
+
+      function syncChips() {
+        modal.querySelectorAll('[data-ss-res]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-ss-res') === selRes));
+        modal.querySelectorAll('[data-ss-fps]').forEach((b) => b.classList.toggle('active', Number(b.getAttribute('data-ss-fps')) === selFps));
+        window.__ONTHI12_BRIDGE__?.setScreenSharePreset?.(selRes, selFps);
+      }
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal || e.target.closest?.('#ssCloseBtn')) {
+          modal.classList.add('hidden');
+          return;
+        }
+        const rb = e.target.closest?.('[data-ss-res]');
+        if (rb) {
+          selRes = rb.getAttribute('data-ss-res') === '1080p' ? '1080p' : '730p';
+          syncChips();
+          return;
+        }
+        const fb = e.target.closest?.('[data-ss-fps]');
+        if (fb) {
+          const v = Number(fb.getAttribute('data-ss-fps'));
+          if ([30, 45, 60].includes(v)) selFps = v;
+          syncChips();
+          return;
+        }
+        if (e.target.closest?.('#ssStartBtn')) {
+          window.__ONTHI12_BRIDGE__?.startScreenShare?.(selRes, selFps);
+        }
+      });
     })();
   </script>
 </body>
