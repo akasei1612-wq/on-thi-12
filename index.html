@@ -11070,8 +11070,8 @@
       // ==================== SUPABASE REALTIME (SONG SONG VỚI FIREBASE) ====================
       // Dán Project URL và anon public key từ Supabase Dashboard → Project Settings → API
       const SUPABASE_CONFIG = {
-        url: '',
-        anonKey: ''
+        url: 'https://owupgtwlyjibuukkobjd.supabase.co',
+        anonKey: 'sb_publishable_FjWXKG9sP8hew0ug1mjwKw_ATgXN_DD'
       };
       const SUPABASE_CFG_LOCAL_KEY = 'on_thi_12_supabase_cfg_v1';
       let _sbClient = null;
@@ -11079,6 +11079,7 @@
       let _sbRoomChannel = null;
       let _sbRoomChannelId = '';
       let _sbOnlineMap = new Map(); // id -> { id, name, online, lastSeen }
+      let _sbRoomsMap = new Map();  // roomId -> room (synced via Supabase Presence + Broadcast)
       let _sbStatus = 'Chưa cấu hình Supabase (đang chạy Firebase)';
 
       function getSupabaseCredentials() {
@@ -11093,6 +11094,7 @@
             }
           } catch (_) {}
         }
+        u = u.replace(/^https?:\/\//i, (m) => m.toLowerCase()).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
         return { url: u, anonKey: k };
       }
 
@@ -11135,6 +11137,7 @@
         ch.on('presence', { event: 'sync' }, () => {
           const st = ch.presenceState();
           const map = new Map();
+          const rMap = new Map();
           Object.values(st || {}).forEach((arr) => {
             (arr || []).forEach((item) => {
               if (!item || !item.id) return;
@@ -11144,11 +11147,22 @@
                 online: true,
                 lastSeen: Date.now()
               });
+              if (item.hostingRoom && item.hostingRoom.roomId && item.hostingRoom.status !== 'closed') {
+                const nr = normalizeStudyRoom(item.hostingRoom);
+                if (nr) {
+                  rMap.set(nr.roomId, nr);
+                  saveLocalStudyRoom(nr);
+                }
+              }
             });
           });
           _sbOnlineMap = map;
+          _sbRoomsMap = rMap;
           if (!document.getElementById('studyInviteModal')?.classList.contains('hidden')) {
             loadAndRenderInviteUsers();
+          }
+          if (!document.getElementById('studyRoomModal')?.classList.contains('hidden') && _studyRoomModalMode === 'join') {
+            loadAndRenderJoinRooms();
           }
         });
         ch.on('broadcast', { event: 'room_event' }, ({ payload }) => {
@@ -11192,6 +11206,19 @@
         _sbRoomChannelId = roomId;
       }
 
+      function updateSupabaseHostPresence(roomOrNull) {
+        if (!_sbLobbyChannel) return;
+        const me = getRoomMe();
+        try {
+          _sbLobbyChannel.track({
+            id: me.id,
+            name: me.name,
+            onlineAt: Date.now(),
+            hostingRoom: (roomOrNull && roomOrNull.status !== 'closed' && roomOrNull.hostId === me.id) ? roomOrNull : null
+          });
+        } catch (_) {}
+      }
+
       function leaveSupabaseRoomChannel() {
         if (_sbRoomChannel && _sbClient) {
           try { _sbClient.removeChannel(_sbRoomChannel); } catch (_) {}
@@ -11216,6 +11243,12 @@
         if (msg.type === 'room_state' && msg.room) {
           const nr = normalizeStudyRoom(msg.room);
           if (!nr) return;
+          if (nr.status === 'closed') {
+            _sbRoomsMap.delete(nr.roomId);
+          } else {
+            _sbRoomsMap.set(nr.roomId, nr);
+          }
+          saveLocalStudyRoom(nr);
           if ((state.view === 'room-lobby' || state.view === 'room-exam') && state.studyRoomId === nr.roomId) {
             saveLocalStudyRoom(nr);
             if (nr.status === 'closed' || nr.closedReason === 'host_offline') {
@@ -21844,15 +21877,24 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         if (!clean) return null;
         clean.updatedAt = Date.now();
         saveLocalStudyRoom(clean);
-        try {
-          const ok = await fsUpsertDoc(STUDY_ROOMS_COL, clean.roomId, buildRoomFirestorePayload(clean));
-          if (!ok && _fbSyncStatus) {
-            console.warn('[StudyRoom] Firestore sync failed:', _fbSyncStatus);
+        if (isSupabaseReady()) {
+          if (clean.status === 'closed') _sbRoomsMap.delete(clean.roomId);
+          else _sbRoomsMap.set(clean.roomId, clean);
+          updateSupabaseHostPresence(clean.status === 'closed' ? null : clean);
+          sendSupabaseEvent({ type: 'room_state', roomId: clean.roomId, room: clean });
+          if (_sbLobbyChannel) {
+            _sbLobbyChannel.send({ type: 'broadcast', event: 'room_event', payload: { type: 'room_state', roomId: clean.roomId, room: clean } }).catch(() => {});
           }
-        } catch (err) {
-          console.warn('[StudyRoom] Firestore sync error:', err);
+        } else {
+          try {
+            const ok = await fsUpsertDoc(STUDY_ROOMS_COL, clean.roomId, buildRoomFirestorePayload(clean));
+            if (!ok && _fbSyncStatus) {
+              console.warn('[StudyRoom] Firestore sync failed:', _fbSyncStatus);
+            }
+          } catch (err) {
+            console.warn('[StudyRoom] Firestore sync error:', err);
+          }
         }
-        sendSupabaseEvent({ type: 'room_state', roomId: clean.roomId, room: clean });
         broadcastStudyEvent({ type: 'rooms_updated', roomId: clean.roomId });
         return clean;
       }
@@ -21932,6 +21974,16 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             map.set(nr.roomId, nr);
           }
         });
+        // Khi Supabase Realtime đã kết nối -> lấy thẳng danh sách phòng từ Supabase Presence/Broadcast (0 lượt đọc Firebase, không bao giờ bị lỗi 429!)
+        if (isSupabaseReady()) {
+          _sbRoomsMap.forEach((nr) => {
+            if (nr && nr.status !== 'closed') map.set(nr.roomId, nr);
+          });
+          window.__lastRoomsFetchErr = '';
+          const list = Array.from(map.values()).sort((a, b) => b.updatedAt - a.updatedAt);
+          _studyRoomsCache = list;
+          return list;
+        }
         try {
           const docs = await fsListCollection(STUDY_ROOMS_COL);
           docs.forEach((d) => {
@@ -21958,6 +22010,12 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
 
       async function fetchStudyRoomById(roomId) {
         if (!roomId) return null;
+        if (isSupabaseReady()) {
+          const sbRoom = _sbRoomsMap.get(roomId);
+          if (sbRoom) return sbRoom;
+          const local = loadLocalStudyRooms().find((r) => r.roomId === roomId);
+          return local ? normalizeStudyRoom(local) : null;
+        }
         let remote = null;
         try {
           const doc = await fsGetDoc(STUDY_ROOMS_COL, roomId);
@@ -23390,6 +23448,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         _roomExamState = null;
         stopRoomMic();
         closeAllRtcPeers();
+        updateSupabaseHostPresence(null);
         leaveSupabaseRoomChannel();
         removeHostConfigWidget();
         closeStudyInviteModal();
@@ -24213,7 +24272,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           e.currentTarget.textContent = show ? 'Ẩn' : 'Hiện';
         });
         document.getElementById('saveSupabaseCfgBtn')?.addEventListener('click', async () => {
-          const url = String(document.getElementById('supabaseUrlInput')?.value || '').trim();
+          const url = String(document.getElementById('supabaseUrlInput')?.value || '').trim().replace(/^https?:\/\//i, (m) => m.toLowerCase()).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
           const anonKey = String(document.getElementById('supabaseAnonKeyInput')?.value || '').trim();
           if (!url || !anonKey) {
             showToast('Vui lòng dán đủ Project URL và Anon Key');
@@ -24346,7 +24405,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           if (modalOpen && _studyRoomModalMode === 'join') {
             loadAndRenderJoinRooms();
           }
-          if ((state.view === 'room-lobby' || state.view === 'room-exam') && state.studyRoomId) {
+          if (!isSupabaseReady() && (state.view === 'room-lobby' || state.view === 'room-exam') && state.studyRoomId) {
             if (_studyPollTick % 2 === 0) hostRoomHeartbeat();
             refreshActiveStudyRoom();
             if (state.view === 'room-lobby') {
