@@ -11579,17 +11579,18 @@
         try {
           const peerId = msg.fromId;
           if (!peerId) return;
-          if (!hasTurnConfigured() && getActiveTurnApiUrl()) {
+          if (!_turnLoadedTs && getActiveTurnApiUrl()) {
             await loadTurnIceServers();
           }
-          const entry = ensureRtcPeer(peerId);
+          const entry = ensureRtcPeer(peerId, msg.kind !== 'offer');
           const desc = JSON.parse(msg.sdp);
           if (msg.kind === 'offer') {
-            if (entry.pc.connectionState === 'connected') return;
+            if (entry.pc.connectionState === 'connected' && entry.pc.signalingState === 'stable') return;
             if (entry.pc.signalingState !== 'stable') {
               try { await entry.pc.setLocalDescription({ type: 'rollback' }); } catch (_) {}
             }
             await entry.pc.setRemoteDescription(new RTCSessionDescription(desc));
+            await attachLocalTracksToNegotiatedTransceivers(entry);
             const answer = await entry.pc.createAnswer();
             if (answer && answer.sdp) answer.sdp = optimizeOpusSdp(answer.sdp);
             await entry.pc.setLocalDescription(answer);
@@ -11603,10 +11604,14 @@
               sdp: JSON.stringify(entry.pc.localDescription),
               updatedAt: Date.now()
             });
+            if (_roomCamOn) broadcastMyCamState();
+            if (_roomMicOn) broadcastMyMicState(true);
           } else if (msg.kind === 'answer') {
             if (entry.pc.signalingState === 'have-local-offer') {
               await entry.pc.setRemoteDescription(new RTCSessionDescription(desc));
               entry.remoteAnswerTs = Date.now();
+              if (_roomCamOn) broadcastMyCamState();
+              if (_roomMicOn) broadcastMyMicState(true);
             }
           }
         } catch (err) {
@@ -22084,9 +22089,14 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                 if (state.view === 'room-lobby' && state.studyRoomId === msg.message.roomId) {
                   appendRoomChatMessageLocal(msg.message);
                 }
+              } else if (msg.type === 'room_cam' && msg.roomId) {
+                if (state.view === 'room-lobby' && state.studyRoomId === msg.roomId && msg.memberId) {
+                  _roomCamStates[msg.memberId] = { on: Boolean(msg.on), updatedAt: Date.now() };
+                  applyRoomCamVisuals();
+                }
               } else if (msg.type === 'room_mic' && msg.roomId) {
                 if (state.view === 'room-lobby' && state.studyRoomId === msg.roomId && msg.memberId) {
-                  _roomMicStates[msg.memberId] = { on: Boolean(msg.on), speaking: Boolean(msg.speaking), updatedAt: Date.now() };
+                  _roomMicStates[msg.memberId] = { on: Boolean(msg.on), speaking: Boolean(msg.speaking), level: Number(msg.level) || 0, updatedAt: Date.now() };
                   applyRoomMicVisuals();
                 }
               } else if (msg.type === 'room_emoji' && msg.event) {
@@ -23538,6 +23548,13 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         const vTrack = (_roomCamOn && _roomCamStream) ? (_roomCamStream.getVideoTracks()[0] || null) : null;
         _rtcPeers.forEach((entry) => {
           try {
+            if (!entry.videoSender && entry.pc && typeof entry.pc.getTransceivers === 'function') {
+              const vt = entry.pc.getTransceivers().find((t) => (t.receiver?.track?.kind === 'video') || (t.sender?.track?.kind === 'video'));
+              if (vt) {
+                try { if (vt.direction === 'recvonly' || vt.direction === 'inactive') vt.direction = 'sendrecv'; } catch (_) {}
+                entry.videoSender = vt.sender;
+              }
+            }
             if (entry.videoSender) {
               entry.videoSender.replaceTrack(vTrack).then(() => {
                 if (!vTrack || typeof entry.videoSender.getParameters !== 'function') return;
@@ -23597,7 +23614,8 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             const entry = _rtcPeers.get(mid);
             const rStream = entry?.remoteVideoStream || null;
             const rTrack = rStream ? rStream.getVideoTracks()[0] : null;
-            const active = Boolean(_roomCamStates[mid]?.on && rTrack && rTrack.readyState === 'live');
+            const explicitlyOff = _roomCamStates[mid] && _roomCamStates[mid].on === false;
+            const active = Boolean(rTrack && rTrack.readyState === 'live' && !explicitlyOff && (_roomCamStates[mid]?.on || !rTrack.muted));
             attachVideoToCard(card, active ? rStream : null, false);
           }
         });
@@ -23825,7 +23843,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         if (!el) {
           el = document.createElement('div');
           el.id = 'roomRemoteAudios';
-          el.style.display = 'none';
+          el.style.cssText = 'position:fixed;width:0;height:0;opacity:0;pointer-events:none;overflow:hidden;';
           document.body.appendChild(el);
         }
         return el;
@@ -23854,15 +23872,56 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         return `${roomId}__${fromId}__${toId}__${kind}`;
       }
 
-      function ensureRtcPeer(peerId) {
+      async function attachLocalTracksToNegotiatedTransceivers(entry) {
+        if (!entry || !entry.pc) return;
+        try {
+          const transceivers = typeof entry.pc.getTransceivers === 'function' ? entry.pc.getTransceivers() : [];
+          const audioT = transceivers.find((t) => (t.receiver?.track?.kind === 'audio') || (t.sender?.track?.kind === 'audio'));
+          const videoT = transceivers.find((t) => (t.receiver?.track?.kind === 'video') || (t.sender?.track?.kind === 'video'));
+          if (audioT) {
+            try { if (audioT.direction !== 'sendrecv') audioT.direction = 'sendrecv'; } catch (_) {}
+            entry.sender = audioT.sender;
+          }
+          if (videoT) {
+            try { if (videoT.direction !== 'sendrecv') videoT.direction = 'sendrecv'; } catch (_) {}
+            entry.videoSender = videoT.sender;
+          }
+          if (entry.sender && _roomMicOn && _roomMicStream) {
+            const aTrack = _roomMicStream.getAudioTracks()[0];
+            if (aTrack) await entry.sender.replaceTrack(aTrack).catch(() => {});
+          }
+          if (entry.videoSender && _roomCamOn && _roomCamStream) {
+            const vTrack = _roomCamStream.getVideoTracks()[0];
+            if (vTrack) {
+              await entry.videoSender.replaceTrack(vTrack).catch(() => {});
+              if (typeof entry.videoSender.getParameters === 'function') {
+                const params = entry.videoSender.getParameters();
+                if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
+                params.encodings[0].maxBitrate = 2500000;
+                params.encodings[0].maxFramerate = 60;
+                params.degradationPreference = 'maintain-framerate';
+                entry.videoSender.setParameters(params).catch(() => {});
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      function ensureRtcPeer(peerId, isOfferer = true) {
         if (_rtcPeers.has(peerId)) return _rtcPeers.get(peerId);
         const pc = new RTCPeerConnection(RTC_CONFIG);
-        const transceiver = pc.addTransceiver('audio', { direction: 'sendrecv' });
-        const videoTransceiver = pc.addTransceiver('video', { direction: 'sendrecv' });
+        let audioSender = null;
+        let videoSender = null;
+        if (isOfferer) {
+          const transceiver = pc.addTransceiver('audio', { direction: 'sendrecv' });
+          const videoTransceiver = pc.addTransceiver('video', { direction: 'sendrecv' });
+          audioSender = transceiver.sender;
+          videoSender = videoTransceiver.sender;
+        }
         const entry = {
           pc,
-          sender: transceiver.sender,
-          videoSender: videoTransceiver.sender,
+          sender: audioSender,
+          videoSender: videoSender,
           remoteStream: null,
           remoteVideoStream: null,
           audioEl: null,
@@ -23873,13 +23932,13 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           remoteAnswerTs: 0
         };
 
-        if (_roomMicOn && _roomMicStream) {
+        if (isOfferer && _roomMicOn && _roomMicStream) {
           const track = _roomMicStream.getAudioTracks()[0];
-          if (track) entry.sender.replaceTrack(track).catch(() => {});
+          if (track && entry.sender) entry.sender.replaceTrack(track).catch(() => {});
         }
-        if (_roomCamOn && _roomCamStream) {
+        if (isOfferer && _roomCamOn && _roomCamStream) {
           const vTrack = _roomCamStream.getVideoTracks()[0];
-          if (vTrack) {
+          if (vTrack && entry.videoSender) {
             entry.videoSender.replaceTrack(vTrack).then(() => {
               if (typeof entry.videoSender.getParameters !== 'function') return;
               const params = entry.videoSender.getParameters();
@@ -23920,8 +23979,16 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
           entry.audioEl.srcObject = stream;
           const tryPlay = () => {
             if (!entry.audioEl) return;
-            entry.audioEl.muted = false;
+            entry.audioEl.muted = Boolean(_roomSpeakerMuted);
+            entry.audioEl.volume = _roomSpeakerMuted ? 0 : 0.92;
             entry.audioEl.play().catch(() => {
+              const unlock = () => {
+                if (entry.audioEl) entry.audioEl.play().catch(() => {});
+                document.removeEventListener('pointerdown', unlock);
+                document.removeEventListener('keydown', unlock);
+              };
+              document.addEventListener('pointerdown', unlock, { once: true });
+              document.addEventListener('keydown', unlock, { once: true });
               showToast('Chạm nhẹ vào màn hình để bật âm thanh nghe mic từ phòng');
             });
           };
@@ -23939,7 +24006,9 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
               if (_remoteSpeakingCtx.state === 'suspended') {
                 _remoteSpeakingCtx.resume().catch(() => {});
               }
-              const src = _remoteSpeakingCtx.createMediaStreamSource(stream);
+              const analyserTrack = (ev.track && typeof ev.track.clone === 'function') ? ev.track.clone() : null;
+              const analyserStream = analyserTrack ? new MediaStream([analyserTrack]) : stream;
+              const src = _remoteSpeakingCtx.createMediaStreamSource(analyserStream);
               const analyser = _remoteSpeakingCtx.createAnalyser();
               analyser.fftSize = 256;
               src.connect(analyser);
@@ -23952,6 +24021,9 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         pc.oniceconnectionstatechange = () => {
           if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
             _rtcFailToastShown = false;
+            if (_roomCamOn) broadcastMyCamState();
+            if (_roomMicOn) broadcastMyMicState(true);
+            applyRoomCamVisuals();
           } else if (pc.iceConnectionState === 'disconnected') {
             try { if (typeof pc.restartIce === 'function') pc.restartIce(); } catch (_) {}
           } else if (pc.iceConnectionState === 'failed') {
@@ -23992,6 +24064,13 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         const track = (_roomMicOn && _roomMicStream) ? (_roomMicStream.getAudioTracks()[0] || null) : null;
         _rtcPeers.forEach((entry) => {
           try {
+            if (!entry.sender && entry.pc && typeof entry.pc.getTransceivers === 'function') {
+              const at = entry.pc.getTransceivers().find((t) => (t.receiver?.track?.kind === 'audio') || (t.sender?.track?.kind === 'audio'));
+              if (at) {
+                try { if (at.direction === 'recvonly' || at.direction === 'inactive') at.direction = 'sendrecv'; } catch (_) {}
+                entry.sender = at.sender;
+              }
+            }
             if (entry.sender) entry.sender.replaceTrack(track).catch(() => {});
           } catch (_) {}
         });
@@ -24062,7 +24141,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
 
         _rtcSignalBusy = true;
         try {
-          if (!hasTurnConfigured() && getActiveTurnApiUrl()) {
+          if (!_turnLoadedTs && getActiveTurnApiUrl()) {
             await loadTurnIceServers();
           }
           for (const member of (room.members || [])) {
@@ -24122,11 +24201,15 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
             } else if (!isSupabaseReady()) {
               const offerDoc = await fsGetDoc(STUDY_RTC_COL, rtcSignalDocId(roomId, peerId, me.id, 'offer'));
               if (!offerDoc || !offerDoc.sdp) continue;
-              const entry = ensureRtcPeer(peerId);
+              const entry = ensureRtcPeer(peerId, false);
               const offerTs = Number(offerDoc.updatedAt) || 0;
               if (offerTs > entry.remoteOfferTs) {
                 const offerDesc = JSON.parse(offerDoc.sdp);
+                if (entry.pc.signalingState !== 'stable') {
+                  try { await entry.pc.setLocalDescription({ type: 'rollback' }); } catch (_) {}
+                }
                 await entry.pc.setRemoteDescription(new RTCSessionDescription(offerDesc));
+                await attachLocalTracksToNegotiatedTransceivers(entry);
                 const answer = await entry.pc.createAnswer();
                 if (answer && answer.sdp) answer.sdp = optimizeOpusSdp(answer.sdp);
                 await entry.pc.setLocalDescription(answer);
@@ -24140,6 +24223,8 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                   sdp: JSON.stringify(entry.pc.localDescription),
                   updatedAt: Date.now()
                 });
+                if (_roomCamOn) broadcastMyCamState();
+                if (_roomMicOn) broadcastMyMicState(true);
               }
             }
           }
