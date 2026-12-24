@@ -16835,31 +16835,29 @@
         return { view: curView, viewLabel, subjectId: curSub, scrollPct, sectionHeading };
       }
 
+      let _lastSentStateSig = '';
       function broadcastDeviceActivity(extra = {}, force = false) {
         if (_isMirrorPreviewMode) return;
         const now = Date.now();
         const kind = extra && extra.kind ? String(extra.kind) : '';
-        if (!force) {
-          if (kind === 'move') {
-            if (now - _lastMoveBroadcastAt < 180) return;
-            _lastMoveBroadcastAt = now;
-          } else if (kind === 'scroll') {
-            if (now - _lastScrollBroadcastAt < 200) return;
-            _lastScrollBroadcastAt = now;
-          } else if (now - _lastActivityBroadcastAt < 120) {
-            return;
-          }
-        }
+        // Chỉ gửi khi có thay đổi thực tế trên màn hình, nhịp tối đa 0.5s (500ms) để tiết kiệm Supabase Realtime
+        if (kind === 'move') return; // bỏ qua di chuyển chuột liên tục để đỡ tốn lượt gọi
+        if (!force && (now - _lastActivityBroadcastAt < 500)) return;
+        const meta = getCurrentSectionMeta();
+        const scrollBucket = Math.round(meta.scrollPct / 4) * 4; // chỉ coi là đổi vị trí cuộn khi lệch >= 4%
+        const stateSig = `${meta.view}|${meta.subjectId}|${meta.sectionHeading}|${scrollBucket}|${kind}|${extra.label || ''}|${extra.hidden ?? ''}`;
+        if (!force && stateSig === _lastSentStateSig) return;
+        _lastSentStateSig = stateSig;
         _lastActivityBroadcastAt = now;
         try {
           if (typeof _sbLobbyChannel === 'undefined' || !_sbLobbyChannel) return;
-          const meta = getCurrentSectionMeta();
           Promise.resolve(_sbLobbyChannel.send({
             type: 'broadcast',
             event: 'device_activity',
             payload: {
               deviceId: (typeof getStableDeviceId === 'function') ? getStableDeviceId() : '',
               ...meta,
+              scrollPct: scrollBucket,
               ts: now,
               ...extra
             }
@@ -16904,15 +16902,7 @@
           });
           return;
         }
-        window.addEventListener('pointermove', (ev) => {
-          const w = Math.max(1, window.innerWidth || 1);
-          const h = Math.max(1, window.innerHeight || 1);
-          broadcastDeviceActivity({
-            kind: 'move',
-            xPct: Math.min(100, Math.max(0, (ev.clientX / w) * 100)),
-            yPct: Math.min(100, Math.max(0, (ev.clientY / h) * 100))
-          }, false);
-        }, { passive: true });
+        // Không gửi sự kiện pointermove liên tục để tiết kiệm Supabase Realtime; chỉ gửi khi đổi trang, cuộn >= 4%, click hoặc ẩn/hiện tab.
         window.addEventListener('click', (ev) => {
           const w = Math.max(1, window.innerWidth || 1);
           const h = Math.max(1, window.innerHeight || 1);
@@ -16932,8 +16922,13 @@
             yPct: Math.min(100, Math.max(0, (ev.clientY / h) * 100))
           }, true);
         }, { passive: true, capture: true });
+        let _scrollCheckTimer = null;
         window.addEventListener('scroll', () => {
-          broadcastDeviceActivity({ kind: 'scroll' }, false);
+          if (_scrollCheckTimer) return;
+          _scrollCheckTimer = setTimeout(() => {
+            _scrollCheckTimer = null;
+            broadcastDeviceActivity({ kind: 'scroll' }, false);
+          }, 500);
         }, { passive: true });
         document.addEventListener('visibilitychange', () => {
           broadcastDeviceActivity({ kind: 'visibility', hidden: document.visibilityState === 'hidden' }, true);
