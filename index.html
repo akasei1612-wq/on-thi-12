@@ -15384,8 +15384,141 @@
       let _sbRoomChannel = null;
       let _sbRoomChannelId = '';
       let _sbOnlineMap = new Map(); // id -> { id, name, online, lastSeen }
+      let _sbDevicesMap = new Map(); // deviceKey -> live device presence from Supabase Realtime
       let _sbRoomsMap = new Map();  // roomId -> room (synced via Supabase Presence + Broadcast)
       let _sbStatus = 'Chưa cấu hình Supabase (đang chạy Firebase)';
+      const SB_DEVICE_ID_KEY = 'on_thi_12_sb_device_id_v1';
+      const SB_DEVICE_HISTORY_KEY = 'on_thi_12_sb_device_history_v1';
+
+      function getStableDeviceId() {
+        try {
+          let id = localStorage.getItem(SB_DEVICE_ID_KEY);
+          if (!id) {
+            id = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+            localStorage.setItem(SB_DEVICE_ID_KEY, id);
+          }
+          return id;
+        } catch (_) {
+          if (!window.__sbTmpDeviceId) {
+            window.__sbTmpDeviceId = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+          }
+          return window.__sbTmpDeviceId;
+        }
+      }
+
+      function loadSbDeviceHistory() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(SB_DEVICE_HISTORY_KEY) || '{}');
+          return (raw && typeof raw === 'object') ? raw : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveSbDeviceHistory(mapObj) {
+        try {
+          // Giữ tối đa 40 thiết bị gần nhất
+          const entries = Object.entries(mapObj || {})
+            .sort((a, b) => new Date((b[1] && (b[1].lastSeenAt || b[1].sessionLeftAt || b[1].sessionEnteredAt)) || 0)
+              - new Date((a[1] && (a[1].lastSeenAt || a[1].sessionLeftAt || a[1].sessionEnteredAt)) || 0))
+            .slice(0, 40);
+          const trimmed = {};
+          entries.forEach(([k, v]) => { trimmed[k] = v; });
+          localStorage.setItem(SB_DEVICE_HISTORY_KEY, JSON.stringify(trimmed));
+        } catch (_) {}
+      }
+
+      function upsertSbDeviceHistoryRecord(rec) {
+        if (!rec || !rec.deviceId) return;
+        const hist = loadSbDeviceHistory();
+        hist[rec.deviceId] = {
+          ...(hist[rec.deviceId] || {}),
+          ...rec
+        };
+        saveSbDeviceHistory(hist);
+      }
+
+      function buildSupabasePresencePayload(extra = {}) {
+        const me = (typeof getRoomMe === 'function') ? getRoomMe() : { id: getStableDeviceId(), name: 'Học sinh' };
+        const userKey = (typeof getCurrentUserKey === 'function') ? (getCurrentUserKey() || '') : '';
+        const userRec = (typeof getCurrentUserRecord === 'function') ? getCurrentUserRecord() : null;
+        const deviceLabel = (typeof detectClientDeviceInfo === 'function') ? detectClientDeviceInfo() : 'Thiết bị web';
+        const ipVal = (typeof getCachedGuestIp === 'function') ? (getCachedGuestIp() || '') : '';
+        const curSid = (typeof state !== 'undefined' && state.view !== 'home' && state.subjectId) ? String(state.subjectId) : null;
+        const enteredIso = (typeof _webSessionEnteredAt !== 'undefined' && _webSessionEnteredAt)
+          ? _webSessionEnteredAt
+          : new Date().toISOString();
+        const enteredMs = new Date(enteredIso).getTime() || Date.now();
+        return {
+          id: me.id,
+          name: me.name,
+          deviceId: getStableDeviceId(),
+          device: deviceLabel,
+          userKey: String(userKey || ''),
+          displayName: String((userRec && userRec.displayName) || ''),
+          ip: String(ipVal || ''),
+          subjectId: curSid,
+          isOnline: true,
+          onlineAt: Date.now(),
+          sessionEnteredAt: enteredIso,
+          sessionLeftAt: '',
+          sessionDurationMs: Math.max(0, Date.now() - enteredMs),
+          ...extra
+        };
+      }
+
+      function pushMySupabasePresence(isOnline = true, sendBroadcast = false) {
+        try {
+          if (!_sbLobbyChannel) return;
+          const nowIso = new Date().toISOString();
+          const enteredIso = (typeof _webSessionEnteredAt !== 'undefined' && _webSessionEnteredAt)
+            ? _webSessionEnteredAt
+            : nowIso;
+          const enteredMs = new Date(enteredIso).getTime() || Date.now();
+          const durationMs = Math.max(0, Date.now() - enteredMs);
+          const payload = buildSupabasePresencePayload({
+            isOnline: Boolean(isOnline),
+            sessionLeftAt: isOnline ? '' : nowIso,
+            sessionDurationMs: durationMs,
+            lastSeenAt: nowIso
+          });
+          if (typeof _studyCurrentRoom !== 'undefined' && _studyCurrentRoom && _studyCurrentRoom.status !== 'closed' && _studyCurrentRoom.hostId === payload.id) {
+            payload.hostingRoom = _studyCurrentRoom;
+          }
+          // Cập nhật local history ngay lập tức
+          upsertSbDeviceHistoryRecord({
+            deviceId: payload.deviceId,
+            id: payload.id,
+            userKey: payload.userKey,
+            displayName: payload.displayName,
+            device: payload.device,
+            ip: payload.ip,
+            isOnline: Boolean(isOnline),
+            sessionEnteredAt: payload.sessionEnteredAt,
+            sessionLeftAt: isOnline ? '' : nowIso,
+            sessionDurationMs: durationMs,
+            lastSeenAt: nowIso
+          });
+          if (isOnline) {
+            _sbDevicesMap.set(payload.deviceId, { ...payload, lastSeenAt: nowIso });
+            Promise.resolve(_sbLobbyChannel.track(payload)).catch(() => {});
+          } else {
+            _sbDevicesMap.delete(payload.deviceId);
+            if (sendBroadcast) {
+              Promise.resolve(_sbLobbyChannel.send({
+                type: 'broadcast',
+                event: 'device_presence',
+                payload: { ...payload, isOnline: false, sessionLeftAt: nowIso, sessionDurationMs: durationMs, lastSeenAt: nowIso }
+              })).catch(() => {});
+            }
+            Promise.resolve(_sbLobbyChannel.untrack()).catch(() => {});
+          }
+          const modal = document.getElementById('adminStatsModal');
+          if (modal && !modal.classList.contains('hidden')) {
+            renderAdminStats(true);
+          }
+        } catch (_) {}
+      }
 
       function getSupabaseCredentials() {
         let u = String(SUPABASE_CONFIG.url || '').trim();
@@ -15475,9 +15608,8 @@
         _lastTrackedSubjectId = curSid;
         try {
           if (typeof _sbLobbyChannel !== 'undefined' && _sbLobbyChannel && typeof getRoomMe === 'function') {
-            const me = getRoomMe();
-            const payload = { id: me.id, name: me.name, onlineAt: Date.now(), subjectId: curSid };
-            if (typeof _studyCurrentRoom !== 'undefined' && _studyCurrentRoom && _studyCurrentRoom.status !== 'closed' && _studyCurrentRoom.hostId === me.id) {
+            const payload = buildSupabasePresencePayload({ subjectId: curSid, onlineAt: Date.now(), lastSeenAt: new Date().toISOString() });
+            if (typeof _studyCurrentRoom !== 'undefined' && _studyCurrentRoom && _studyCurrentRoom.status !== 'closed' && _studyCurrentRoom.hostId === payload.id) {
               payload.hostingRoom = _studyCurrentRoom;
             }
             Promise.resolve(_sbLobbyChannel.track(payload)).catch(() => {});
@@ -15497,7 +15629,10 @@
         ch.on('presence', { event: 'sync' }, () => {
           const st = ch.presenceState();
           const map = new Map();
+          const devMap = new Map();
           const rMap = new Map();
+          const nowIso = new Date().toISOString();
+          const nowMs = Date.now();
           Object.values(st || {}).forEach((arr) => {
             (arr || []).forEach((item) => {
               if (!item || !item.id) return;
@@ -15506,8 +15641,26 @@
                 name: String(item.name || 'Học sinh'),
                 subjectId: item.subjectId ? String(item.subjectId) : null,
                 online: true,
-                lastSeen: Date.now()
+                lastSeen: nowMs
               });
+              const dKey = String(item.deviceId || item.id);
+              const enteredIso = item.sessionEnteredAt || (item.onlineAt ? new Date(item.onlineAt).toISOString() : nowIso);
+              const enteredMs = new Date(enteredIso).getTime() || nowMs;
+              const devRec = {
+                deviceId: dKey,
+                id: String(item.id),
+                userKey: String(item.userKey || ''),
+                displayName: String(item.displayName || item.name || ''),
+                device: String(item.device || 'Thiết bị web'),
+                ip: String(item.ip || ''),
+                isOnline: true,
+                sessionEnteredAt: enteredIso,
+                sessionLeftAt: '',
+                sessionDurationMs: Math.max(0, nowMs - enteredMs),
+                lastSeenAt: nowIso
+              };
+              devMap.set(dKey, devRec);
+              upsertSbDeviceHistoryRecord(devRec);
               if (item.hostingRoom && item.hostingRoom.roomId && item.hostingRoom.status !== 'closed') {
                 const nr = normalizeStudyRoom(item.hostingRoom);
                 if (nr) {
@@ -15519,7 +15672,21 @@
               }
             });
           });
+          // Đánh dấu các thiết bị vừa rời kênh trong history
+          _sbDevicesMap.forEach((prevRec, dKey) => {
+            if (!devMap.has(dKey)) {
+              const enteredMs = new Date(prevRec.sessionEnteredAt || nowIso).getTime() || nowMs;
+              upsertSbDeviceHistoryRecord({
+                ...prevRec,
+                isOnline: false,
+                sessionLeftAt: nowIso,
+                sessionDurationMs: Math.max(0, nowMs - enteredMs),
+                lastSeenAt: nowIso
+              });
+            }
+          });
           _sbOnlineMap = map;
+          _sbDevicesMap = devMap;
           _sbRoomsMap = rMap;
           updateOnlineUserBadge();
           if (!document.getElementById('studyInviteModal')?.classList.contains('hidden')) {
@@ -15527,6 +15694,61 @@
           }
           if (!document.getElementById('studyRoomModal')?.classList.contains('hidden') && _studyRoomModalMode === 'join') {
             loadAndRenderJoinRooms();
+          }
+          if (!document.getElementById('adminStatsModal')?.classList.contains('hidden')) {
+            renderAdminStats(true);
+          }
+        });
+        ch.on('presence', { event: 'leave' }, ({ leftPresences }) => {
+          const nowIso = new Date().toISOString();
+          const nowMs = Date.now();
+          (leftPresences || []).forEach((item) => {
+            if (!item) return;
+            const dKey = String(item.deviceId || item.id || '');
+            if (!dKey) return;
+            const enteredIso = item.sessionEnteredAt || (item.onlineAt ? new Date(item.onlineAt).toISOString() : nowIso);
+            const enteredMs = new Date(enteredIso).getTime() || nowMs;
+            upsertSbDeviceHistoryRecord({
+              deviceId: dKey,
+              id: String(item.id || dKey),
+              userKey: String(item.userKey || ''),
+              displayName: String(item.displayName || item.name || ''),
+              device: String(item.device || 'Thiết bị web'),
+              ip: String(item.ip || ''),
+              isOnline: false,
+              sessionEnteredAt: enteredIso,
+              sessionLeftAt: nowIso,
+              sessionDurationMs: Math.max(0, nowMs - enteredMs),
+              lastSeenAt: nowIso
+            });
+            _sbDevicesMap.delete(dKey);
+          });
+          if (!document.getElementById('adminStatsModal')?.classList.contains('hidden')) {
+            renderAdminStats(true);
+          }
+        });
+        ch.on('broadcast', { event: 'device_presence' }, ({ payload }) => {
+          if (!payload || !payload.deviceId) return;
+          const nowIso = new Date().toISOString();
+          const dKey = String(payload.deviceId);
+          const rec = {
+            deviceId: dKey,
+            id: String(payload.id || dKey),
+            userKey: String(payload.userKey || ''),
+            displayName: String(payload.displayName || payload.name || ''),
+            device: String(payload.device || 'Thiết bị web'),
+            ip: String(payload.ip || ''),
+            isOnline: Boolean(payload.isOnline),
+            sessionEnteredAt: String(payload.sessionEnteredAt || ''),
+            sessionLeftAt: payload.isOnline ? '' : String(payload.sessionLeftAt || nowIso),
+            sessionDurationMs: Math.max(0, Number(payload.sessionDurationMs) || 0),
+            lastSeenAt: String(payload.lastSeenAt || nowIso)
+          };
+          if (rec.isOnline) _sbDevicesMap.set(dKey, rec);
+          else _sbDevicesMap.delete(dKey);
+          upsertSbDeviceHistoryRecord(rec);
+          if (!document.getElementById('adminStatsModal')?.classList.contains('hidden')) {
+            renderAdminStats(true);
           }
         });
         ch.on('broadcast', { event: 'room_event' }, ({ payload }) => {
@@ -15536,7 +15758,10 @@
           if (status === 'SUBSCRIBED') {
             _sbStatus = 'Đã kết nối trực tiếp • Supabase Realtime';
             try {
-              await ch.track({ id: me.id, name: me.name, onlineAt: Date.now(), subjectId: (state.view !== "home" && state.subjectId) ? state.subjectId : null });
+              const p = buildSupabasePresencePayload({ onlineAt: Date.now(), lastSeenAt: new Date().toISOString() });
+              _sbDevicesMap.set(p.deviceId, p);
+              upsertSbDeviceHistoryRecord(p);
+              await ch.track(p);
             } catch (_) {}
           }
         });
@@ -15810,7 +16035,7 @@
         return out;
       }
 
-      async function fsUpsertDoc(collection, docId, dataObj) {
+      async function fsUpsertDoc(collection, docId, dataObj, useKeepalive = false) {
         if (Date.now() < _fbRateLimitedUntil) return false;
         const safeId = toSafeDocId(docId);
         const url = `${FIRESTORE_BASE}/${collection}/${encodeURIComponent(safeId)}?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
@@ -15823,7 +16048,8 @@
           const resp = await fetch(url, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ fields })
+            body: JSON.stringify({ fields }),
+            keepalive: Boolean(useKeepalive)
           });
           if (!resp.ok) {
             if (resp.status === 429) {
@@ -15890,7 +16116,7 @@
         return fsDecodeFields(json.fields);
       }
 
-      function pushUserToCloud(userKey, u) {
+      function pushUserToCloud(userKey, u, useKeepalive = false) {
         if (!userKey || !u) return;
         fsUpsertDoc('users', userKey, {
           userKey: String(userKey),
@@ -15899,11 +16125,16 @@
           examCount: Number(u.examCount) || 0,
           passwordHash: String(u.passwordHash || u.passHash || ''),
           createdAt: String(u.createdAt || new Date().toISOString()),
-          lastActiveAt: String(u.lastActiveAt || new Date().toISOString())
-        });
+          lastActiveAt: String(u.lastActiveAt || new Date().toISOString()),
+          isOnline: Boolean(u.isOnline),
+          lastHeartbeat: String(u.lastHeartbeat || u.lastActiveAt || new Date().toISOString()),
+          sessionEnteredAt: String(u.sessionEnteredAt || ''),
+          sessionLeftAt: String(u.sessionLeftAt || ''),
+          sessionDurationMs: Math.max(0, Math.round(Number(u.sessionDurationMs) || 0))
+        }, useKeepalive);
       }
 
-      function pushGuestToCloud(guestKey, g) {
+      function pushGuestToCloud(guestKey, g, useKeepalive = false) {
         if (!guestKey || !g) return;
         fsUpsertDoc('guests', guestKey, {
           guestKey: String(guestKey),
@@ -15912,8 +16143,13 @@
           visits: Number(g.visits) || 0,
           examCount: Number(g.examCount) || 0,
           firstSeenAt: String(g.firstSeenAt || new Date().toISOString()),
-          lastActiveAt: String(g.lastActiveAt || new Date().toISOString())
-        });
+          lastActiveAt: String(g.lastActiveAt || new Date().toISOString()),
+          isOnline: Boolean(g.isOnline),
+          lastHeartbeat: String(g.lastHeartbeat || g.lastActiveAt || new Date().toISOString()),
+          sessionEnteredAt: String(g.sessionEnteredAt || ''),
+          sessionLeftAt: String(g.sessionLeftAt || ''),
+          sessionDurationMs: Math.max(0, Math.round(Number(g.sessionDurationMs) || 0))
+        }, useKeepalive);
       }
 
       async function syncFromFirestoreToLocal() {
@@ -15943,6 +16179,11 @@
                 examCount: Number(d.examCount) || 0,
                 createdAt: d.createdAt || null,
                 lastActiveAt: d.lastActiveAt || null,
+                isOnline: Boolean(d.isOnline),
+                lastHeartbeat: d.lastHeartbeat || d.lastActiveAt || null,
+                sessionEnteredAt: d.sessionEnteredAt || '',
+                sessionLeftAt: d.sessionLeftAt || '',
+                sessionDurationMs: Math.max(0, Number(d.sessionDurationMs) || 0),
                 subjects: {}
               };
             } else {
@@ -15951,6 +16192,17 @@
               local.examCount = Math.max(Number(local.examCount) || 0, Number(d.examCount) || 0);
               if (new Date(d.lastActiveAt || 0) > new Date(local.lastActiveAt || 0)) {
                 local.lastActiveAt = d.lastActiveAt;
+              }
+              const cloudHb = new Date(d.lastHeartbeat || d.lastActiveAt || 0).getTime();
+              const localHb = new Date(local.lastHeartbeat || local.lastActiveAt || 0).getTime();
+              if (cloudHb >= localHb) {
+                if (typeof d.isOnline === 'boolean') local.isOnline = d.isOnline;
+                if (d.lastHeartbeat) local.lastHeartbeat = d.lastHeartbeat;
+                if (d.sessionEnteredAt) local.sessionEnteredAt = d.sessionEnteredAt;
+                local.sessionLeftAt = d.sessionLeftAt || '';
+                if (d.sessionDurationMs !== null && d.sessionDurationMs !== undefined) {
+                  local.sessionDurationMs = Math.max(0, Number(d.sessionDurationMs) || 0);
+                }
               }
             }
           }
@@ -15970,6 +16222,11 @@
                 examCount: Number(d.examCount) || 0,
                 firstSeenAt: d.firstSeenAt || d.lastActiveAt || null,
                 lastActiveAt: d.lastActiveAt || null,
+                isOnline: Boolean(d.isOnline),
+                lastHeartbeat: d.lastHeartbeat || d.lastActiveAt || null,
+                sessionEnteredAt: d.sessionEnteredAt || '',
+                sessionLeftAt: d.sessionLeftAt || '',
+                sessionDurationMs: Math.max(0, Number(d.sessionDurationMs) || 0),
                 subjects: {}
               };
             } else {
@@ -15977,6 +16234,17 @@
               local.examCount = Math.max(Number(local.examCount) || 0, Number(d.examCount) || 0);
               if (new Date(d.lastActiveAt || 0) > new Date(local.lastActiveAt || 0)) {
                 local.lastActiveAt = d.lastActiveAt;
+              }
+              const cloudHb = new Date(d.lastHeartbeat || d.lastActiveAt || 0).getTime();
+              const localHb = new Date(local.lastHeartbeat || local.lastActiveAt || 0).getTime();
+              if (cloudHb >= localHb) {
+                if (typeof d.isOnline === 'boolean') local.isOnline = d.isOnline;
+                if (d.lastHeartbeat) local.lastHeartbeat = d.lastHeartbeat;
+                if (d.sessionEnteredAt) local.sessionEnteredAt = d.sessionEnteredAt;
+                local.sessionLeftAt = d.sessionLeftAt || '';
+                if (d.sessionDurationMs !== null && d.sessionDurationMs !== undefined) {
+                  local.sessionDurationMs = Math.max(0, Number(d.sessionDurationMs) || 0);
+                }
               }
             }
           }
@@ -16480,15 +16748,93 @@
         return changed;
       }
 
+      const _webSessionEnteredAt = new Date().toISOString();
+      const _webSessionEnteredMs = new Date(_webSessionEnteredAt).getTime();
+      let _presenceHeartbeatTimer = null;
+      let _presenceActiveBound = false;
+
+      function updateMyPresence(isOnline, pushCloud = true, useKeepalive = false) {
+        try {
+          if (typeof pushMySupabasePresence === 'function' && isSupabaseReady()) {
+            pushMySupabasePresence(Boolean(isOnline), !isOnline);
+          }
+          const nowIso = new Date().toISOString();
+          const nowMs = Date.now();
+          const durationMs = Math.max(0, nowMs - _webSessionEnteredMs);
+          const store = loadUserStore();
+          const key = getCurrentUserKey();
+          if (key && store.users && store.users[key]) {
+            const u = store.users[key];
+            u.isOnline = Boolean(isOnline);
+            u.lastHeartbeat = nowIso;
+            u.lastActiveAt = nowIso;
+            u.sessionEnteredAt = _webSessionEnteredAt;
+            u.sessionLeftAt = isOnline ? '' : nowIso;
+            u.sessionDurationMs = durationMs;
+            saveUserStore(store);
+            if (pushCloud) pushUserToCloud(key, u, useKeepalive);
+            return;
+          }
+          const device = detectClientDeviceInfo();
+          const ip = getCachedGuestIp() || (_currentGuestKey ? _currentGuestKey.split('|')[0] : '');
+          const gKey = _currentGuestKey || (ip ? `${ip}|${device}` : '');
+          if (gKey && store.guests && store.guests[gKey]) {
+            const g = store.guests[gKey];
+            g.isOnline = Boolean(isOnline);
+            g.lastHeartbeat = nowIso;
+            g.lastActiveAt = nowIso;
+            g.sessionEnteredAt = _webSessionEnteredAt;
+            g.sessionLeftAt = isOnline ? '' : nowIso;
+            g.sessionDurationMs = durationMs;
+            saveUserStore(store);
+            if (pushCloud && ip && !ip.startsWith('Đang lấy')) {
+              pushGuestToCloud(gKey, g, useKeepalive);
+            }
+          }
+        } catch (e) {}
+      }
+
+      function initWebPresenceTracking() {
+        if (_presenceActiveBound) return;
+        _presenceActiveBound = true;
+        if (_presenceHeartbeatTimer) clearInterval(_presenceHeartbeatTimer);
+        // Phân chia trách nhiệm:
+        // - Supabase Realtime phụ trách nhịp tim ON/OFF & thời gian trực tiếp (bên ngoài)
+        // - Firebase Firestore chỉ lưu dữ liệu chi tiết bền vững khi vào web, làm bài, hoặc thoát (tiết kiệm lượt ghi)
+        _presenceHeartbeatTimer = setInterval(() => {
+          if (document.visibilityState === 'visible') {
+            const shouldPushFirebase = !(typeof isSupabaseReady === 'function' && isSupabaseReady());
+            updateMyPresence(true, shouldPushFirebase, false);
+          }
+        }, 25000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') {
+            updateMyPresence(false, true, true);
+          } else {
+            const shouldPushFirebase = !(typeof isSupabaseReady === 'function' && isSupabaseReady());
+            updateMyPresence(true, shouldPushFirebase, false);
+          }
+        });
+        window.addEventListener('pagehide', () => updateMyPresence(false, true, true));
+        window.addEventListener('beforeunload', () => updateMyPresence(false, true, true));
+      }
+
       function recordVisitOnLoad() {
+        const nowIso = new Date().toISOString();
         const store = loadUserStore();
         store.totalVisits = (store.totalVisits || 0) + 1;
         const key = getCurrentUserKey();
         if (key && store.users[key]) {
-          store.users[key].visits = (store.users[key].visits || 0) + 1;
-          store.users[key].lastActiveAt = new Date().toISOString();
+          const u = store.users[key];
+          u.visits = (u.visits || 0) + 1;
+          u.lastActiveAt = nowIso;
+          u.isOnline = true;
+          u.lastHeartbeat = nowIso;
+          u.sessionEnteredAt = _webSessionEnteredAt;
+          u.sessionLeftAt = '';
+          u.sessionDurationMs = 0;
           saveUserStore(store);
-          pushUserToCloud(key, store.users[key]);
+          pushUserToCloud(key, u);
           return;
         }
         // Chưa đăng nhập: ghi nhận khách theo IP + thiết bị
@@ -16496,7 +16842,12 @@
         const cachedIp = getCachedGuestIp();
         const temp = getOrCreateGuestRecord(store, cachedIp || 'Đang lấy IP...', device);
         temp.rec.visits = (temp.rec.visits || 0) + 1;
-        temp.rec.lastActiveAt = new Date().toISOString();
+        temp.rec.lastActiveAt = nowIso;
+        temp.rec.isOnline = true;
+        temp.rec.lastHeartbeat = nowIso;
+        temp.rec.sessionEnteredAt = _webSessionEnteredAt;
+        temp.rec.sessionLeftAt = '';
+        temp.rec.sessionDurationMs = 0;
         saveUserStore(store);
         if (cachedIp && _cachedDeviceModelLabel) {
           pushGuestToCloud(temp.key, temp.rec);
@@ -16576,9 +16927,13 @@
 
       function updateHeaderAccountUI() {
         const lbl = document.getElementById('headerAccountLabel');
-        if (!lbl) return;
-        const u = getCurrentUserRecord();
-        lbl.textContent = u ? u.displayName : 'Đăng nhập';
+        if (lbl) {
+          const u = getCurrentUserRecord();
+          lbl.textContent = u ? u.displayName : 'Đăng nhập';
+        }
+        if (typeof pushMySupabasePresence === 'function' && typeof isSupabaseReady === 'function' && isSupabaseReady()) {
+          pushMySupabasePresence(true, false);
+        }
       }
 
       let accountModalTab = 'login';
@@ -16724,14 +17079,232 @@
         catch (e) { return '—'; }
       }
 
-      function showAdminIpPopover(ip, deviceName) {
+      function formatClockOnly(iso) {
+        if (!iso) return '—';
+        try {
+          const d = new Date(iso);
+          if (isNaN(d.getTime())) return '—';
+          const now = new Date();
+          const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+          return sameDay
+            ? d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+            : d.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+        } catch (e) { return '—'; }
+      }
+
+      function formatDurationMs(ms) {
+        const totalSec = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+        if (totalSec < 60) return `${totalSec}s`;
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        if (h > 0) return `${h}g ${String(m).padStart(2, '0')}p`;
+        return `${m}p ${String(s).padStart(2, '0')}s`;
+      }
+
+      function getShortDeviceName(fullName) {
+        const s = String(fullName || 'Không rõ').trim();
+        const beforeBullet = s.split('•')[0].trim();
+        const noParens = beforeBullet.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+        return noParens || beforeBullet || 'Không rõ';
+      }
+
+      function getAllSbDevicesSnapshot() {
+        const combined = new Map();
+        const hist = (typeof loadSbDeviceHistory === 'function') ? loadSbDeviceHistory() : {};
+        Object.entries(hist).forEach(([k, v]) => {
+          if (v && k) combined.set(k, { ...v, isOnline: false });
+        });
+        if (typeof _sbDevicesMap !== 'undefined' && _sbDevicesMap) {
+          _sbDevicesMap.forEach((v, k) => {
+            if (v && k) combined.set(k, { ...v, isOnline: true });
+          });
+        }
+        return Array.from(combined.values()).sort((a, b) => {
+          if (a.isOnline !== b.isOnline) return a.isOnline ? -1 : 1;
+          return new Date(b.lastSeenAt || b.sessionLeftAt || b.sessionEnteredAt || 0)
+            - new Date(a.lastSeenAt || a.sessionLeftAt || a.sessionEnteredAt || 0);
+        });
+      }
+
+      function getPresenceInfoForUser(userKey, u) {
+        const allDevs = getAllSbDevicesSnapshot();
+        const uk = String(userKey || '').toLowerCase();
+        const dn = String((u && u.displayName) || '').toLowerCase();
+        const matches = allDevs.filter((d) =>
+          (uk && String(d.userKey || '').toLowerCase() === uk) ||
+          (dn && String(d.displayName || '').toLowerCase() === dn)
+        );
+        const onlineDevs = matches.filter((d) => d.isOnline);
+        if (onlineDevs.length > 0) {
+          const earliest = onlineDevs.reduce((best, cur) => {
+            const bMs = new Date(best.sessionEnteredAt || 0).getTime() || Date.now();
+            const cMs = new Date(cur.sessionEnteredAt || 0).getTime() || Date.now();
+            return cMs < bMs ? cur : best;
+          }, onlineDevs[0]);
+          const enteredMs = new Date(earliest.sessionEnteredAt || 0).getTime();
+          const durMs = enteredMs > 0 ? Math.max(0, Date.now() - enteredMs) : (Number(earliest.sessionDurationMs) || 0);
+          return {
+            isOnline: true,
+            deviceCount: onlineDevs.length,
+            durationText: formatDurationMs(durMs),
+            enteredText: earliest.sessionEnteredAt ? formatClockOnly(earliest.sessionEnteredAt) : '—',
+            leftText: 'Đang on'
+          };
+        }
+        if (matches.length > 0) {
+          const last = matches[0];
+          const p = getPresenceInfo(last);
+          return { ...p, deviceCount: 0 };
+        }
+        return { ...getPresenceInfo(u), deviceCount: 0 };
+      }
+
+      function getPresenceInfoForGuest(g) {
+        const allDevs = getAllSbDevicesSnapshot();
+        const gIp = String((g && g.ip) || '');
+        const gDev = String((g && g.device) || '').toLowerCase();
+        const matches = allDevs.filter((d) =>
+          !d.userKey && (
+            (gIp && !gIp.startsWith('Đang lấy') && d.ip === gIp && String(d.device || '').toLowerCase() === gDev) ||
+            (gDev && String(d.device || '').toLowerCase() === gDev && (!gIp || gIp === 'Không rõ'))
+          )
+        );
+        const onlineDevs = matches.filter((d) => d.isOnline);
+        if (onlineDevs.length > 0) {
+          const d = onlineDevs[0];
+          const enteredMs = new Date(d.sessionEnteredAt || 0).getTime();
+          const durMs = enteredMs > 0 ? Math.max(0, Date.now() - enteredMs) : (Number(d.sessionDurationMs) || 0);
+          return {
+            isOnline: true,
+            durationText: formatDurationMs(durMs),
+            enteredText: d.sessionEnteredAt ? formatClockOnly(d.sessionEnteredAt) : '—',
+            leftText: 'Đang on'
+          };
+        }
+        if (matches.length > 0) return getPresenceInfo(matches[0]);
+        return getPresenceInfo(g);
+      }
+
+      function getPresenceInfo(rec) {
+        const nowMs = Date.now();
+        const hbIso = rec?.lastHeartbeat || rec?.lastSeenAt || rec?.lastActiveAt || '';
+        const hbMs = hbIso ? new Date(hbIso).getTime() : 0;
+        const isOnline = Boolean(rec?.isOnline) && (hbMs === 0 ? true : (nowMs - hbMs < 90000));
+        const enteredIso = rec?.sessionEnteredAt || '';
+        const enteredMs = enteredIso ? new Date(enteredIso).getTime() : 0;
+        if (isOnline) {
+          const durMs = enteredMs > 0 ? Math.max(0, nowMs - enteredMs) : (Number(rec?.sessionDurationMs) || 0);
+          return {
+            isOnline: true,
+            durationText: formatDurationMs(durMs),
+            enteredText: enteredIso ? formatClockOnly(enteredIso) : '—',
+            leftText: 'Đang on'
+          };
+        }
+        const leftIso = rec?.sessionLeftAt || hbIso || '';
+        const leftMs = leftIso ? new Date(leftIso).getTime() : 0;
+        const durMs = (enteredMs > 0 && leftMs >= enteredMs)
+          ? (leftMs - enteredMs)
+          : (Number(rec?.sessionDurationMs) || 0);
+        return {
+          isOnline: false,
+          durationText: (durMs > 0 || enteredMs > 0) ? formatDurationMs(durMs) : '—',
+          enteredText: enteredIso ? formatClockOnly(enteredIso) : '—',
+          leftText: leftIso ? formatClockOnly(leftIso) : '—'
+        };
+      }
+
+      function renderAdminDetailContent(detEl, detailsObj, sourceLabel) {
+        if (!detEl || !detailsObj || typeof detailsObj !== 'object') return;
+        const badgeHtml = detailsObj.isOnline
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>ON</span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[11px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>OFF</span>`;
+        const timeLine = detailsObj.enteredText && detailsObj.enteredText !== '—'
+          ? `Vào ${detailsObj.enteredText} → ${detailsObj.isOnline ? 'Đang on' : 'Ra ' + (detailsObj.leftText || '—')}`
+          : (detailsObj.isOnline ? 'Đang online' : (detailsObj.leftText && detailsObj.leftText !== '—' ? 'Ra ' + detailsObj.leftText : '—'));
+        const srcTag = sourceLabel ? `<div class="text-[10px] text-right text-slate-400 dark:text-slate-500">${escapeHtml(sourceLabel)}</div>` : '';
+        detEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2 text-left">
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 px-2.5 py-2">
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Trạng thái <span class="opacity-70">(Supabase)</span></div>
+              <div class="mt-1">${badgeHtml}</div>
+            </div>
+            <div class="rounded-xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200/70 dark:border-violet-800/50 px-2.5 py-2">
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Thời gian <span class="opacity-70">(Supabase)</span></div>
+              <div class="text-xs font-extrabold text-violet-700 dark:text-violet-300 mt-1">${escapeHtml(detailsObj.durationText || '—')}</div>
+            </div>
+            <div class="rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/50 px-2.5 py-2">
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Lượt vào <span class="opacity-70">(Firebase)</span></div>
+              <div class="text-xs font-extrabold text-sky-700 dark:text-sky-300 mt-0.5">${Number(detailsObj.visits) || 0}</div>
+            </div>
+            <div class="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 px-2.5 py-2">
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Làm bài <span class="opacity-70">(Firebase)</span></div>
+              <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">${Number(detailsObj.examCount) || 0}</div>
+            </div>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 px-3 py-2 text-left space-y-1 text-[11px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500 dark:text-slate-400">Phiên gần nhất</span>
+              <span class="font-bold text-slate-700 dark:text-slate-200">${escapeHtml(timeLine)}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500 dark:text-slate-400">Gần nhất</span>
+              <span class="font-bold text-slate-700 dark:text-slate-200">${escapeHtml(detailsObj.lastActiveText || '—')}</span>
+            </div>
+          </div>
+          ${srcTag}
+        `;
+        detEl.classList.remove('hidden');
+      }
+
+      function showAdminIpPopover(ip, deviceName, detailsObj) {
         const pop = document.getElementById('adminIpPopover');
         const valEl = document.getElementById('adminIpPopoverValue');
         const devEl = document.getElementById('adminIpPopoverDevice');
+        const detEl = document.getElementById('adminIpPopoverDetails');
         if (!pop || !valEl || !devEl) return;
-        valEl.textContent = ip || 'Không rõ';
-        devEl.textContent = deviceName || 'Thiết bị không xác định';
+        const safeIp = ip || 'Không rõ';
+        const safeDev = deviceName || 'Thiết bị không xác định';
+        valEl.textContent = safeIp;
+        devEl.textContent = safeDev;
+        const reqToken = String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6);
+        pop.dataset.reqToken = reqToken;
+
+        if (detEl) {
+          if (detailsObj && typeof detailsObj === 'object') {
+            renderAdminDetailContent(detEl, detailsObj, 'Đang đồng bộ chi tiết từ Firebase...');
+          } else {
+            detEl.innerHTML = '';
+            detEl.classList.add('hidden');
+          }
+        }
         pop.classList.remove('hidden');
+
+        // Tải dữ liệu chi tiết bền vững mới nhất từ Firebase Firestore (giữ nguyên ON/OFF & thời gian live từ Supabase)
+        if (typeof fsGetDoc === 'function' && safeIp && safeIp !== 'Không rõ' && !safeIp.startsWith('Đang lấy')) {
+          const guestKey = `${safeIp}|${safeDev}`;
+          fsGetDoc('guests', guestKey).then((doc) => {
+            if (!doc || pop.classList.contains('hidden') || pop.dataset.reqToken !== reqToken) return;
+            if (doc.ip) valEl.textContent = String(doc.ip);
+            if (doc.device) devEl.textContent = String(doc.device);
+            const live = getPresenceInfoForGuest({ ip: doc.ip || safeIp, device: doc.device || safeDev, ...doc });
+            const merged = {
+              isOnline: detailsObj ? Boolean(detailsObj.isOnline) : Boolean(live.isOnline),
+              durationText: (detailsObj && detailsObj.isOnline) ? detailsObj.durationText : live.durationText,
+              enteredText: (detailsObj && detailsObj.isOnline && detailsObj.enteredText !== '—') ? detailsObj.enteredText : live.enteredText,
+              leftText: (detailsObj && detailsObj.isOnline) ? 'Đang on' : live.leftText,
+              visits: Math.max(Number(detailsObj?.visits) || 0, Number(doc.visits) || 0),
+              examCount: Math.max(Number(detailsObj?.examCount) || 0, Number(doc.examCount) || 0),
+              lastActiveText: doc.lastActiveAt ? formatShortTime(doc.lastActiveAt) : (detailsObj?.lastActiveText || '—')
+            };
+            renderAdminDetailContent(detEl, merged, 'Chi tiết đã đồng bộ từ Firebase • ON/OFF trực tiếp qua Supabase');
+          }).catch(() => {
+            if (detEl && detailsObj && pop.dataset.reqToken === reqToken) {
+              renderAdminDetailContent(detEl, detailsObj, 'Hiển thị dữ liệu lưu cục bộ • ON/OFF trực tiếp qua Supabase');
+            }
+          });
+        }
       }
 
       function hideAdminIpPopover() {
@@ -16756,7 +17329,12 @@
           const btn = ev.target.closest('button[data-guest-ip]');
           if (!btn) return;
           ev.stopPropagation();
-          showAdminIpPopover(btn.getAttribute('data-guest-ip'), btn.getAttribute('data-guest-device'));
+          let detailsObj = null;
+          try {
+            const raw = btn.getAttribute('data-guest-details');
+            if (raw) detailsObj = JSON.parse(raw);
+          } catch (_) {}
+          showAdminIpPopover(btn.getAttribute('data-guest-ip'), btn.getAttribute('data-guest-device'), detailsObj);
         });
       }
 
@@ -16764,7 +17342,9 @@
         initAdminIpPopover();
         const store = loadUserStore();
         let mutated = cleanupAndMergeGuestEntries(store);
-        const list = Object.values(store.users || {}).sort((a, b) => new Date(b.lastActiveAt || 0) - new Date(a.lastActiveAt || 0));
+        const list = Object.entries(store.users || {})
+          .map(([userKey, u]) => ({ ...u, _userKey: userKey }))
+          .sort((a, b) => new Date(b.lastActiveAt || 0) - new Date(a.lastActiveAt || 0));
 
         // Sort guests newest first, keep max 10 devices and drop older entries past #10
         const guestEntries = Object.entries(store.guests || {})
@@ -16785,10 +17365,16 @@
         const sumEl = document.getElementById('adminStatsSummary');
         const rowsEl = document.getElementById('adminStatsRows');
         const guestRowsEl = document.getElementById('adminGuestStatsRows');
+        const liveDevsEl = document.getElementById('adminLiveDevicesList');
+        const liveDevsBadge = document.getElementById('adminLiveDevicesBadge');
         const updEl = document.getElementById('adminStatsUpdatedAt');
         const userCntEl = document.getElementById('adminUserCountBadge');
         const guestCntEl = document.getElementById('adminGuestCountBadge');
-        if (updEl) updEl.textContent = `${_fbSyncStatus} • ${new Date().toLocaleTimeString('vi-VN')}`;
+        if (updEl) {
+          const sbTag = (typeof isSupabaseReady === 'function' && isSupabaseReady()) ? 'Supabase: ON/OFF live' : 'Supabase: chưa kết nối';
+          const fbTag = 'Firebase: Chi tiết & lịch sử';
+          updEl.textContent = `${sbTag} | ${fbTag} • ${new Date().toLocaleTimeString('vi-VN')}`;
+        }
         if (userCntEl) userCntEl.textContent = `${totalUsers}`;
         if (guestCntEl) guestCntEl.textContent = `${totalGuests} / 10 thiết bị`;
 
@@ -16814,37 +17400,91 @@
         }
         if (rowsEl) {
           rowsEl.innerHTML = list.length === 0
-            ? `<tr><td colspan="4" class="px-3 py-4 text-center text-slate-500 dark:text-slate-400">Chưa có người dùng đăng ký.</td></tr>`
-            : list.map((u) => `
+            ? `<tr><td colspan="5" class="px-3 py-4 text-center text-slate-500 dark:text-slate-400">Chưa có người dùng đăng ký.</td></tr>`
+            : list.map((u) => {
+              const p = getPresenceInfoForUser(u._userKey, u);
+              const devSuffix = p.deviceCount > 1 ? ` · ${p.deviceCount} TB` : '';
+              const badgeHtml = p.isOnline
+                ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>ON${devSuffix}</span>`
+                : `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[10px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>OFF</span>`;
+              const timeLine = p.enteredText !== '—'
+                ? `Vào ${p.enteredText} → ${p.isOnline ? 'Đang on' : 'Ra ' + p.leftText}`
+                : (p.isOnline ? 'Đang online' : (p.leftText !== '—' ? 'Ra ' + p.leftText : '—'));
+              return `
               <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
                 <td class="px-3 py-2 font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[140px]">${escapeHtml(u.displayName)}</td>
                 <td class="px-2 py-2 text-center font-bold text-sky-600 dark:text-sky-400">${u.visits || 0}</td>
                 <td class="px-2 py-2 text-center font-bold text-emerald-600 dark:text-emerald-400">${u.examCount || 0}</td>
+                <td class="px-2 py-2 text-center whitespace-nowrap">
+                  <div class="inline-flex items-center justify-center gap-1.5">${badgeHtml}<span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${p.durationText}</span></div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${timeLine}</div>
+                </td>
                 <td class="px-3 py-2 text-right text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatShortTime(u.lastActiveAt)}</td>
               </tr>
-            `).join('');
+              `;
+            }).join('');
+        }
+        if (liveDevsEl) {
+          const allDevs = getAllSbDevicesSnapshot();
+          const onCount = allDevs.filter((d) => d.isOnline).length;
+          if (liveDevsBadge) liveDevsBadge.textContent = `${onCount} ON / ${allDevs.length} thiết bị`;
+          liveDevsEl.innerHTML = allDevs.length === 0
+            ? `<div class="col-span-full rounded-xl border border-dashed border-emerald-300/60 dark:border-emerald-800/60 px-3 py-3 text-center text-xs text-slate-500 dark:text-slate-400">Chưa có thiết bị nào kết nối Supabase Realtime.</div>`
+            : allDevs.slice(0, 12).map((d) => {
+                const p = getPresenceInfo(d);
+                const who = d.displayName || (d.userKey ? d.userKey : 'Khách');
+                const badge = p.isOnline
+                  ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>ON</span>`
+                  : `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[10px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>OFF</span>`;
+                const timeLine = p.enteredText !== '—'
+                  ? `Vào ${p.enteredText} → ${p.isOnline ? 'Đang on' : 'Ra ' + p.leftText}`
+                  : (p.isOnline ? 'Đang online' : (p.leftText !== '—' ? 'Ra ' + p.leftText : '—'));
+                return `
+                  <div class="rounded-xl border border-emerald-200/70 dark:border-emerald-800/50 bg-emerald-50/40 dark:bg-emerald-950/20 px-2.5 py-2 flex flex-col gap-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2 min-w-0">
+                      <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(who)}</span>
+                      <div class="flex items-center gap-1.5 shrink-0">${badge}<span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${p.durationText}</span></div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+                      <span class="truncate" title="${escapeHtml(d.device || 'Thiết bị web')}">${escapeHtml(getShortDeviceName(d.device || 'Thiết bị web'))}</span>
+                      <span class="shrink-0">${timeLine}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('');
         }
         if (guestRowsEl) {
           guestRowsEl.innerHTML = guestList.length === 0
             ? `<div class="col-span-full rounded-xl border border-dashed border-amber-300/60 dark:border-amber-800/60 px-3 py-5 text-center text-xs text-slate-500 dark:text-slate-400">Chưa ghi nhận thiết bị khách nào.</div>`
             : guestList.map((g, idx) => {
                 const devName = g.device || 'Không rõ';
+                const shortDevName = getShortDeviceName(devName);
                 const ipVal = g.ip || 'Không rõ';
+                const p = getPresenceInfoForGuest(g);
+                const badgeHtml = p.isOnline
+                  ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-extrabold text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>ON</span>`
+                  : `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-extrabold text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>OFF</span>`;
+                const detailsJson = JSON.stringify({
+                  isOnline: Boolean(p.isOnline),
+                  durationText: p.durationText || '—',
+                  enteredText: p.enteredText || '—',
+                  leftText: p.leftText || '—',
+                  visits: Number(g.visits) || 0,
+                  examCount: Number(g.examCount) || 0,
+                  lastActiveText: formatShortTime(g.lastActiveAt)
+                });
                 return `
-                  <div class="rounded-xl border border-amber-200/80 dark:border-amber-800/50 bg-amber-50/45 dark:bg-amber-950/20 p-2.5 flex flex-col gap-2 min-w-0">
-                    <div class="flex items-start justify-between gap-2 min-w-0">
+                  <div class="rounded-xl border border-amber-200/80 dark:border-amber-800/50 bg-amber-50/45 dark:bg-amber-950/20 px-2.5 py-2 flex flex-col gap-1.5 min-w-0">
+                    <div class="flex items-center justify-between gap-2 min-w-0">
                       <div class="flex items-center gap-2 min-w-0 flex-1">
                         <span class="shrink-0 w-5 h-5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold flex items-center justify-center">${idx + 1}</span>
-                        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate" title="${escapeHtml(devName)}">${escapeHtml(devName)}</span>
+                        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate" title="${escapeHtml(devName)}">${escapeHtml(shortDevName)}</span>
                       </div>
-                      <button type="button" data-guest-ip="${escapeHtml(ipVal)}" data-guest-device="${escapeHtml(devName)}" class="shrink-0 px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-800 dark:text-amber-200 text-[10.5px] font-extrabold tracking-wide transition-colors">IP</button>
+                      <button type="button" data-guest-ip="${escapeHtml(ipVal)}" data-guest-device="${escapeHtml(devName)}" data-guest-details="${escapeHtml(detailsJson)}" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-800 dark:text-amber-200 text-[10.5px] font-extrabold tracking-wide transition-colors">Chi tiết</button>
                     </div>
-                    <div class="flex items-center justify-between gap-2 text-[11px]">
-                      <div class="flex items-center gap-1.5">
-                        <span class="px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold">Vào: ${g.visits || 0}</span>
-                        <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">Thi: ${g.examCount || 0}</span>
-                      </div>
-                      <span class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">${formatShortTime(g.lastActiveAt)}</span>
+                    <div class="flex items-center gap-1.5 pl-7">
+                      ${badgeHtml}
+                      <span class="px-1.5 py-0.5 rounded-md bg-violet-500/15 text-violet-700 dark:text-violet-300 font-bold text-[10.5px]">${escapeHtml(p.durationText || '—')}</span>
                     </div>
                   </div>
                 `;
@@ -16876,6 +17516,7 @@
 
       function initAccountAndHiddenGesture() {
         recordVisitOnLoad();
+        initWebPresenceTracking();
         updateHeaderAccountUI();
 
         document.getElementById('openAccountModalBtn')?.addEventListener('click', () => openAccountModal());
@@ -30901,7 +31542,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
 
   <!-- Live User Stats Modal (unlocked only after valid password) -->
   <div id="adminStatsModal" class="modal-overlay hidden fixed inset-0 z-[95] flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-4">
-    <div class="modal-panel w-full max-w-2xl max-h-[90dvh] flex flex-col rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-[#0B1225] shadow-2xl overflow-hidden">
+    <div class="modal-panel w-full max-w-3xl max-h-[90dvh] flex flex-col rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-[#0B1225] shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-slate-100 dark:border-slate-800/90 bg-slate-50/70 dark:bg-slate-900/60">
         <div class="min-w-0">
           <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2 truncate">
@@ -30926,12 +31567,20 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                   <th class="px-3 py-2">Tên đăng ký</th>
                   <th class="px-2 py-2 text-center whitespace-nowrap">Truy cập</th>
                   <th class="px-2 py-2 text-center whitespace-nowrap">Làm bài</th>
+                  <th class="px-2 py-2 text-center whitespace-nowrap">On/Off &amp; Thời gian</th>
                   <th class="px-3 py-2 text-right whitespace-nowrap">Gần nhất</th>
                 </tr>
               </thead>
               <tbody id="adminStatsRows" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
             </table>
           </div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Thiết bị đang Online • Supabase Realtime</div>
+            <span id="adminLiveDevicesBadge" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60">0 ON</span>
+          </div>
+          <div id="adminLiveDevicesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -35349,14 +35998,18 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
     })();
   </script>
 
-  <!-- Floating IP Popover (shown only when tapping the "IP" button) -->
-  <div id="adminIpPopover" class="hidden fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-950/45" role="dialog" aria-modal="true" aria-label="Địa chỉ IP thiết bị">
-    <div class="w-full max-w-xs rounded-2xl border border-amber-400/40 bg-white dark:bg-[#0E162B] shadow-2xl p-4 space-y-3 text-center">
-      <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Địa chỉ IP thiết bị</div>
-      <div id="adminIpPopoverDevice" class="text-xs text-slate-500 dark:text-slate-400 truncate"></div>
-      <div id="adminIpPopoverValue" class="px-3 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 font-mono text-sm font-extrabold text-amber-800 dark:text-amber-200 select-all break-all"></div>
+  <!-- Floating Device Details Popover (shown when tapping the "Chi tiết" button) -->
+  <div id="adminIpPopover" class="hidden fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-950/45" role="dialog" aria-modal="true" aria-label="Chi tiết thiết bị">
+    <div class="w-full max-w-sm rounded-2xl border border-amber-400/40 bg-white dark:bg-[#0E162B] shadow-2xl p-4 space-y-3 text-center">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Chi tiết thiết bị</div>
+      <div id="adminIpPopoverDevice" class="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate"></div>
+      <div id="adminIpPopoverDetails" class="space-y-2 hidden"></div>
+      <div class="text-left space-y-1">
+        <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Địa chỉ IP</div>
+        <div id="adminIpPopoverValue" class="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 font-mono text-sm font-extrabold text-amber-800 dark:text-amber-200 select-all break-all text-center"></div>
+      </div>
       <div class="flex items-center justify-center gap-2 pt-0.5">
-        <button type="button" id="adminIpCopyBtn" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition-colors">Sao chép</button>
+        <button type="button" id="adminIpCopyBtn" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition-colors">Sao chép IP</button>
         <button type="button" id="adminIpCloseBtn" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Đóng</button>
       </div>
     </div>
