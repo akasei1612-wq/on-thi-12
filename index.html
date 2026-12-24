@@ -15382,6 +15382,14 @@
       let _sbClient = null;
       let _sbLobbyChannel = null;
       let _sbLobbySubscribed = false;
+      // Supabase Realtime RIÊNG cho tính năng Theo dõi phiên (tách hẳn khỏi Supabase chính)
+      const SUPABASE_MONITOR_CONFIG = {
+        url: 'https://niyeptnosydmqrxvnokb.supabase.co',
+        anonKey: 'sb_publishable_llYFH2R7G0zHw1a8wbLcGA_fkNtf05y'
+      };
+      let _sbMonitorClient = null;
+      let _sbMonitorChannel = null;
+      let _sbMonitorSubscribed = false;
       let _sbRoomChannel = null;
       let _sbRoomChannelId = '';
       let _sbOnlineMap = new Map(); // id -> { id, name, online, lastSeen }
@@ -15511,13 +15519,22 @@
           } else {
             _sbDevicesMap.delete(payload.deviceId);
             if (sendBroadcast) {
+              const offPayload = { ...payload, isOnline: false, sessionLeftAt: nowIso, sessionDurationMs: durationMs, lastSeenAt: nowIso };
               Promise.resolve(_sbLobbyChannel.send({
                 type: 'broadcast',
                 event: 'device_presence',
-                payload: { ...payload, isOnline: false, sessionLeftAt: nowIso, sessionDurationMs: durationMs, lastSeenAt: nowIso }
+                payload: offPayload
               })).catch(() => {});
+              if (_sbMonitorChannel) {
+                Promise.resolve(_sbMonitorChannel.send({
+                  type: 'broadcast',
+                  event: 'device_presence',
+                  payload: offPayload
+                })).catch(() => {});
+              }
             }
             Promise.resolve(_sbLobbyChannel.untrack()).catch(() => {});
+            if (_sbMonitorChannel) Promise.resolve(_sbMonitorChannel.untrack()).catch(() => {});
           }
           const modal = document.getElementById('adminStatsModal');
           if (modal && !modal.classList.contains('hidden')) {
@@ -15546,6 +15563,49 @@
         return Boolean(_sbClient);
       }
 
+      function initSupabaseMonitorRealtime() {
+        if (_isMirrorPreviewMode || _sbMonitorChannel) return;
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          setTimeout(initSupabaseMonitorRealtime, 400);
+          return;
+        }
+        try {
+          if (!_sbMonitorClient) {
+            _sbMonitorClient = window.supabase.createClient(
+              SUPABASE_MONITOR_CONFIG.url,
+              SUPABASE_MONITOR_CONFIG.anonKey,
+              { realtime: { params: { eventsPerSecond: 15 } } }
+            );
+          }
+          const devId = getStableDeviceId();
+          const mch = _sbMonitorClient.channel('on-thi-12-monitor', {
+            config: { presence: { key: devId }, broadcast: { self: false } }
+          });
+          mch.on('broadcast', { event: 'mirror_request_state' }, ({ payload }) => {
+            if (_isMirrorPreviewMode) return;
+            const myDevId = getStableDeviceId();
+            if (payload && payload.deviceId && payload.deviceId !== myDevId) return;
+            const meta = getCurrentSectionMeta();
+            broadcastDeviceActivity({ kind: 'view', ...meta }, true);
+          });
+          mch.subscribe(async (status) => {
+            if (status === 'SUBSCRIBED') {
+              _sbMonitorSubscribed = true;
+              try {
+                const p = buildSupabasePresencePayload({ onlineAt: Date.now(), lastSeenAt: new Date().toISOString() });
+                await mch.track(p);
+                setTimeout(() => {
+                  broadcastDeviceActivity({ kind: 'view', ...getCurrentSectionMeta() }, true);
+                }, 200);
+              } catch (_) {}
+            }
+          });
+          _sbMonitorChannel = mch;
+        } catch (err) {
+          console.warn('[Supabase Monitor]', err);
+        }
+      }
+
       function initSupabaseRealtime() {
         const creds = getSupabaseCredentials();
         if (!creds.url || !creds.anonKey) {
@@ -15564,6 +15624,7 @@
           }
           _sbStatus = 'Đã kết nối Supabase Realtime';
           joinSupabaseLobbyChannel();
+          if (!_isMirrorPreviewMode) initSupabaseMonitorRealtime();
           return true;
         } catch (err) {
           _sbStatus = `Lỗi khởi tạo Supabase: ${err?.message || err}`;
@@ -16840,18 +16901,18 @@
         if (_isMirrorPreviewMode) return;
         const now = Date.now();
         const kind = extra && extra.kind ? String(extra.kind) : '';
-        // Chỉ gửi khi có thay đổi thực tế trên màn hình, nhịp tối đa 0.5s (500ms) để tiết kiệm Supabase Realtime
-        if (kind === 'move') return; // bỏ qua di chuyển chuột liên tục để đỡ tốn lượt gọi
-        if (!force && (now - _lastActivityBroadcastAt < 500)) return;
+        // Gửi sang Supabase Theo dõi RIÊNG khi màn hình thực sự thay đổi, nhịp tối đa 0.2s (200ms)
+        if (kind === 'move') return;
+        if (!force && (now - _lastActivityBroadcastAt < 200)) return;
         const meta = getCurrentSectionMeta();
-        const scrollBucket = Math.round(meta.scrollPct / 4) * 4; // chỉ coi là đổi vị trí cuộn khi lệch >= 4%
+        const scrollBucket = Math.round(meta.scrollPct / 4) * 4;
         const stateSig = `${meta.view}|${meta.subjectId}|${meta.sectionHeading}|${scrollBucket}|${kind}|${extra.label || ''}|${extra.hidden ?? ''}`;
         if (!force && stateSig === _lastSentStateSig) return;
         _lastSentStateSig = stateSig;
         _lastActivityBroadcastAt = now;
         try {
-          if (typeof _sbLobbyChannel === 'undefined' || !_sbLobbyChannel) return;
-          Promise.resolve(_sbLobbyChannel.send({
+          if (typeof _sbMonitorChannel === 'undefined' || !_sbMonitorChannel) return;
+          Promise.resolve(_sbMonitorChannel.send({
             type: 'broadcast',
             event: 'device_activity',
             payload: {
@@ -16928,7 +16989,7 @@
           _scrollCheckTimer = setTimeout(() => {
             _scrollCheckTimer = null;
             broadcastDeviceActivity({ kind: 'scroll' }, false);
-          }, 500);
+          }, 200);
         }, { passive: true });
         document.addEventListener('visibilitychange', () => {
           broadcastDeviceActivity({ kind: 'visibility', hidden: document.visibilityState === 'hidden' }, true);
@@ -20879,20 +20940,23 @@ Bài:${draft.slice(0, 700)}`;
           if (_vSig !== _lastBroadcastViewSig) {
             _lastBroadcastViewSig = _vSig;
             broadcastDeviceActivity({ kind: 'view', ..._curMeta }, true);
-            if (typeof _sbLobbyChannel !== 'undefined' && _sbLobbyChannel && _sbLobbySubscribed) {
-              try {
-                const _p = buildSupabasePresencePayload({
-                  view: _curMeta.view,
-                  viewLabel: _curMeta.viewLabel,
-                  subjectId: _curMeta.subjectId || null,
-                  sectionHeading: _curMeta.sectionHeading || '',
-                  scrollPct: _curMeta.scrollPct,
-                  onlineAt: Date.now(),
-                  lastSeenAt: new Date().toISOString()
-                });
+            try {
+              const _p = buildSupabasePresencePayload({
+                view: _curMeta.view,
+                viewLabel: _curMeta.viewLabel,
+                subjectId: _curMeta.subjectId || null,
+                sectionHeading: _curMeta.sectionHeading || '',
+                scrollPct: _curMeta.scrollPct,
+                onlineAt: Date.now(),
+                lastSeenAt: new Date().toISOString()
+              });
+              if (typeof _sbLobbyChannel !== 'undefined' && _sbLobbyChannel && _sbLobbySubscribed) {
                 Promise.resolve(_sbLobbyChannel.track(_p)).catch(() => {});
-              } catch (_) {}
-            }
+              }
+              if (typeof _sbMonitorChannel !== 'undefined' && _sbMonitorChannel && _sbMonitorSubscribed) {
+                Promise.resolve(_sbMonitorChannel.track(_p)).catch(() => {});
+              }
+            } catch (_) {}
           }
         }
         let html = '';

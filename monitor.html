@@ -177,8 +177,8 @@
 
   <script>
     const SUPABASE_CONFIG = {
-      url: 'https://owupgtwlyjibuukkobjd.supabase.co',
-      anonKey: 'sb_publishable_FjWXKG9sP8hew0ug1mjwKw_ATgXN_DD'
+      url: 'https://niyeptnosydmqrxvnokb.supabase.co',
+      anonKey: 'sb_publishable_llYFH2R7G0zHw1a8wbLcGA_fkNtf05y'
     };
 
     const VIEWPORTS = {
@@ -469,7 +469,7 @@
       const client = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey, {
         realtime: { params: { eventsPerSecond: 15 } }
       });
-      const ch = client.channel('on-thi-12-lobby', {
+      const ch = client.channel('on-thi-12-monitor', {
         config: { broadcast: { self: false } }
       });
 
@@ -511,7 +511,7 @@
       lobbyChannelRef = ch;
       ch.subscribe((status) => {
         if (status === 'SUBSCRIBED') {
-          connStatusEl.textContent = 'Đã kết nối Supabase Realtime • Đang nhận sự kiện trực tiếp';
+          connStatusEl.textContent = 'Đã kết nối Supabase Theo dõi riêng • Nhịp 0,2s (chỉ khi thay đổi)';
           setTimeout(requestTargetState, 300);
           setTimeout(requestTargetState, 1200);
         } else {
