@@ -3121,6 +3121,63 @@
       z-index: 9998 !important;
     }
 
+  
+    /* ---------- Live Online Counter Pill Below 3D Hero Core ---------- */
+    .aether-core-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+    .aether-online-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      padding: 0.34rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      font-variant-numeric: tabular-nums;
+      color: #e2f9f1;
+      background: linear-gradient(135deg, rgba(11, 18, 37, 0.78), rgba(14, 34, 56, 0.72));
+      border: 1px solid rgba(53, 230, 160, 0.38);
+      box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.45), 0 0 14px -4px rgba(53, 230, 160, 0.32);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      white-space: nowrap;
+      user-select: none;
+    }
+    html:not(.dark) .aether-online-pill {
+      color: #065f46;
+      background: rgba(255, 255, 255, 0.82);
+      border-color: rgba(16, 185, 129, 0.38);
+      box-shadow: 0 6px 18px -6px rgba(16, 185, 129, 0.25);
+    }
+    .aether-online-pill #aetherOnlineCount {
+      font-weight: 900;
+      color: #35E6A0;
+    }
+    html:not(.dark) .aether-online-pill #aetherOnlineCount {
+      color: #059669;
+    }
+    .aether-online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #35E6A0;
+      box-shadow: 0 0 8px #35E6A0;
+      animation: anOnlinePulse 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes anOnlinePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.28); opacity: 0.65; }
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="./tts-engine.js" defer></script>
@@ -5690,7 +5747,7 @@
               "nhiệt độ của khối nhôm cao nhất."
             ],
             "correctIndex": 2,
-            "explanation": "Công thức: Q = m c Δt ⇒ Δt = Q m c. Cùng Q và m nên độ tăng nhiệt độ Δt tỉ lệ nghịch với nhiệt dung riêng c. Vì cnhôm > csắt > cđồng nên Δtđồng lớn nhất, suy ra nhiệt độ khối đồng cao nhất."
+            "explanation": "Công thức: Q = m c Δt ⇒ Δt = $\\frac{Q}{mc}$. Cùng Q và m nên độ tăng nhiệt độ Δt tỉ lệ nghịch với nhiệt dung riêng c. Vì c_nhôm > c_sắt > c_đồng nên Δt_đồng lớn nhất, suy ra nhiệt độ khối đồng cao nhất."
           },
           {
             "id": "vl-all-p1-2",
@@ -5702,7 +5759,7 @@
               "nhiệt hóa hơi của chất đó."
             ],
             "correctIndex": 0,
-            "explanation": "Công thức: c = Q m Δt (đơn vị: J/(kg·K)). Theo định nghĩa, nhiệt dung riêng của một chất là nhiệt lượng cần truyền cho 1 kg chất đó để nhiệt độ tăng thêm 1°C (hoặc 1 K)."
+            "explanation": "Công thức: c = $\\frac{Q}{m\\Delta t}$ (đơn vị: J/(kg·K)). Theo định nghĩa, nhiệt dung riêng của một chất là nhiệt lượng cần truyền cho 1 kg chất đó để nhiệt độ tăng thêm 1°C (hoặc 1 K)."
           },
           {
             "id": "vl-all-p1-3",
@@ -5718,15 +5775,15 @@
           },
           {
             "id": "vl-all-p1-4",
-            "question": "Nhiệt nóng chảy riêng của đồng là 1,8 · 105 J/kg có ý nghĩa gì?",
+            "question": "Nhiệt nóng chảy riêng của đồng là 1,8 · 10⁵ J/kg có ý nghĩa gì?",
             "options": [
-              "Mỗi kilôgam đồng tỏa ra nhiệt lượng 1,8 · 105 J khi hóa lỏng hoàn toàn.",
-              "Khối đồng cần thu nhiệt lượng 1,8 · 105 J để hóa lỏng.",
-              "Khối đồng sẽ tỏa ra nhiệt lượng 1,8 · 105 J khi nóng chảy hoàn toàn.",
-              "Mỗi kilôgam đồng cần thu nhiệt lượng 1,8 · 105 J để hóa lỏng hoàn toàn ở nhiệt độ nóng chảy."
+              "Mỗi kilôgam đồng tỏa ra nhiệt lượng 1,8 · 10⁵ J khi hóa lỏng hoàn toàn.",
+              "Khối đồng cần thu nhiệt lượng 1,8 · 10⁵ J để hóa lỏng.",
+              "Khối đồng sẽ tỏa ra nhiệt lượng 1,8 · 10⁵ J khi nóng chảy hoàn toàn.",
+              "Mỗi kilôgam đồng cần thu nhiệt lượng 1,8 · 10⁵ J để hóa lỏng hoàn toàn ở nhiệt độ nóng chảy."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: λ = Q m ⇒ Q = λ m. Nhiệt nóng chảy riêng là nhiệt lượng cần cung cấp cho 1 kg chất đó chuyển hoàn toàn từ thể rắn sang thể lỏng ở nhiệt độ nóng chảy."
+            "explanation": "Công thức: λ = $\\frac{Q}{m}$ ⇒ Q = λ m. Nhiệt nóng chảy riêng là nhiệt lượng cần cung cấp cho 1 kg chất đó chuyển hoàn toàn từ thể rắn sang thể lỏng ở nhiệt độ nóng chảy."
           },
           {
             "id": "vl-all-p1-5",
@@ -5750,7 +5807,7 @@
               "10 kg."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: λ = Q m (khi m = 1 kg thì λ = Q).. Theo định nghĩa nhiệt nóng chảy riêng tính cho 1 kg chất."
+            "explanation": "Công thức: λ = $\\frac{Q}{m}$ (khi m = 1 kg thì λ = Q). Theo định nghĩa nhiệt nóng chảy riêng tính cho 1 kg chất."
           },
           {
             "id": "vl-all-p1-7",
@@ -5774,7 +5831,7 @@
               "J/(kg·K)."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: L = Q m ⇒ đơn vị J/kg.. Nhiệt lượng có đơn vị J, khối lượng có đơn vị kg, nên L có đơn vị J/kg."
+            "explanation": "Công thức: L = $\\frac{Q}{m}$ ⇒ đơn vị J/kg. Nhiệt lượng có đơn vị J, khối lượng có đơn vị kg, nên L có đơn vị J/kg."
           },
           {
             "id": "vl-all-p1-9",
@@ -5810,7 +5867,7 @@
               "Q > 0, A > 0."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: Quy ước dấu trong ΔU = A + Q: hệ tỏa nhiệt Q < 0; hệ nhận công A > 0.. Khí tỏa nhiệt ⇒ Q < 0; khí nhận công ⇒ A > 0."
+            "explanation": "Công thức: Quy ước dấu trong ΔU = A + Q: hệ tỏa nhiệt Q < 0; hệ nhận công A > 0. Khí tỏa nhiệt ⇒ Q < 0; khí nhận công ⇒ A > 0."
           },
           {
             "id": "vl-all-p1-12",
@@ -5822,7 +5879,7 @@
               "Q < 0 và A < 0."
             ],
             "correctIndex": 2,
-            "explanation": "Công thức: Quy ước dấu trong ΔU = A + Q: hệ nhận nhiệt Q > 0; hệ sinh công A < 0.. Khí nhận nhiệt ⇒ Q > 0; khí thực hiện (sinh) công ⇒ A < 0."
+            "explanation": "Công thức: Quy ước dấu trong ΔU = A + Q: hệ nhận nhiệt Q > 0; hệ sinh công A < 0. Khí nhận nhiệt ⇒ Q > 0; khí thực hiện (sinh) công ⇒ A < 0."
           },
           {
             "id": "vl-all-p1-13",
@@ -5846,7 +5903,7 @@
               "luôn không đổi."
             ],
             "correctIndex": 0,
-            "explanation": "Công thức: ΔU = Q (khi V = const ⇒ A = 0).. Tăng nhiệt độ làm động năng trung bình các phân tử tăng, thế năng tương tác không đổi (do V không đổi) nên nội năng tăng."
+            "explanation": "Công thức: ΔU = Q (khi V = const ⇒ A = 0). Tăng nhiệt độ làm động năng trung bình các phân tử tăng, thế năng tương tác không đổi (do V không đổi) nên nội năng tăng."
           },
           {
             "id": "vl-all-p1-15",
@@ -5910,15 +5967,15 @@
           },
           {
             "id": "vl-all-p1-20",
-            "question": "Trong thời tiết mùa đông giá lạnh trong phòng học nếu sờ tay vào song sắt cửa sổ ta có cảm giác lạnh nhưng khi sờ vào bàn gỗ ta cảm thấy đỡ lạnh hơn. Gọi T1, T2, T3 lần lượt là nhiệt độ của tay, song sắt cửa sổ, gỗ. Phát biểu nào sau đây đúng?",
+            "question": "Trong thời tiết mùa đông giá lạnh trong phòng học nếu sờ tay vào song sắt cửa sổ ta có cảm giác lạnh nhưng khi sờ vào bàn gỗ ta cảm thấy đỡ lạnh hơn. Gọi T_1, T_2, T_3 lần lượt là nhiệt độ của tay, song sắt cửa sổ, gỗ. Phát biểu nào sau đây đúng?",
             "options": [
-              "T3 = T1 > T2.",
-              "T3 = T1 < T2.",
-              "T1 < T2 = T3.",
-              "T1 > T2 = T3."
+              "T_3 = T_1 > T_2.",
+              "T_3 = T_1 < T_2.",
+              "T_1 < T_2 = T_3.",
+              "T_1 > T_2 = T_3."
             ],
             "correctIndex": 3,
-            "explanation": "Song sắt và gỗ đều ở cùng nhiệt độ phòng nên T2 = T3 < T1 (nhiệt độ cơ thể tay cao hơn). Sắt dẫn nhiệt tốt hơn gỗ nên lấy nhiệt từ tay nhanh hơn, gây cảm giác lạnh hơn."
+            "explanation": "Song sắt và gỗ đều ở cùng nhiệt độ phòng nên T_2 = T_3 < T_1 (nhiệt độ cơ thể tay cao hơn). Sắt dẫn nhiệt tốt hơn gỗ nên lấy nhiệt từ tay nhanh hơn, gây cảm giác lạnh hơn."
           },
           {
             "id": "vl-all-p1-21",
@@ -5966,7 +6023,7 @@
               "chuyển động nhanh hơn."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: Ed = 3 2 k T. Nhiệt độ tăng ⇒ động năng trung bình và tốc độ chuyển động nhiệt của các phân tử tăng."
+            "explanation": "Công thức: $E_đ = \\frac{3}{2}kT$. Nhiệt độ tăng ⇒ động năng trung bình và tốc độ chuyển động nhiệt của các phân tử tăng."
           },
           {
             "id": "vl-all-p1-25",
@@ -6056,13 +6113,13 @@
             "id": "vl-all-p1-32",
             "question": "Phương trình trạng thái của khí lí tưởng là",
             "options": [
-              "p1 V1 T2 = p2 V2 T1 .",
-              "p1 T1 = p2 T2 .",
-              "p1 V1 T1 = p2 V2 T2 .",
-              "V1 T1 = V2 T2 ."
+              "p_1 V_1 T_2 = p_2 V_2 T_1 .",
+              "$\\frac{p_1}{T_1} = \\frac{p_2}{T_2}$ .",
+              "$\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}$ .",
+              "$\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$ ."
             ],
             "correctIndex": 2,
-            "explanation": "Công thức: p V T = hằng số ⇔ p1 V1 T1 = p2 V2 T2 ."
+            "explanation": "Công thức: p V T = hằng số ⇔ $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}$ ."
           },
           {
             "id": "vl-all-p1-33",
@@ -6098,7 +6155,7 @@
               "VT = hằng số."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: Định luật Boyle (đẳng nhiệt): pV = hằng số."
+            "explanation": "Công thức: Định luật Boyle (đẳng nhiệt): $pV = \\text{hằng số}$."
           },
           {
             "id": "vl-all-p1-36",
@@ -6110,7 +6167,7 @@
               "khối lượng riêng giảm và nội năng không đổi."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: pV = const, ρ = m V , Uklt chỉ phụ thuộc T.. T không đổi ⇒ nội năng không đổi. p tăng ⇒ V giảm ⇒ ρ = m V tăng."
+            "explanation": "Công thức: pV = const, ρ = $\\frac{m}{V}$ , Uklt chỉ phụ thuộc T. T không đổi ⇒ nội năng không đổi. p tăng ⇒ V giảm ⇒ ρ = $\\frac{m}{V}$ tăng."
           },
           {
             "id": "vl-all-p1-37",
@@ -6142,7 +6199,7 @@
             "options": [
               "Hình 3 (p theo V là đường thẳng đứng vuông góc trục V).",
               "Hình 4 (V theo T(K) đi qua gốc tọa độ).",
-              "Hình 1 (V theo t(°C) cắt trục tung tại V0).",
+              "Hình 1 (V theo t(°C) cắt trục tung tại V_0).",
               "Hình 2 (p theo V là đường nằm ngang)."
             ],
             "correctIndex": 0,
@@ -6179,22 +6236,22 @@
               "V T = const.",
               "V ∼ 1 T .",
               "V ∼ T.",
-              "V1 T1 = V2 T2 ."
+              "$\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$ ."
             ],
             "correctIndex": 1,
             "explanation": "Theo định luật Charles, khi p = const thì V tỉ lệ thuận với T (V ∼ T), không phải tỉ lệ nghịch."
           },
           {
             "id": "vl-all-p1-43",
-            "question": "Một lượng khí xác định biến đổi trạng thái theo đồ thị hình bên: từ (1) đến (1') đẳng tích (V1 = V1'? Nhìn kỹ hình: (1) và (1') nằm trên cùng đường đẳng nhiệt T1; (1') và (2) cùng thể tích V2; (2) nằm trên đường đẳng nhiệt T2). Mối quan hệ giữa các thông số trạng thái là",
+            "question": "Một lượng khí xác định biến đổi trạng thái theo đồ thị hình bên: từ (1) đến (1') đẳng tích (V_1 = V_1'? Nhìn kỹ hình: (1) và (1') nằm trên cùng đường đẳng nhiệt T_1; (1') và (2) cùng thể tích V_2; (2) nằm trên đường đẳng nhiệt T_2). Mối quan hệ giữa các thông số trạng thái là",
             "options": [
-              "p1 T1 = p2 T2 .",
-              "p' T2 = p2 T1 .",
-              "V1 T1 = V2 T2 .",
-              "p1 V2 = p' V1 ."
+              "$\\frac{p_1}{T_1} = \\frac{p_2}{T_2}$ .",
+              "p' T_2 = p_2 T_1 .",
+              "$\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$ .",
+              "p_1 V_2 = p' V_1 ."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: Quá trình đẳng nhiệt (1) → (1'): p1 V1 = p' V2 ⇔ p1 V2 = p' V1 .. Từ đồ thị, hai điểm (1) và (1') nằm trên cùng đường hypebol đẳng nhiệt T1 nên p1 V1 = p' V2 ⇔ p1 V2 = p' V1 ."
+            "explanation": "Công thức: Quá trình đẳng nhiệt (1) → (1'): p_1 V_1 = p' V_2 ⇔ p_1 V_2 = p' V_1 . Từ đồ thị, hai điểm (1) và (1') nằm trên cùng đường hypebol đẳng nhiệt T_1 nên p_1 V_1 = p' V_2 ⇔ p_1 V_2 = p' V_1 ."
           },
           {
             "id": "vl-all-p1-44",
@@ -6234,27 +6291,27 @@
           },
           {
             "id": "vl-all-p1-47",
-            "question": "Mối liên hệ giữa hằng số Boltzmann k, số Avogadro NA và hằng số khí lí tưởng R là",
+            "question": "Mối liên hệ giữa hằng số Boltzmann k, số Avogadro N_A và hằng số khí lí tưởng R là",
             "options": [
-              "k = NA R .",
-              "k = R NA .",
-              "k = R · NA.",
-              "k = R2 NA ."
+              "k = N_A R .",
+              "k = R N_A .",
+              "k = R · N_A.",
+              "k = R2 N_A ."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: k = R NA ≈ 1,38 · 10-23 J/K."
+            "explanation": "Công thức: k = R N_A ≈ 1,38 · 10⁻²³ J/K."
           },
           {
             "id": "vl-all-p1-48",
-            "question": "Một lượng khí lí tưởng được nhốt trong một bình kín có mật độ phân tử là μ, động năng trung bình phân tử là Ed. Áp suất chất khí tác dụng lên thành bình theo mô hình động học phân tử là",
+            "question": "Một lượng khí lí tưởng được nhốt trong một bình kín có mật độ phân tử là μ, động năng trung bình phân tử là E_đ. Áp suất chất khí tác dụng lên thành bình theo mô hình động học phân tử là",
             "options": [
-              "p = 1 3 μ Ed.",
-              "p = 3 2 μ Ed.",
-              "p = 2 3 μ Ed.",
-              "p = 1 3 Ed μ ."
+              "p = 1 3 μ E_đ.",
+              "p = 3 2 μ E_đ.",
+              "p = $\\frac{2}{3}\\mu E_đ$.",
+              "p = 1 3 E_đ μ ."
             ],
             "correctIndex": 2,
-            "explanation": "Công thức: p = 1 3 μ m v2 = 2 3 μ Ed."
+            "explanation": "Công thức: p = 1 3 μ mv² = 2 3 μ E_đ."
           },
           {
             "id": "vl-all-p1-49",
@@ -6266,19 +6323,19 @@
               "nhiệt độ của vật càng cao."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: Ed = 3 2 k T."
+            "explanation": "Công thức: $E_đ = \\frac{3}{2}kT$."
           },
           {
             "id": "vl-all-p1-50",
             "question": "Gọi p là áp suất chất khí, μ là mật độ phân tử khí, m là khối lượng của phân tử chất khí, v2 là trung bình của bình phương tốc độ. Công thức nào sau đây mô tả đúng mối liên hệ giữa các đại lượng?",
             "options": [
-              "p = 2 3 μ m v2.",
-              "p = 1 3 μ m v2.",
-              "p = 3 2 μ m v2.",
-              "p = 3 μ m v2."
+              "p = 2 3 μ mv².",
+              "p = 1 3 μ mv².",
+              "p = 3 2 μ mv².",
+              "p = 3 μ mv²."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: p = 1 3 μ m v2."
+            "explanation": "Công thức: p = 1 3 μ mv²."
           },
           {
             "id": "vl-all-p1-51",
@@ -6290,7 +6347,7 @@
               "bản chất chất khí."
             ],
             "correctIndex": 0,
-            "explanation": "Công thức: Ed = 3 2 k T ⇒ chỉ phụ thuộc nhiệt độ tuyệt đối T."
+            "explanation": "Công thức: $E_đ = \\frac{3}{2}kT$ ⇒ chỉ phụ thuộc nhiệt độ tuyệt đối T."
           },
           {
             "id": "vl-all-p1-52",
@@ -6302,7 +6359,7 @@
               "Thể tích tăng, nhiệt độ không đổi."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: ΔU = A + Q. Khi Q = 0 (đoạn nhiệt) thì ΔU = A.. Khi thể tích giảm (khí bị nén), khí nhận công (A > 0). Nếu không trao đổi nhiệt (Q = 0), ΔU = A > 0 ⇒ nhiệt độ khí tăng."
+            "explanation": "Công thức: ΔU = A + Q. Khi Q = 0 (đoạn nhiệt) thì ΔU = A. Khi thể tích giảm (khí bị nén), khí nhận công (A > 0). Nếu không trao đổi nhiệt (Q = 0), ΔU = A > 0 ⇒ nhiệt độ khí tăng."
           },
           {
             "id": "vl-all-p1-53",
@@ -6326,7 +6383,7 @@
               "hấp thụ nhiệt từ nước."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: ΔU = A + Q = 0 (đẳng nhiệt) ⇒ Q = -A.. Càng lên gần mặt nước, áp suất giảm ⇒ bong bóng dãn nở (V tăng) ⇒ sinh công (A < 0). Vì ΔU = 0 nên Q = -A > 0, tức khí hấp thụ nhiệt từ nước."
+            "explanation": "Công thức: ΔU = A + Q = 0 (đẳng nhiệt) ⇒ Q = -A. Càng lên gần mặt nước, áp suất giảm ⇒ bong bóng dãn nở (V tăng) ⇒ sinh công (A < 0). Vì ΔU = 0 nên Q = -A > 0, tức khí hấp thụ nhiệt từ nước."
           },
           {
             "id": "vl-all-p1-55",
@@ -6338,7 +6395,7 @@
               "Áp suất chất khí tăng, động năng trung bình của các phân tử khí tăng."
             ],
             "correctIndex": 0,
-            "explanation": "Công thức: Ed = 3 2 k T và p T = const (đẳng tích).. Làm lạnh ⇒ T giảm ⇒ Ed giảm và p giảm."
+            "explanation": "Công thức: $E_đ = \\frac{3}{2}kT$ và p T = const (đẳng tích). Làm lạnh ⇒ T giảm ⇒ E_đ giảm và p giảm."
           },
           {
             "id": "vl-all-p1-56",
@@ -6350,7 +6407,7 @@
               "thể tích của bình, số mol khí và nhiệt độ."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: p = n R T V .. Áp suất phụ thuộc vào số mol khí n, nhiệt độ tuyệt đối T và thể tích bình V."
+            "explanation": "Công thức: p = n R T V . Áp suất phụ thuộc vào số mol khí n, nhiệt độ tuyệt đối T và thể tích bình V."
           },
           {
             "id": "vl-all-p1-57",
@@ -6362,7 +6419,7 @@
               "Khi nhiệt độ không đổi, áp suất tăng nếu thể tích tăng."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: p V = const.. Khi nhiệt độ không đổi, p tỉ lệ nghịch với V, nên V tăng thì p phải giảm."
+            "explanation": "Công thức: p V = const. Khi nhiệt độ không đổi, p tỉ lệ nghịch với V, nên V tăng thì p phải giảm."
           },
           {
             "id": "vl-all-p1-58",
@@ -6398,13 +6455,13 @@
               "tăng tỉ lệ thuận với áp suất."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: p = μ k T ⇒ μ = p k T .. Khi T = const, mật độ phân tử μ tỉ lệ thuận với áp suất p. Nén khí làm p tăng nên μ tăng tỉ lệ thuận với p. PHẦN 05 Trắc nghiệm Đúng / Sai (Câu 61 – 70) Lưu ý: Câu 63 (ý b, c) đề gốc in nhầm đơn vị kJ nhỏ đi 1000 lần; Câu 66 (ý d) tính ra ~4,93 g ≈ 5 g thay vì 4 g — đều đã chú thích rõ."
+            "explanation": "Công thức: p = μ k T ⇒ μ = p k T . Khi T = const, mật độ phân tử μ tỉ lệ thuận với áp suất p. Nén khí làm p tăng nên μ tăng tỉ lệ thuận với p. PHẦN 05 Trắc nghiệm Đúng / Sai (Câu 61 – 70) Lưu ý: Câu 63 (ý b, c) đề gốc in nhầm đơn vị kJ nhỏ đi 1000 lần; Câu 66 (ý d) tính ra ~4,93 g ≈ 5 g thay vì 4 g — đều đã chú thích rõ."
           }
         ],
         "part2": [
           {
             "id": "vl-all-p2-61",
-            "context": "Cung cấp nhiệt lượng 1,5 J cho một khối khí trong một xilanh đặt nằm ngang. Chất khí nở ra đẩy pít-tông đi một đoạn 6 cm. Biết lực ma sát giữa pít-tông và xilanh có độ lớn là 20 N, diện tích tiết diện của pít-tông là 1 cm2. Coi pít-tông chuyển động thẳng đều và áp suất bên phải pít-tông bằng 0.\n(Công thức: Độ lớn công: |A| = F · s (vì chuyển động đều nên lực đẩy khí F = Fms) | Định luật I NĐLH: ΔU = A + Q (khí nhận nhiệt Q > 0, khí sinh công A < 0) | Áp suất: p = F S | Độ biến thiên thể tích: ΔV = S · s)",
+            "context": "Cung cấp nhiệt lượng 1,5 J cho một khối khí trong một xilanh đặt nằm ngang. Chất khí nở ra đẩy pít-tông đi một đoạn 6 cm. Biết lực ma sát giữa pít-tông và xilanh có độ lớn là 20 N, diện tích tiết diện của pít-tông là 1 cm². Coi pít-tông chuyển động thẳng đều và áp suất bên phải pít-tông bằng 0.\n(Công thức: Độ lớn công: |A| = F · s (vì chuyển động đều nên lực đẩy khí F = F_ms) | Định luật I NĐLH: ΔU = A + Q (khí nhận nhiệt Q > 0, khí sinh công A < 0) | Áp suất: p = $\\frac{F}{S}$ | Độ biến thiên thể tích: ΔV = S · s)",
             "statements": [
               {
                 "key": "a",
@@ -6420,21 +6477,21 @@
               },
               {
                 "key": "c",
-                "text": "Trong quá trình dãn nở, áp suất của chất khí là 2 · 105 Pa.",
+                "text": "Trong quá trình dãn nở, áp suất của chất khí là 2 · 10⁵ Pa.",
                 "answer": true,
-                "explanation": "p = F S = 20 1 · 10-4 = 2 · 105 Pa."
+                "explanation": "p = $\\frac{F}{S}$ = $\\frac{20}{1 \\cdot 10^{-4}}$ = 2 · 10⁵ Pa."
               },
               {
                 "key": "d",
                 "text": "Thể tích khí trong xilanh tăng 6 lít.",
                 "answer": false,
-                "explanation": "ΔV = S · s = 10-4 · 0,06 = 6 · 10-6 m3 = 0,006 lít (không phải 6 lít)."
+                "explanation": "ΔV = S · s = 10⁻⁴ · 0,06 = 6 · 10⁻⁶ m³ = 0,006 lít (không phải 6 lít)."
               }
             ]
           },
           {
             "id": "vl-all-p2-62",
-            "context": "Một bạn dùng bếp gas butan để đun nước khi đi dã ngoại. Bạn đun 2 kg nước trong ấm từ 20°C lên 100°C thì đốt cháy hoàn toàn 0,03 kg khí butan. Biết năng suất tỏa nhiệt của khí butan là 5 · 107 J/kg và nhiệt dung riêng của nước là 4,2 · 103 J/(kg·°C).\n(Công thức: Độ biến thiên nhiệt độ: ΔT(K) = Δt(°C) = t2 - t1 | Nhiệt lượng nước thu: Qthu = mn cn Δt | Nhiệt lượng nhiên liệu tỏa: Qtỏa = q · mnhiên liệu | Hiệu suất bếp: H = | Qthu | Qtỏa · 100%)",
+            "context": "Một bạn dùng bếp gas butan để đun nước khi đi dã ngoại. Bạn đun 2 kg nước trong ấm từ 20°C lên 100°C thì đốt cháy hoàn toàn 0,03 kg khí butan. Biết năng suất tỏa nhiệt của khí butan là 5 · 10⁷ J/kg và nhiệt dung riêng của nước là 4,2 · 10³ J/(kg·°C).\n(Công thức: Độ biến thiên nhiệt độ: ΔT(K) = Δt(°C) = t_2 - t_1 | Nhiệt lượng nước thu: Q_thu = m_n c_n Δt | Nhiệt lượng nhiên liệu tỏa: Q_tỏa = q · mnhiên liệu | Hiệu suất bếp: H = | Q_thu | Q_tỏa · 100%)",
             "statements": [
               {
                 "key": "a",
@@ -6444,27 +6501,27 @@
               },
               {
                 "key": "b",
-                "text": "Nước trong ấm đã hấp thụ 6,72 · 105 J nhiệt lượng.",
+                "text": "Nước trong ấm đã hấp thụ 6,72 · 10⁵ J nhiệt lượng.",
                 "answer": true,
-                "explanation": "Qthu = 2 · 4200 · 80 = 672 000 J = 6,72 · 105 J."
+                "explanation": "Q_thu = 2 · 4200 · 80 = 672 000 J = 6,72 · 10⁵ J."
               },
               {
                 "key": "c",
-                "text": "Nhiệt lượng tỏa ra do khí butan được đốt cháy hoàn toàn là 1,5 · 106 J.",
+                "text": "Nhiệt lượng tỏa ra do khí butan được đốt cháy hoàn toàn là 1,5 · 10⁶ J.",
                 "answer": true,
-                "explanation": "Qtỏa = 0,03 · 5 · 107 = 1,5 · 106 J."
+                "explanation": "Q_tỏa = 0,03 · 5 · 10⁷ = 1,5 · 10⁶ J."
               },
               {
                 "key": "d",
                 "text": "Hiệu suất của bếp gas butan khi đun nước là 44,8%.",
                 "answer": true,
-                "explanation": "H = 6,72 · 105 1,5 · 106 · 100% = 44,8%."
+                "explanation": "H = $\\frac{6{,}72 \\cdot 10^5}{1{,}5 \\cdot 10^6} \\cdot 100\\%$ = 44,8%."
               }
             ]
           },
           {
             "id": "vl-all-p2-63",
-            "context": "Đổ 1,5 lít nước ở 20°C vào một ấm nhôm có khối lượng 600 gam và sau đó đun bằng bếp điện. Sau 35 phút thì đã có 30% khối lượng nước đã hóa hơi ở nhiệt độ 100°C. Biết rằng 75% nhiệt lượng mà bếp cung cấp được dùng vào việc đun ấm nước. Nhiệt dung riêng của nước là 4190 J/(kg·K), của nhôm là 880 J/(kg·K), nhiệt hóa hơi của nước ở 100°C là 2,26 · 106 J/kg, khối lượng riêng của nước là 1 kg/lít.\n(Công thức: mn = D · V = 1,5 kg; mAl = 0,6 kg; Δt = 100 - 20 = 80°C | Qcó ích = (mn cn + mAl cAl)Δt + mhóa hơi L | Qtoàn phần = | Qcó ích | H | Công suất bếp: P = | Qtoàn phần | τ)",
+            "context": "Đổ 1,5 lít nước ở 20°C vào một ấm nhôm có khối lượng 600 gam và sau đó đun bằng bếp điện. Sau 35 phút thì đã có 30% khối lượng nước đã hóa hơi ở nhiệt độ 100°C. Biết rằng 75% nhiệt lượng mà bếp cung cấp được dùng vào việc đun ấm nước. Nhiệt dung riêng của nước là 4190 J/(kg·K), của nhôm là 880 J/(kg·K), nhiệt hóa hơi của nước ở 100°C là 2,26 · 10⁶ J/kg, khối lượng riêng của nước là 1 kg/lít.\n(Công thức: m_n = D · V = 1,5 kg; mAl = 0,6 kg; Δt = 100 - 20 = 80°C | $Q_{có\\ ích}$ = (m_n c_n + mAl cAl)Δt + mhóa hơi L | $Q_{toàn\\ phần}$ = | $Q_{có\\ ích}$ | H | Công suất bếp: P = | $Q_{toàn\\ phần}$ | τ)",
             "statements": [
               {
                 "key": "a",
@@ -6476,25 +6533,25 @@
                 "key": "b",
                 "text": "Nhiệt lượng cung cấp cho nước và ấm nhôm xấp xỉ 1,56 kJ.",
                 "answer": false,
-                "explanation": "Qcó ích = (1,5 · 4190 + 0,6 · 880) · 80 + (0,3 · 1,5) · 2,26 · 106 = 502 800 + 42 240 + 1 017 000 = 1 562 040 J ≈ 1562 kJ (không phải 1,56 kJ)."
+                "explanation": "$Q_{có\\ ích}$ = (1,5 · 4190 + 0,6 · 880) · 80 + (0,3 · 1,5) · 2,26 · 10⁶ = 502 800 + 42 240 + 1 017 000 = 1 562 040 J ≈ 1562 kJ (không phải 1,56 kJ)."
               },
               {
                 "key": "c",
                 "text": "Điện năng cung cấp cho ấm xấp xỉ bằng 2,083 kJ.",
                 "answer": false,
-                "explanation": "Qtoàn phần = 1 562 040 0,75 = 2 082 720 J ≈ 2082,7 kJ (đề sai đơn vị 1000 lần)."
+                "explanation": "$Q_{toàn\\ phần}$ = $\\frac{1\\,562\\,040}{0{,}75}$ = 2 082 720 J ≈ 2082,7 kJ (đề sai đơn vị 1000 lần)."
               },
               {
                 "key": "d",
                 "text": "Công suất bếp điện là 991,77 W.",
                 "answer": true,
-                "explanation": "P = 2 082 720 35 · 60 = 2 082 720 2100 ≈ 991,77 W."
+                "explanation": "P = $\\frac{2\\,082\\,720}{35 \\cdot 60}$ = $\\frac{2\\,082\\,720}{2100}$ ≈ 991,77 W."
               }
             ]
           },
           {
             "id": "vl-all-p2-64",
-            "context": "Người ta đun nóng chảy hoàn toàn 2 kg đồng (Copper) từ nhiệt độ ban đầu 30°C. Biết đồng có nhiệt độ nóng chảy là 1085°C, nhiệt dung riêng là 380 J/(kg·K), nhiệt nóng chảy riêng là 1,8 · 105 J/kg.\n(Công thức: Nung nóng chất rắn: Q1 = m c (tnc - t0) | Nóng chảy hoàn toàn ở nhiệt độ nóng chảy: Q2 = λ m)",
+            "context": "Người ta đun nóng chảy hoàn toàn 2 kg đồng (Copper) từ nhiệt độ ban đầu 30°C. Biết đồng có nhiệt độ nóng chảy là 1085°C, nhiệt dung riêng là 380 J/(kg·K), nhiệt nóng chảy riêng là 1,8 · 10⁵ J/kg.\n(Công thức: Nung nóng chất rắn: Q1 = m c (t_nc - t_0) | Nóng chảy hoàn toàn ở nhiệt độ nóng chảy: Q2 = λ m)",
             "statements": [
               {
                 "key": "a",
@@ -6504,9 +6561,9 @@
               },
               {
                 "key": "b",
-                "text": "Ở nhiệt độ nóng chảy, nhiệt lượng cần cung cấp để 2 kg đồng nóng chảy hoàn toàn là 6,3 · 104 J.",
+                "text": "Ở nhiệt độ nóng chảy, nhiệt lượng cần cung cấp để 2 kg đồng nóng chảy hoàn toàn là 6,3 · 10⁴ J.",
                 "answer": false,
-                "explanation": "Q2 = λ m = 1,8 · 105 · 2 = 3,6 · 105 J."
+                "explanation": "Q2 = λ m = 1,8 · 105 · 2 = 3,6 · 10⁵ J."
               },
               {
                 "key": "c",
@@ -6524,7 +6581,7 @@
           },
           {
             "id": "vl-all-p2-65",
-            "context": "Sinh viên ngày xưa thường dùng thiết bị gọi là “sục điện” để đun nước... Một sinh viên dùng chiếc sục điện có ghi 2500 W - 220 V để đun 11 lít nước ở 15°C chứa trong một xô nhựa. Ổ điện cắm sục có hiệu điện thế là 220 V. Nước thu được 92,4% nhiệt do dây xoắn kép tỏa ra. Biết khối lượng riêng của nước là 1000 kg/m3, nhiệt dung riêng của nước là 4200 J/(kg·K). Nhiệt độ sôi của nước là 100°C.\n(Công thức: m = D · V = 11 kg | Qthu = m c (tsôi - t0) và H · P · τ = Qthu | Phương trình cân bằng nhiệt khi pha nước: Qtỏa = Qthu ⇔ m1 c (t1 - t) = m2 c (t - t2))",
+            "context": "Sinh viên ngày xưa thường dùng thiết bị gọi là “sục điện” để đun nước. Một sinh viên dùng chiếc sục điện có ghi 2500 W - 220 V để đun 11 lít nước ở 15°C chứa trong một xô nhựa. Ổ điện cắm sục có hiệu điện thế là 220 V. Nước thu được 92,4% nhiệt do dây xoắn kép tỏa ra. Biết khối lượng riêng của nước là 1000 kg/m³, nhiệt dung riêng của nước là 4200 J/(kg·K). Nhiệt độ sôi của nước là 100°C.\n(Công thức: m = D · V = 11 kg | Q_thu = m c (t_sôi - t_0) và H · P · τ = Q_thu | Phương trình cân bằng nhiệt khi pha nước: Q_tỏa = Q_thu ⇔ m_1 c (t_1 - t) = m² c (t - t_2))",
             "statements": [
               {
                 "key": "a",
@@ -6536,13 +6593,13 @@
                 "key": "b",
                 "text": "Để đun sôi nước trong xô, sinh viên đó cần đun trong 22,5 phút.",
                 "answer": false,
-                "explanation": "Qthu = 11 · 4200 · (100 - 15) = 3 927 000 J. Thời gian: τ = 3 927 000 0,924 · 2500 = 1700 s ≈ 28,33 phút."
+                "explanation": "Q_thu = 11 · 4200 · (100 - 15) = 3 927 000 J. Thời gian: τ = 3 927 000 0,924 · 2500 = 1700 s ≈ 28,33 phút."
               },
               {
                 "key": "c",
                 "text": "Muốn có nước tắm ở 40°C, sinh viên đó cần pha thêm 26,4 lít nước ở 15°C vào 11 lít nước sôi.",
                 "answer": true,
-                "explanation": "m2 · (40 - 15) = 11 · (100 - 40) ⇒ m2 = 660 25 = 26,4 kg ⇒ 26,4 lít."
+                "explanation": "m² · (40 - 15) = 11 · (100 - 40) ⇒ m² = 660 25 = 26,4 kg ⇒ 26,4 lít."
               },
               {
                 "key": "d",
@@ -6554,7 +6611,7 @@
           },
           {
             "id": "vl-all-p2-66",
-            "context": "Một nhóm học sinh tiến hành thí nghiệm đo sự phụ thuộc của áp suất khí p vào nhiệt độ tuyệt đối T của một lượng khí xác định. Bình chứa không khí A có thể tích 3,5 lít... Cho áp suất khí quyển p0 = 760 mmHg, khối lượng mol của không khí là 29 g/mol. Bảng số liệu: LẦN ĐO 1 2 3 4 5 t (°C) 25 32 40 50 62 Δ h (mm) 152 159 184 218 256\n(Công thức: Áp suất khí trong bình (áp kế chữ U thông khí quyển): p = p0 + Δ h | Tỉ số đẳng tích: p T = p0 + Δ h t + 273 | Phương trình Clapeyron: pV = m M R T ⇒ m = p T · V M R (với R = 62,36 mmHg·L/(mol·K)))",
+            "context": "Một nhóm học sinh tiến hành thí nghiệm đo sự phụ thuộc của áp suất khí p vào nhiệt độ tuyệt đối T của một lượng khí xác định. Bình chứa không khí A có thể tích 3,5 lít. Cho áp suất khí quyển p_0 = 760 mmHg, khối lượng mol của không khí là 29 g/mol. Bảng số liệu: LẦN ĐO 1 2 3 4 5 t (°C) 25 32 40 50 62 Δ h (mm) 152 159 184 218 256\n(Công thức: Áp suất khí trong bình (áp kế chữ U thông khí quyển): p = p_0 + Δ h | Tỉ số đẳng tích: p T = p_0 + Δ h t + 273 | Phương trình Clapeyron: pV = m M R T ⇒ m = p T · V M R (với R = 62,36 mmHg·L/(mol·K)))",
             "statements": [
               {
                 "key": "a",
@@ -6566,7 +6623,7 @@
                 "key": "b",
                 "text": "Áp suất khí trong bình tại nhiệt độ 25°C là 152 mmHg.",
                 "answer": false,
-                "explanation": "152 mmHg chỉ là độ chênh lệch Δ h. Áp suất thực trong bình là p = p0 + Δ h = 760 + 152 = 912 mmHg."
+                "explanation": "152 mmHg chỉ là độ chênh lệch Δ h. Áp suất thực trong bình là p = p_0 + Δ h = 760 + 152 = 912 mmHg."
               },
               {
                 "key": "c",
@@ -6614,7 +6671,7 @@
           },
           {
             "id": "vl-all-p2-68",
-            "context": "Khảo sát quá trình biến đổi trạng thái của một lượng khí xác định trong hai trường hợp khác nhau ta vẽ được đồ thị biểu diễn trong hệ tọa độ (p, V) trong đó (1), (2) là các đường hypebol. Từ đồ thị: Đường (1) (phía trên) đi qua điểm (V = 10 L, p = 3 · 105 Pa) Đường (2) (phía dưới) đi qua điểm (V = 10 L, p = 1,5 · 105 Pa)\n(Công thức: p V = n R T ⇒ đẳng nhiệt: pV = const. Đường càng xa gốc tọa độ có nhiệt độ | càng cao.)",
+            "context": "Khảo sát quá trình biến đổi trạng thái của một lượng khí xác định trong hai trường hợp khác nhau ta vẽ được đồ thị biểu diễn trong hệ tọa độ (p, V) trong đó (1), (2) là các đường hypebol. Từ đồ thị: Đường (1) (phía trên) đi qua điểm (V = 10 L, p = 3 · 10⁵ Pa) Đường (2) (phía dưới) đi qua điểm (V = 10 L, p = 1,5 · 10⁵ Pa)\n(Công thức: p V = n R T ⇒ đẳng nhiệt: pV = const. Đường càng xa gốc tọa độ có nhiệt độ | càng cao.)",
             "statements": [
               {
                 "key": "a",
@@ -6626,43 +6683,43 @@
                 "key": "b",
                 "text": "Nhiệt độ khí ở đường (1) nhỏ hơn nhiệt độ khí ở đường (2).",
                 "answer": false,
-                "explanation": "Cùng V = 10 L, p1 = 3 · 105 > p2 = 1,5 · 105 ⇒ T1 > T2."
+                "explanation": "Cùng V = 10 L, p_1 = 3 · 105 > p_2 = 1,5 · 105 ⇒ T_1 > T_2."
               },
               {
                 "key": "c",
-                "text": "Ở đường (2) khi áp suất khí bằng 7,5 · 104 N/m2 thì thể tích khí bằng 20 lít.",
+                "text": "Ở đường (2) khi áp suất khí bằng 7,5 · 10⁴ N/m² thì thể tích khí bằng 20 lít.",
                 "answer": true,
-                "explanation": "Trên đường (2): pV = 1,5 · 105 · 10 = 1,5 · 106 ⇒ V = 1,5 · 106 7,5 · 104 = 20 lít."
+                "explanation": "Trên đường (2): pV = 1,5 · 105 · 10 = 1,5 · 106 ⇒ V = 1,5 · 106 7,5 · 10⁴ = 20 lít."
               },
               {
                 "key": "d",
                 "text": "Ở cùng một áp suất, thể tích khí đường (1) luôn gấp đôi thể tích khí ở đường (2).",
                 "answer": true,
-                "explanation": "(pV)1 = 3 · 106 = 2 (pV)2 ⇒ cùng p thì V1 = 2 V2."
+                "explanation": "(pV)1 = 3 · 10⁶ = 2 (pV)2 ⇒ cùng p thì V_1 = 2 V_2."
               }
             ]
           },
           {
             "id": "vl-all-p2-69",
-            "context": "Một khối khí lí tưởng ở trạng thái (1) có V1 = 3 lít, p1 = 105 N/m2, T1 = 300 K biến đổi đẳng tích đến trạng thái (2) có T2 = 450 K. Sau đó biến đổi đẳng áp đến trạng thái (3) có T3 = 750 K và cuối cùng giãn đẳng nhiệt đến trạng thái (4) có V4 = 7,5 lít.\n(Công thức: (1) → (2) đẳng tích: | p1 | T1 = | p2 | T2 | (2) → (3) đẳng áp: | V2 | T2 = | V3 | T3 | (3) → (4) đẳng nhiệt: p3 V3 = p4 V4)",
+            "context": "Một khối khí lí tưởng ở trạng thái (1) có V_1 = 3 lít, p_1 = 10⁵ N/m², T_1 = 300 K biến đổi đẳng tích đến trạng thái (2) có T_2 = 450 K. Sau đó biến đổi đẳng áp đến trạng thái (3) có T_3 = 750 K và cuối cùng giãn đẳng nhiệt đến trạng thái (4) có V_4 = 7,5 lít.\n(Công thức: (1) → (2) đẳng tích: | p_1 | T_1 = | p_2 | T_2 | (2) → (3) đẳng áp: | V_2 | T_2 = | V_3 | T_3 | (3) → (4) đẳng nhiệt: p_3 V_3 = p_4 V_4)",
             "statements": [
               {
                 "key": "a",
-                "text": "Áp suất của khối khí ở trạng thái (2) bằng 1,5 · 105 N/m2.",
+                "text": "Áp suất của khối khí ở trạng thái (2) bằng 1,5 · 10⁵ N/m².",
                 "answer": true,
-                "explanation": "p2 = p1 · T2 T1 = 105 · 450 300 = 1,5 · 105 N/m2."
+                "explanation": "p_2 = p_1 · T_2 T_1 = 105 · 450 300 = 1,5 · 10⁵ N/m²."
               },
               {
                 "key": "b",
                 "text": "Thể tích của khối khí ở trạng thái (3) bằng 4 (l).",
                 "answer": false,
-                "explanation": "V3 = V2 · T3 T2 = 3 · 750 450 = 5 lít."
+                "explanation": "V_3 = V_2 · T_3 T_2 = 3 · 750 450 = 5 lít."
               },
               {
                 "key": "c",
-                "text": "Áp suất của khối khí ở trạng thái (4) bằng 2 · 105 N/m2.",
+                "text": "Áp suất của khối khí ở trạng thái (4) bằng 2 · 10⁵ N/m².",
                 "answer": false,
-                "explanation": "p4 = p3 V3 V4 = 1,5 · 105 · 5 7,5 = 105 N/m2."
+                "explanation": "p_4 = p_3 V_3 V_4 = 1,5 · 105 · 5 7,5 = 10⁵ N/m²."
               },
               {
                 "key": "d",
@@ -6674,19 +6731,19 @@
           },
           {
             "id": "vl-all-p2-70",
-            "context": "Một lượng khí chứa trong một bình thép kín được nung nóng. Bỏ qua sự thay đổi thể tích của bình chứa.\n(Công thức: Khối lượng riêng: ρ = m V = N · m0 V | Mật độ phân tử: μ = N V | Động năng/tốc độ phân tử: Ed = 3 2 k T)",
+            "context": "Một lượng khí chứa trong một bình thép kín được nung nóng. Bỏ qua sự thay đổi thể tích của bình chứa.\n(Công thức: Khối lượng riêng: ρ = $\\frac{m}{V}$ = N · m_0 V | Mật độ phân tử: μ = $\\frac{N}{V}$ | Động năng/tốc độ phân tử: $E_đ = \\frac{3}{2}kT$)",
             "statements": [
               {
                 "key": "a",
                 "text": "Khối lượng riêng của chất khí trong bình tăng lên.",
                 "answer": false,
-                "explanation": "Bình kín (m = const) và V = const ⇒ ρ = m V không đổi."
+                "explanation": "Bình kín (m = const) và V = const ⇒ ρ = $\\frac{m}{V}$ không đổi."
               },
               {
                 "key": "b",
                 "text": "Mật độ phân tử trong bình tăng lên.",
                 "answer": false,
-                "explanation": "N và V đều không đổi nên μ = N V không đổi."
+                "explanation": "N và V đều không đổi nên μ = $\\frac{N}{V}$ không đổi."
               },
               {
                 "key": "c",
@@ -6696,9 +6753,9 @@
               },
               {
                 "key": "d",
-                "text": "Nếu mỗi phân tử khí có khối lượng 3,3 · 10-25 kg; bình có thể tích 20 cm3 và số phân tử khí trong bình là 1030 thì khối lượng riêng của chất khí là 16,5 · 103 kg/cm3.",
+                "text": "Nếu mỗi phân tử khí có khối lượng 3,3 · 10⁻²⁵ kg; bình có thể tích 20 cm³ và số phân tử khí trong bình là 1030 thì khối lượng riêng của chất khí là 16,5 · 103 kg/cm³.",
                 "answer": true,
-                "explanation": "ρ = N · m0 V = 1030 · 3,3 · 10-25 20 cm3 = 16 500 kg/cm3 = 16,5 · 103 kg/cm3."
+                "explanation": "ρ = N · m_0 V = 1030 · 3,3 · 10⁻²⁵ 20 cm³ = 16 500 kg/cm³ = 16,5 · 103 kg/cm³."
               }
             ]
           }
@@ -6716,15 +6773,15 @@
             "id": "vl-all-p3-72",
             "title": "Câu 72 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Một quả bóng khối lượng 100 g rơi từ độ cao 10,0 m xuống sàn và nảy lên được 7,00 m (được giữ lại ở độ cao này). Lấy g = 9,80 m/s2. Độ biến thiên nội năng của hệ gồm quả bóng, mặt sàn và không khí bằng bao nhiêu J?",
+            "prompt": "Một quả bóng khối lượng 100 g rơi từ độ cao 10,0 m xuống sàn và nảy lên được 7,00 m (được giữ lại ở độ cao này). Lấy g = 9,80 m/s². Độ biến thiên nội năng của hệ gồm quả bóng, mặt sàn và không khí bằng bao nhiêu J?",
             "rubric": "Đáp số: 2,94 (J)",
-            "sampleAnswer": "Công thức: ΔU = Wt1 - Wt2 = m g (h1 - h2)\nLời giải: Cơ năng bị mất chuyển hóa thành nội\nnăng của hệ:\nΔU = 0,1 · 9,80 · (10,0 - 7,00) = 2,94 J\nĐáp số: 2,94 (J)"
+            "sampleAnswer": "Công thức: ΔU = W_t1 - W_t2 = m g (h_1 - h_2)\nLời giải: Cơ năng bị mất chuyển hóa thành nội\nnăng của hệ:\nΔU = 0,1 · 9,80 · (10,0 - 7,00) = 2,94 J\nĐáp số: 2,94 (J)"
           },
           {
             "id": "vl-all-p3-73",
             "title": "Câu 73 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Phanh xe tải chuyển đổi thế năng hấp dẫn thành nội năng của vật liệu phanh... Lấy g = 9,8 m/s2. Độ tăng nội năng của vật liệu phanh bằng bao nhiêu kJ nếu vật liệu phanh giữ lại 10% năng lượng từ một chiếc xe tải nặng 10 tấn khi xuống dốc cao 75,0 m với tốc độ không đổi? (Làm tròn đến chữ số hàng đơn vị)",
+            "prompt": "Phanh xe tải chuyển đổi thế năng hấp dẫn thành nội năng của vật liệu phanh. Lấy g = 9,8 m/s². Độ tăng nội năng của vật liệu phanh bằng bao nhiêu kJ nếu vật liệu phanh giữ lại 10% năng lượng từ một chiếc xe tải nặng 10 tấn khi xuống dốc cao 75,0 m với tốc độ không đổi? (Làm tròn đến chữ số hàng đơn vị)",
             "rubric": "Đáp số: 735 (kJ)",
             "sampleAnswer": "Công thức: ΔU = H · m g h\nLời giải: Đổi m = 10 tấn = 10 000 kg.\nΔU = 0,1 · 10 000 · 9,8 · 75,0 = 735 000\nJ = 735 kJ\nĐáp số: 735 (kJ)"
           },
@@ -6734,7 +6791,7 @@
             "points": 0.25,
             "prompt": "Một viên đạn bằng chì có khối lượng 3 g đang bay với tốc độ 240 m/s thì cắm ngập vào một tấm gỗ dày. Nếu có 50% cơ năng viên đạn chuyển thành nội năng của nó thì nội năng viên đạn tăng bao nhiêu J?",
             "rubric": "Đáp số: 43,2 (J)",
-            "sampleAnswer": "Công thức: ΔU = H · Wd = H · 1 2 m v2\nLời giải: Đổi m = 3 g = 0,003 kg.\nΔU = 0,5 · 1 2 · 0,003 · 2402 = 43,2 J\nĐáp số: 43,2 (J)"
+            "sampleAnswer": "Công thức: ΔU = H · W_đ = H · $\\frac{1}{2}mv^2$\nLời giải: Đổi m = 3 g = 0,003 kg.\nΔU = 0,5 · $\\frac{1}{2}$ · 0,003 · 240² = 43,2 J\nĐáp số: 43,2 (J)"
           },
           {
             "id": "vl-all-p3-75",
@@ -6748,9 +6805,9 @@
             "id": "vl-all-p3-76",
             "title": "Câu 76 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Một bếp củi có hiệu suất 30% khi đun nước. Biết nước có nhiệt dung riêng 4200 J/(kg·K) và năng suất tỏa nhiệt của củi khô là 107 J/kg. Từ 1 kg củi khô có thể đun sôi được bao nhiêu kg nước ở nhiệt độ 30°C từ bếp củi này? (Làm tròn một chữ số thập phân)",
+            "prompt": "Một bếp củi có hiệu suất 30% khi đun nước. Biết nước có nhiệt dung riêng 4200 J/(kg·K) và năng suất tỏa nhiệt của củi khô là 10⁷ J/kg. Từ 1 kg củi khô có thể đun sôi được bao nhiêu kg nước ở nhiệt độ 30°C từ bếp củi này? (Làm tròn một chữ số thập phân)",
             "rubric": "Đáp số: 10,2 (kg)",
-            "sampleAnswer": "Công thức: Qthu = H · Qtỏa ⇔ mn c (tsôi - t0) = H · q mcủi\nLời giải: mn = 0,3 · 107 · 1 4200 · (100 - 30) = 3 000 000 294 000 ≈\n10,20 kg\nĐáp số: 10,2 (kg)"
+            "sampleAnswer": "Công thức: Q_thu = H · Q_tỏa ⇔ m_n c (t_sôi - t_0) = H · q mcủi\nLời giải: m_n = 0,3 · 107 · 1 4200 · (100 - 30) = 3 000 000 294 000 ≈\n10,20 kg\nĐáp số: 10,2 (kg)"
           },
           {
             "id": "vl-all-p3-77",
@@ -6758,31 +6815,31 @@
             "points": 0.25,
             "prompt": "Một miếng kim loại nặng 500 g có nhiệt dung riêng c được nung nóng đến 55°C rồi thả vào một bình kim loại chứa 500 g nước đều ở 20°C. Khi cân bằng nhiệt, nhiệt độ của hệ là 25°C. Biết nhiệt dung của bình kim loại là 300 J/K và nhiệt dung riêng của nước là 4,2 J/(g·K), hệ không trao đổi nhiệt với môi trường bên ngoài. Giá trị của c là bao nhiêu J/(g·K)? (Làm tròn đến chữ số thập phân thứ nhất)",
             "rubric": "Đáp số: 0,8 (J/(g·K))",
-            "sampleAnswer": "Công thức: Qtỏa = Qthu ⇔ mkl c (t1 - t) = (mn cn + Cbình)(t - t2)\nLời giải: Chú ý Cbình = 300 J/K là nhiệt dung\n(đã gồm khối lượng bình).\n500 · c · (55 - 25) = (500 · 4,2 + 300)(25\n- 20)\n15 000 c = 2400 · 5 = 12 000 ⇒ c = 0,8\nJ/(g·K)\nĐáp số: 0,8 (J/(g·K))"
+            "sampleAnswer": "Công thức: Q_tỏa = Q_thu ⇔ mkl c (t_1 - t) = (m_n c_n + Cbình)(t - t_2)\nLời giải: Chú ý Cbình = 300 J/K là nhiệt dung\n(đã gồm khối lượng bình).\n500 · c · (55 - 25) = (500 · 4,2 + 300)(25\n- 20)\n15 000 c = 2400 · 5 = 12 000 ⇒ c = 0,8\nJ/(g·K)\nĐáp số: 0,8 (J/(g·K))"
           },
           {
             "id": "vl-all-p3-78",
             "title": "Câu 78 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Cho biết nước đá có nhiệt nóng chảy riêng là λ = 3,4 · 105 J/kg và nhiệt dung riêng c = 2,09 · 103 J/(kg·K). Nhiệt lượng cần cung cấp để làm nóng chảy cục nước đá khối lượng 50 g và đang có nhiệt độ -20°C có giá trị bằng bao nhiêu kJ? (Làm tròn đến hàng đơn vị)",
+            "prompt": "Cho biết nước đá có nhiệt nóng chảy riêng là λ = 3,4 · 10⁵ J/kg và nhiệt dung riêng c = 2,09 · 10³ J/(kg·K). Nhiệt lượng cần cung cấp để làm nóng chảy cục nước đá khối lượng 50 g và đang có nhiệt độ -20°C có giá trị bằng bao nhiêu kJ? (Làm tròn đến hàng đơn vị)",
             "rubric": "Đáp số: 19 (kJ)",
-            "sampleAnswer": "Công thức: Q = m c (0 - t0) + λ m\nLời giải: Đổi m = 0,05 kg.\nQ = 0,05 · 2,09 · 103 · [0 - (-20)] + 0,05 ·\n3,4 · 105 = 2090 + 17 000 = 19 090 J =\n19,09 kJ\nĐáp số: 19 (kJ)"
+            "sampleAnswer": "Công thức: Q = m c (0 - t_0) + λ m\nLời giải: Đổi m = 0,05 kg.\nQ = 0,05 · 2,09 · 103 · [0 - (-20)] + 0,05 ·\n3,4 · 10⁵ = 2090 + 17 000 = 19 090 J =\n19,09 kJ\nĐáp số: 19 (kJ)"
           },
           {
             "id": "vl-all-p3-79",
             "title": "Câu 79 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Biết nhiệt dung riêng của nước là 4200 J/(kg·K). Nếu nhiệt lượng cần cung cấp để đun sôi 1,5 kg nước là 3,78 · 105 J thì nhiệt độ ban đầu của nước là bao nhiêu °C? (Làm tròn đến hàng đơn vị)",
+            "prompt": "Biết nhiệt dung riêng của nước là 4200 J/(kg·K). Nếu nhiệt lượng cần cung cấp để đun sôi 1,5 kg nước là 3,78 · 10⁵ J thì nhiệt độ ban đầu của nước là bao nhiêu °C? (Làm tròn đến hàng đơn vị)",
             "rubric": "Đáp số: 40 (°C)",
-            "sampleAnswer": "Công thức: Q = m c (100 - t0) ⇒ t0 = 100 - Q m c\nLời giải: Δt = 3,78 · 105\n1,5 · 4200\n= 60°C ⇒ t0 = 100 - 60\n= 40°C\nĐáp số: 40 (°C)"
+            "sampleAnswer": "Công thức: Q = m c (100 - t_0) ⇒ t_0 = 100 - Q m c\nLời giải: Δt = 3,78 · 10⁵\n1,5 · 4200\n= 60°C ⇒ t_0 = 100 - 60\n= 40°C\nĐáp số: 40 (°C)"
           },
           {
             "id": "vl-all-p3-80",
             "title": "Câu 80 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Cho hằng số Boltzmann k = 1,38 · 10-23 J/K. Động năng trung bình của phân tử khí lí tưởng ở 40°C có giá trị là x · 10-21 J. Tính giá trị của x (làm tròn đến hàng phần mười).",
+            "prompt": "Cho hằng số Boltzmann k = 1,38 · 10⁻²³ J/K. Động năng trung bình của phân tử khí lí tưởng ở 40°C có giá trị là x · 10⁻²¹ J. Tính giá trị của x (làm tròn đến hàng phần mười).",
             "rubric": "Đáp số: 6,5",
-            "sampleAnswer": "Công thức: Ed = 3 2 k T\nLời giải: Đổi T = 40 + 273 = 313 K.\nEd = 1,5 · 1,38 · 10-23 · 313 ≈ 6,479 ·\n10-21 J ⇒ x ≈ 6,5\nĐáp số: 6,5"
+            "sampleAnswer": "Công thức: $E_đ = \\frac{3}{2}kT$\nLời giải: Đổi T = 40 + 273 = 313 K.\nE_đ = 1,5 · 1,38 · 10⁻²³ · 313 ≈ 6,479 ·\n10⁻²¹ J ⇒ x ≈ 6,5\nĐáp số: 6,5"
           },
           {
             "id": "vl-all-p3-81",
@@ -6790,7 +6847,7 @@
             "points": 0.25,
             "prompt": "Một chất khí mà các phân tử có vận tốc trung bình là 1760 m/s ở 0°C. Tốc độ căn quân phương của các phân tử khí này ở nhiệt độ 1000°C là bao nhiêu km/s? (Làm tròn đến hàng phần mười)",
             "rubric": "Đáp số: 3,8 (km/s)",
-            "sampleAnswer": "Công thức: vrms = √ 3 R T M ∝ √T ⇒ v2 v1 = √ T2 T1\nLời giải: T1 = 0 + 273 = 273 K, T2 = 1000 +\n273 = 1273 K.\nv2 = 1760 · √ 1273 273 ≈ 3801 m/s ≈ 3,8\nkm/s\nĐáp số: 3,8 (km/s)"
+            "sampleAnswer": "Công thức: v_rms = √ 3 R T M ∝ √T ⇒ $\\frac{v_2}{v_1} = \\sqrt{\\frac{T_2}{T_1}}$\nLời giải: T_1 = 0 + 273 = 273 K, T_2 = 1000 +\n273 = 1273 K.\nv2 = 1760 · √ 1273 273 ≈ 3801 m/s ≈ 3,8\nkm/s\nĐáp số: 3,8 (km/s)"
           },
           {
             "id": "vl-all-p3-82",
@@ -6798,7 +6855,7 @@
             "points": 0.25,
             "prompt": "Một lốp nhất định có thể tích 30 lít bên trong có không khí ở áp suất 2 atm. Dùng bơm không khí để bơm lốp sao cho áp suất bên trong lốp phải đạt 2,5 atm. Bỏ qua sự thay đổi nhiệt độ. Thể tích không khí ở áp suất 1 atm cần bơm là bao nhiêu lít? (Làm tròn đến hàng đơn vị)",
             "rubric": "Đáp số: 15 (lít)",
-            "sampleAnswer": "Công thức: Đẳng nhiệt (định luật Boyle) cho lượng khí lúc đầu + khí bơm vào: p1 V + p0 Vbơm = p2 V\nLời giải: Vbơm =\n(p2 - p1) V\np0 = (2,5 - 2) · 30 1 = 15\nlít\nĐáp số: 15 (lít)"
+            "sampleAnswer": "Công thức: Đẳng nhiệt (định luật Boyle) cho lượng khí lúc đầu + khí bơm vào: p_1 V + p_0 Vbơm = p_2 V\nLời giải: Vbơm =\n(p_2 - p_1) V\np_0 = (2,5 - 2) · 30 1 = 15\nlít\nĐáp số: 15 (lít)"
           },
           {
             "id": "vl-all-p3-83",
@@ -6806,23 +6863,23 @@
             "points": 0.25,
             "prompt": "Một bình có dung tích 5 lít chứa 12,8 g một chất khí lí tưởng, khi nhiệt độ khí trong bình là 27°C thì gây ra áp suất 200 kPa. Khối lượng mol của khí này là bao nhiêu g/mol? (Làm tròn đến hàng đơn vị)",
             "rubric": "Đáp số: 32 (g/mol)",
-            "sampleAnswer": "Công thức: p V = m M R T ⇒ M = m R T p V\nLời giải: Đổi V = 5 · 10-3 m3, T = 300 K, p =\n2 · 105 Pa.\nM = 12,8 · 8,31 · 300 2 · 105 · 5 · 10-3 ≈ 31,91 g/mol ≈\n32 g/mol\nĐáp số: 32 (g/mol)"
+            "sampleAnswer": "Công thức: p V = m M R T ⇒ M = m R T p V\nLời giải: Đổi V = 5 · 10⁻³ m³, T = 300 K, p =\n2 · 10⁵ Pa.\nM = 12,8 · 8,31 · 300 2 · 105 · 5 · 10⁻³ ≈ 31,91 g/mol ≈\n32 g/mol\nĐáp số: 32 (g/mol)"
           },
           {
             "id": "vl-all-p3-84",
             "title": "Câu 84 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Một khối khí nhất định có thể tích 100 cm3 ở 27°C. Nếu áp suất của khí không đổi và thể tích của nó tăng lên tới 120 cm3 thì nhiệt độ của khí là bao nhiêu °C? (Làm tròn đến hàng đơn vị)",
+            "prompt": "Một khối khí nhất định có thể tích 100 cm³ ở 27°C. Nếu áp suất của khí không đổi và thể tích của nó tăng lên tới 120 cm³ thì nhiệt độ của khí là bao nhiêu °C? (Làm tròn đến hàng đơn vị)",
             "rubric": "Đáp số: 87 (°C)",
-            "sampleAnswer": "Công thức: Đẳng áp: V1 T1 = V2 T2\nLời giải: T1 = 27 + 273 = 300 K.\nT2 = T1 ·\nV2\nV1 = 300 · 120 100 = 360 K ⇒ t2\n= 360 - 273 = 87°C\nĐáp số: 87 (°C)"
+            "sampleAnswer": "Công thức: Đẳng áp: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$\nLời giải: T_1 = 27 + 273 = 300 K.\nT_2 = T_1 ·\nV_2\nV_1 = 300 · 120 100 = 360 K ⇒ t_2\n= 360 - 273 = 87°C\nĐáp số: 87 (°C)"
           },
           {
             "id": "vl-all-p3-85",
             "title": "Câu 85 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Hydrogen lỏng có khối lượng mol là 2 g/mol và khối lượng riêng là 70,85 kg/m3. Lấy NA = 6,02 · 1023 mol-1. Số phân tử có trong 1 lít hydrogen lỏng là x · 1025. Tính giá trị của x (làm tròn đến hàng phần trăm).",
+            "prompt": "Hydrogen lỏng có khối lượng mol là 2 g/mol và khối lượng riêng là 70,85 kg/m³. Lấy N_A = 6,02 · 10²³ mol⁻¹. Số phân tử có trong 1 lít hydrogen lỏng là x · 1025. Tính giá trị của x (làm tròn đến hàng phần trăm).",
             "rubric": "Đáp số: 2,13",
-            "sampleAnswer": "Công thức: N = n · NA = m M NA = ρ V M NA\nLời giải: Đổi V = 1 lít = 10-3 m3, M = 2 · 10-3\nkg/mol.\nN = 70,85 · 10-3\n2 · 10-3 · 6,02 · 1023 ≈ 2,1326 ·\n1025 ⇒ x ≈ 2,13\nĐáp số: 2,13"
+            "sampleAnswer": "Công thức: N = n · N_A = m M N_A = ρ V M N_A\nLời giải: Đổi V = 1 lít = 10⁻³ m³, M = 2 · 10⁻³\nkg/mol.\nN = 70,85 · 10⁻³\n2 · 10⁻³ · 6,02 · 1023 ≈ 2,1326 ·\n1025 ⇒ x ≈ 2,13\nĐáp số: 2,13"
           },
           {
             "id": "vl-all-p3-86",
@@ -6830,15 +6887,15 @@
             "points": 0.25,
             "prompt": "Một khí lí tưởng ở 27°C gồm helium và argon. Biết khối lượng mol của helium và của argon lần lượt là 4 g/mol và 40 g/mol. Tỉ số giữa tốc độ căn quân phương của helium và của argon là bao nhiêu? (Làm tròn đến hàng phần trăm)",
             "rubric": "Đáp số: 3,16",
-            "sampleAnswer": "Công thức: vrms = √ 3 R T M ⇒ vHe vAr = √ MAr MHe\nLời giải: vHe\nvAr\n= √ 40 4 = √10 ≈ 3,16\nĐáp số: 3,16"
+            "sampleAnswer": "Công thức: v_rms = √ 3 R T M ⇒ vHe vAr = √ MAr MHe\nLời giải: vHe\nvAr\n= √ 40 4 = √10 ≈ 3,16\nĐáp số: 3,16"
           },
           {
             "id": "vl-all-p3-87",
             "title": "Câu 87 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Một bình chứa 8 g khí lí tưởng có áp suất 2 · 105 Pa. Tốc độ căn quân phương của phân tử trong bình là 300 m/s. Thể tích của bình là bao nhiêu lít?",
+            "prompt": "Một bình chứa 8 g khí lí tưởng có áp suất 2 · 10⁵ Pa. Tốc độ căn quân phương của phân tử trong bình là 300 m/s. Thể tích của bình là bao nhiêu lít?",
             "rubric": "Đáp số: 1,2 (lít)",
-            "sampleAnswer": "Công thức: p = 1 3 ρ v2 = 1 3 m V vrms 2 ⇒ V = m vrms 2 3 p\nLời giải: Đổi m = 8 g = 8 · 10-3 kg.\nV = 8 · 10-3 · 3002\n3 · 2 · 105 = 1,2 · 10-3 m3 = 1,2\nlít\nĐáp số: 1,2 (lít)"
+            "sampleAnswer": "Công thức: p = 1 3 ρ v2 = 1 3 m V v_rms² ⇒ V = m v_rms² 3 p\nLời giải: Đổi m = 8 g = 8 · 10⁻³ kg.\nV = 8 · 10⁻³ · 3002\n3 · 2 · 10⁵ = 1,2 · 10⁻³ m³ = 1,2\nlít\nĐáp số: 1,2 (lít)"
           },
           {
             "id": "vl-all-p3-88",
@@ -6846,7 +6903,7 @@
             "points": 0.25,
             "prompt": "Khi nhiệt độ trong phòng (thông khí với bên ngoài) tăng thêm 3°C thì 1% khối lượng không khí trong phòng sẽ thoát ra ngoài. Nhiệt độ ban đầu trong phòng là bao nhiêu °C? (Làm tròn đến hàng đơn vị)",
             "rubric": "Đáp số: 24 (°C)",
-            "sampleAnswer": "Công thức: p V = m M R T. Vì phòng thông khí với bên ngoài nên p, V, M, R không đổi ⇒ m T = const.\nLời giải: Khối lượng khí còn lại: m2 = 0,99 m1.\nNhiệt độ lúc sau: T2 = T1 + 3.\nm1 T1 = 0,99 m1 (T1 + 3) ⇒ 0,01 T1 =\n2,97 ⇒ T1 = 297 K\nt1 = 297 - 273 = 24°C\nĐáp số: 24 (°C)"
+            "sampleAnswer": "Công thức: p V = m M R T. Vì phòng thông khí với bên ngoài nên p, V, M, R không đổi ⇒ m T = const.\nLời giải: Khối lượng khí còn lại: m² = 0,99 m_1.\nNhiệt độ lúc sau: T_2 = T_1 + 3.\nm_1 T_1 = 0,99 m_1 (T_1 + 3) ⇒ 0,01 T_1 =\n2,97 ⇒ T_1 = 297 K\nt_1 = 297 - 273 = 24°C\nĐáp số: 24 (°C)"
           },
           {
             "id": "vl-all-p3-89",
@@ -6854,31 +6911,31 @@
             "points": 0.25,
             "prompt": "Một lốp xe có thể tích 8 lít chứa không khí ở áp suất 1 atm. Dùng một bộ bơm hơi có thể tích 1 lít để bơm hơi cho lốp xe. Coi thể tích lốp và nhiệt độ không đổi. Áp suất khí quyển là 1 atm. Để áp suất không khí trong lốp đạt 2,5 atm thì phải bơm bao nhiêu lần?",
             "rubric": "Đáp số: 12 (lần)",
-            "sampleAnswer": "Công thức: Đẳng nhiệt: p0 (V0 + n ΔV) = p V0 ⇒ n = (p - p0) V0 p0 ΔV\nLời giải: n = (2,5 - 1) · 8 1 · 1 = 12 lần\nĐáp số: 12 (lần)"
+            "sampleAnswer": "Công thức: Đẳng nhiệt: p_0 (V_0 + n ΔV) = p V_0 ⇒ n = (p - p_0) V_0 p_0 ΔV\nLời giải: n = (2,5 - 1) · 8 1 · 1 = 12 lần\nĐáp số: 12 (lần)"
           },
           {
             "id": "vl-all-p3-90",
             "title": "Câu 90 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Bóng thám không vỏ bằng cao su... Coi quả bóng luôn có dạng hình cầu, vỏ bóng rất mỏng, thể tích vật liệu làm vỏ bóng và lượng khí trong bóng không đổi trong quá trình bay lên. Ở mặt đất có nhiệt độ 27°C, áp suất 1,00 atm, thể tích 30 dm3, độ dày vỏ 0,06 mm. Ở độ cao bóng vỡ, độ dày giảm còn 0,004 mm, nhiệt độ -20°C. Áp suất khí trong bóng khi nổ bằng x · 10-3 atm. Giá trị của x bằng bao nhiêu? (Làm tròn đến hàng phần mười)",
+            "prompt": "Bóng thám không vỏ bằng cao su. Coi quả bóng luôn có dạng hình cầu, vỏ bóng rất mỏng, thể tích vật liệu làm vỏ bóng và lượng khí trong bóng không đổi trong quá trình bay lên. Ở mặt đất có nhiệt độ 27°C, áp suất 1,00 atm, thể tích 30 dm³, độ dày vỏ 0,06 mm. Ở độ cao bóng vỡ, độ dày giảm còn 0,004 mm, nhiệt độ -20°C. Áp suất khí trong bóng khi nổ bằng x · 10⁻³ atm. Giá trị của x bằng bao nhiêu? (Làm tròn đến hàng phần mười)",
             "rubric": "Đáp số: 14,5",
-            "sampleAnswer": "Công thức: Thể tích vật liệu vỏ: Vvỏ = 4π R2 d = const ⇒ R ∝ d-1/2 Thể tích khí trong bóng: V = 4 3 π R3 ∝ R3 ∝ d- 3/2 ⇒ V2 V1 = ( d1 d2 )3/2 Phương trình trạng thái: p1 V1 T1 = p2 V2 T2\nLời giải: T1 = 300 K, T2 = -20 + 273 = 253\nK.\nV2\nV1 = ( 0,06 0,004 )3/2 = 151,5 ≈ 58,095\np2 = p1 ·\nT2\nT1\n·\nV1\nV2\n= 1,00 · 253 300 ·\n1\n58,095 ≈ 0,014517 atm = 14,5 · 10-3\natm\nĐáp số: 14,5"
+            "sampleAnswer": "Công thức: Thể tích vật liệu vỏ: Vvỏ = 4π R2 d = const ⇒ R ∝ d-1/2 Thể tích khí trong bóng: V = 4 3 π R3 ∝ R3 ∝ d- 3/2 ⇒ V_2 V_1 = ( d1 d2 )3/2 Phương trình trạng thái: $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}$\nLời giải: T_1 = 300 K, T_2 = -20 + 273 = 253\nK.\nV_2\nV_1 = ( 0,06 0,004 )3/2 = 151,5 ≈ 58,095\np_2 = p_1 ·\nT_2\nT_1\n·\nV_1\nV_2\n= 1,00 · 253 300 ·\n1\n58,095 ≈ 0,014517 atm = 14,5 · 10⁻³\natm\nĐáp số: 14,5"
           },
           {
             "id": "vl-all-p3-91",
             "title": "Câu 91 (Tự luận)",
             "points": 0.5,
-            "prompt": "Một ấm điện khi hoạt động bình thường có điện trở R = 100 Ω và cường độ dòng điện qua ấm là I = 3 A. Dùng ấm để đun sôi 3 lít nước ở nhiệt độ ban đầu là 20°C thì thời gian đun nước là 25 phút. Biết c = 4200 J/(kg·K), D = 1000 kg/m3, nhiệt độ sôi 100°C.",
+            "prompt": "Một ấm điện khi hoạt động bình thường có điện trở R = 100 Ω và cường độ dòng điện qua ấm là I = 3 A. Dùng ấm để đun sôi 3 lít nước ở nhiệt độ ban đầu là 20°C thì thời gian đun nước là 25 phút. Biết c = 4200 J/(kg·K), D = 1000 kg/m³, nhiệt độ sôi 100°C.",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: P = I2 R; Qtỏa = P τ; Qthu = m c (t2 - t1); H = Qthu Qtỏa · 100%.\nLời giải chi tiết:\na) Công suất của ấm điện:\nP = I2 R = 32 · 100 = 900 W\nĐổi τ = 25 phút = 1500 s. Nhiệt lượng ấm tỏa ra:\nQtỏa = P · τ = 900 · 1500 = 1 350 000 J = 1,35 MJ\nb) Khối lượng nước: m = 3 kg. Nhiệt lượng nước thu vào để sôi:\nQthu = m c Δt = 3 · 4200 · (100 - 20) = 1 008 000 J\nHiệu suất của ấm điện:\nH = 1 008 000 1 350 000 · 100% ≈ 74,67%"
+            "sampleAnswer": "Công thức: P = I²R; Q_tỏa = P τ; Q_thu = m c (t_2 - t_1); H = $\\frac{Q_{thu}}{Q_{tỏa}} \\cdot 100\\%$.\nLời giải chi tiết:\na) Công suất của ấm điện:\nP = I²R = 3² · 100 = 900 W\nĐổi τ = 25 phút = 1500 s. Nhiệt lượng ấm tỏa ra:\nQ_tỏa = P · τ = 900 · 1500 = 1 350 000 J = 1,35 MJ\nb) Khối lượng nước: m = 3 kg. Nhiệt lượng nước thu vào để sôi:\nQ_thu = m c Δt = 3 · 4200 · (100 - 20) = 1 008 000 J\nHiệu suất của ấm điện:\nH = $\\frac{1\\,008\\,000}{1\\,350\\,000} \\cdot 100\\%$ ≈ 74,67%"
           },
           {
             "id": "vl-all-p3-92",
             "title": "Câu 92 (Tự luận)",
             "points": 0.5,
-            "prompt": "Để xác định nhiệt độ của một lò, người ta đưa vào lò một miếng sắt khối lượng 75 g, rồi thả vào một nhiệt lượng kế khối lượng 200 g chứa 500 g nước ở 30°C. Khi cân bằng nhiệt, nhiệt độ nước tăng lên 45°C. Biết cn = 4200 J/(kg·K), cFe = 478 J/(kg·K), cnlk = 418 J/(kg·K).",
+            "prompt": "Để xác định nhiệt độ của một lò, người ta đưa vào lò một miếng sắt khối lượng 75 g, rồi thả vào một nhiệt lượng kế khối lượng 200 g chứa 500 g nước ở 30°C. Khi cân bằng nhiệt, nhiệt độ nước tăng lên 45°C. Biết c_n = 4200 J/(kg·K), c_Fe = 478 J/(kg·K), c_nlk = 418 J/(kg·K).",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: Qthu = (mn cn + mnlk cnlk)(t - t1); Qtỏa = mFe cFe (tlò - t); cân bằng nhiệt: Qtỏa = Qthu.\nLời giải chi tiết:\na) Nhiệt lượng nước và nhiệt lượng kế thu vào:\nQthu = (0,5 · 4200 + 0,2 · 418)(45 - 30) = (2100 + 83,6) · 15 = 32 754 J\nb) Do Qtỏa = Qthu:\n0,075 · 478 · (tlò - 45) = 32 754 ⇒ tlò - 45 ≈ 913,64 ⇒ tlò ≈ 958,6°C"
+            "sampleAnswer": "Công thức: Q_thu = (m_n c_n + m_nlk c_nlk)(t - t_1); Q_tỏa = m_Fe c_Fe (t_lò - t); cân bằng nhiệt: Q_tỏa = Q_thu.\nLời giải chi tiết:\na) Nhiệt lượng nước và nhiệt lượng kế thu vào:\nQ_thu = (0,5 · 4200 + 0,2 · 418)(45 - 30) = (2100 + 83,6) · 15 = 32 754 J\nb) Do Q_tỏa = Q_thu:\n0,075 · 478 · (t_lò - 45) = 32 754 ⇒ t_lò - 45 ≈ 913,64 ⇒ t_lò ≈ 958,6°C"
           },
           {
             "id": "vl-all-p3-93",
@@ -6886,31 +6943,31 @@
             "points": 0.5,
             "prompt": "Người ta dùng một lò hồ quang điện để nấu chảy một khối kim loại nặng 29 kg. Biết mỗi phút lò cung cấp 400 kJ. Theo đồ thị: Đoạn AB: τ = 0 → 50 phút, nhiệt độ tăng từ 30°C → 1530°C (nóng lên ở thể rắn). Đoạn BC: τ = 50 → 70 phút (trong 20 phút), nhiệt độ không đổi ở 1530°C (nóng chảy).",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: QAB = m c Δt; QBC = λ m.\nLời giải chi tiết:\na) Nhiệt lượng trong giai đoạn AB: QAB = 50 · 400 = 20 000 kJ = 2 · 107 J.\nc = QAB\nm Δt\n= 2 · 107\n29 · (1530 - 30)\n≈ 459,77 J/(kg·K)\nb) Nhiệt lượng trong giai đoạn BC: QBC = (70 - 50) · 400 = 8000 kJ = 8 · 106 J.\nλ = QBC\nm\n= 8 · 106\n29\n≈ 2,76 · 105 J/kg"
+            "sampleAnswer": "Công thức: QAB = m c Δt; QBC = λ m.\nLời giải chi tiết:\na) Nhiệt lượng trong giai đoạn AB: QAB = 50 · 400 = 20 000 kJ = 2 · 10⁷ J.\nc = QAB\nm Δt\n= 2 · 10⁷\n29 · (1530 - 30)\n≈ 459,77 J/(kg·K)\nb) Nhiệt lượng trong giai đoạn BC: QBC = (70 - 50) · 400 = 8000 kJ = 8 · 10⁶ J.\nλ = QBC\nm\n= 8 · 10⁶\n29\n≈ 2,76 · 10⁵ J/kg"
           },
           {
             "id": "vl-all-p3-94",
             "title": "Câu 94 (Tự luận)",
             "points": 0.5,
-            "prompt": "Cho đồ thị biểu diễn sự thay đổi nhiệt độ của một khối chất lỏng theo nhiệt lượng cung cấp, biết c = 2500 J/(kg·K). Theo đồ thị: Đoạn AB: T tăng từ 20°C → 80°C khi Q từ 0 → 1,8 · 105 J. Đoạn BC: T = 80°C không đổi (hóa hơi) khi Q từ 1,8 · 105 J → 12,6 · 105 J.",
+            "prompt": "Cho đồ thị biểu diễn sự thay đổi nhiệt độ của một khối chất lỏng theo nhiệt lượng cung cấp, biết c = 2500 J/(kg·K). Theo đồ thị: Đoạn AB: T tăng từ 20°C → 80°C khi Q từ 0 → 1,8 · 10⁵ J. Đoạn BC: T = 80°C không đổi (hóa hơi) khi Q từ 1,8 · 10⁵ J → 12,6 · 10⁵ J.",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: QAB = m c ΔT; QBC = L m.\nLời giải chi tiết:\na) Khối lượng chất lỏng:\nm = QAB\nc ΔT = 1,8 · 105 2500 · (80 - 20) = 1,8 · 105 1,5 · 105 = 1,2 kg\nb) Nhiệt hóa hơi riêng của chất lỏng:\nL = QBC\nm\n= (12,6 - 1,8) · 105\n1,2\n= 10,8 · 105\n1,2\n= 9 · 105 J/kg"
+            "sampleAnswer": "Công thức: QAB = m c ΔT; QBC = L m.\nLời giải chi tiết:\na) Khối lượng chất lỏng:\nm = QAB\nc ΔT = 1,8 · 105 2500 · (80 - 20) = 1,8 · 105 1,5 · 10⁵ = 1,2 kg\nb) Nhiệt hóa hơi riêng của chất lỏng:\nL = QBC\nm\n= (12,6 - 1,8) · 10⁵\n1,2\n= 10,8 · 10⁵\n1,2\n= 9 · 10⁵ J/kg"
           },
           {
             "id": "vl-all-p3-95",
             "title": "Câu 95 (Tự luận)",
             "points": 0.5,
-            "prompt": "Một khối khí chứa 3,01 · 1023 phân tử khí nitơ (N2) ở nhiệt độ 27°C và có khối lượng riêng 1,37 kg/m3. Sau khi nung nóng đẳng áp, khí có nhiệt độ 147°C. Biết M = 28 g/mol, NA = 6,02 · 1023 mol-1.",
+            "prompt": "Một khối khí chứa 3,01 · 1023 phân tử khí nitơ (N2) ở nhiệt độ 27°C và có khối lượng riêng 1,37 kg/m³. Sau khi nung nóng đẳng áp, khí có nhiệt độ 147°C. Biết M = 28 g/mol, N_A = 6,02 · 10²³ mol⁻¹.",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: n = N NA ; m = n M; V1 = m ρ ; đẳng áp: V1 T1 = V2 T2 .\nLời giải chi tiết:\na) Số mol khí: n = 3,01 · 1023\n6,02 · 1023 = 0,5 mol.\nKhối lượng khí: m = 0,5 · 28 = 14 g = 0,014 kg.\nThể tích ban đầu:\nV1 = m ρ = 0,014 1,37 ≈ 0,01022 m3 = 10,22 lít\nb) T1 = 27 + 273 = 300 K, T2 = 147 + 273 = 420 K.\nV2 = V1 ·\nT2\nT1\n= 10,22 · 420 300 ≈ 14,31 lít (0,01431 m3)"
+            "sampleAnswer": "Công thức: n = N N_A ; m = n M; V_1 = m ρ ; đẳng áp: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$ .\nLời giải chi tiết:\na) Số mol khí: n = 3,01 · 10²³\n6,02 · 10²³ = 0,5 mol.\nKhối lượng khí: m = 0,5 · 28 = 14 g = 0,014 kg.\nThể tích ban đầu:\nV_1 = m ρ = 0,014 1,37 ≈ 0,01022 m³ = 10,22 lít\nb) T_1 = 27 + 273 = 300 K, T_2 = 147 + 273 = 420 K.\nV_2 = V_1 ·\nT_2\nT_1\n= 10,22 · 420 300 ≈ 14,31 lít (0,01431 m³)"
           },
           {
             "id": "vl-all-p3-96",
             "title": "Câu 96 (Tự luận)",
             "points": 0.5,
-            "prompt": "Một quả bóng bay được bơm khí helium đến thể tích V0 ở nhiệt độ 20°C. Khi mang ra ngoài nắng, nhiệt độ tăng lên 40°C. Áp suất không đổi và quả bóng chỉ dãn nở tối đa 1,101 V0.",
+            "prompt": "Một quả bóng bay được bơm khí helium đến thể tích V_0 ở nhiệt độ 20°C. Khi mang ra ngoài nắng, nhiệt độ tăng lên 40°C. Áp suất không đổi và quả bóng chỉ dãn nở tối đa 1,101 V_0.",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: Đẳng áp: V V0 = T T0 .\nLời giải chi tiết:\na) T0 = 20 + 273 = 293 K, T = 40 + 273 = 313 K.\nV\nV0 = 313 293 ≈ 1,0683\nb) Khi Vmax = 1,101 V0:\nTmax = T0 ·\nVmax\nV0\n= 293 · 1,101 ≈ 322,59 K ⇒ tmax ≈ 49,6°C"
+            "sampleAnswer": "Công thức: Đẳng áp: V V_0 = T T_0 .\nLời giải chi tiết:\na) T_0 = 20 + 273 = 293 K, T = 40 + 273 = 313 K.\nV\nV_0 = 313 293 ≈ 1,0683\nb) Khi Vmax = 1,101 V_0:\nTmax = T_0 ·\nVmax\nV_0\n= 293 · 1,101 ≈ 322,59 K ⇒ tmax ≈ 49,6°C"
           },
           {
             "id": "vl-all-p3-97",
@@ -6918,31 +6975,31 @@
             "points": 0.5,
             "prompt": "Một lốp xe máy được bơm ở nhiệt độ 27°C tới áp suất 2,00 Bar. Khi đi ngoài trời nắng, nhiệt độ của lốp xe bằng 45°C. Coi thể tích và lượng khí không đổi.",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: Đẳng tích: p1 T1 = p2 T2 .\nLời giải chi tiết:\na) T1 = 27 + 273 = 300 K, T2 = 45 + 273 = 318 K.\np2 = p1 ·\nT2\nT1 = 2,00 · 318 300 = 2,12 Bar\nb) Với pmax = 2,40 Bar:\nTmax = T1 ·\npmax\np1 = 300 · 2,40 2,00 = 360 K ⇒ tmax = 360 - 273 = 87°C"
+            "sampleAnswer": "Công thức: Đẳng tích: $\\frac{p_1}{T_1} = \\frac{p_2}{T_2}$ .\nLời giải chi tiết:\na) T_1 = 27 + 273 = 300 K, T_2 = 45 + 273 = 318 K.\np_2 = p_1 ·\nT_2\nT_1 = 2,00 · 318 300 = 2,12 Bar\nb) Với pmax = 2,40 Bar:\nTmax = T_1 ·\npmax\np_1 = 300 · 2,40 2,00 = 360 K ⇒ tmax = 360 - 273 = 87°C"
           },
           {
             "id": "vl-all-p3-98",
             "title": "Câu 98 (Tự luận)",
             "points": 0.5,
-            "prompt": "Một lượng khí lí tưởng xác định có áp suất p = 4 · 106 Pa. Số phân tử khí có trong thể tích 2 cm3 là 9,68 · 1020 phân tử. Lấy k = 1,38 · 10-23 J/K.",
+            "prompt": "Một lượng khí lí tưởng xác định có áp suất p = 4 · 10⁶ Pa. Số phân tử khí có trong thể tích 2 cm³ là 9,68 · 1020 phân tử. Lấy k = 1,38 · 10⁻²³ J/K.",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: μ = N V ; p = 2 3 μ Ed; Ed = 3 2 k T.\nLời giải chi tiết:\na) Đổi V = 2 cm3 = 2 · 10-6 m3. Mật độ phân tử:\nμ = 9,68 · 1020\n2 · 10-6 = 4,84 · 1026 m-3\nĐộng năng tịnh tiến trung bình của mỗi phân tử:\nEd = 3 p 2 μ = 3 · 4 · 106 2 · 4,84 · 1026 ≈ 1,24 · 10-20 J\nb) Nhiệt độ khối khí theo thang Kelvin:\nT = 2 Ed\n3 k\n= p μ k = 4 · 106 4,84 · 1026 · 1,38 · 10-23 ≈ 598,9 K"
+            "sampleAnswer": "Công thức: μ = $\\frac{N}{V}$ ; p = $\\frac{2}{3}\\mu E_đ$; $E_đ = \\frac{3}{2}kT$.\nLời giải chi tiết:\na) Đổi V = 2 cm³ = 2 · 10⁻⁶ m³. Mật độ phân tử:\nμ = 9,68 · 1020\n2 · 10⁻⁶ = 4,84 · 1026 m⁻³\nĐộng năng tịnh tiến trung bình của mỗi phân tử:\nE_đ = 3 p 2 μ = 3 · 4 · 106 2 · 4,84 · 1026 ≈ 1,24 · 10⁻²⁰ J\nb) Nhiệt độ khối khí theo thang Kelvin:\nT = 2 E_đ\n3 k\n= p μ k = 4 · 106 4,84 · 1026 · 1,38 · 10⁻²³ ≈ 598,9 K"
           },
           {
             "id": "vl-all-p3-99",
             "title": "Câu 99 (Tự luận)",
             "points": 0.5,
-            "prompt": "Khi bắt đầu chu kỳ nén của một động cơ đốt trong, xi-lanh chứa không khí có V1 = 500 cm3, p1 = 105 Pa, t1 = 27°C. Kết thúc chu kỳ nén: V2 = 45 cm3, t2 = 467°C. Biết M = 29 g/mol, R = 8,31 J/(mol·K).",
+            "prompt": "Khi bắt đầu chu kỳ nén của một động cơ đốt trong, xi-lanh chứa không khí có V_1 = 500 cm³, p_1 = 10⁵ Pa, t_1 = 27°C. Kết thúc chu kỳ nén: V_2 = 45 cm³, t_2 = 467°C. Biết M = 29 g/mol, R = 8,31 J/(mol·K).",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: p1 V1 = m M R T1; p1 V1 T1 = p2 V2 T2 .\nLời giải chi tiết:\na) Đổi V1 = 5 · 10-4 m3, T1 = 300 K.\nm =\np1 V1 M\nR T1 = 105 · 5 · 10-4 · 29 8,31 · 300 ≈ 0,582 g\nb) Đổi T2 = 467 + 273 = 740 K.\np2 = p1 ·\nV1\nV2 ·\nT2\nT1 = 105 · 500 45 · 740 300 ≈ 2,74 · 106 Pa"
+            "sampleAnswer": "Công thức: p_1 V_1 = m M R T_1; $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}$ .\nLời giải chi tiết:\na) Đổi V_1 = 5 · 10⁻⁴ m³, T_1 = 300 K.\nm =\np_1 V_1 M\nR T_1 = 105 · 5 · 10⁻⁴ · 29 8,31 · 300 ≈ 0,582 g\nb) Đổi T_2 = 467 + 273 = 740 K.\np_2 = p_1 ·\nV_1\nV_2 ·\nT_2\nT_1 = 105 · 500 45 · 740 300 ≈ 2,74 · 10⁶ Pa"
           },
           {
             "id": "vl-all-p3-100",
             "title": "Câu 100 (Tự luận)",
             "points": 0.5,
-            "prompt": "Một học sinh dùng bơm tay để bơm không khí vào một quả bóng cao su có dung tích 3 lít, áp suất ban đầu trong bóng bằng áp suất khí quyển 105 Pa. Mỗi lần bơm, độ dịch chuyển của pít-tông là 42 cm, tiết diện pít-tông là 11 cm2. Coi thể tích bóng và nhiệt độ không đổi.",
+            "prompt": "Một học sinh dùng bơm tay để bơm không khí vào một quả bóng cao su có dung tích 3 lít, áp suất ban đầu trong bóng bằng áp suất khí quyển 10⁵ Pa. Mỗi lần bơm, độ dịch chuyển của pít-tông là 42 cm, tiết diện pít-tông là 11 cm². Coi thể tích bóng và nhiệt độ không đổi.",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: Thể tích khí mỗi lần bơm: ΔV = S · h. Đẳng nhiệt sau n lần bơm: p0 (V0 + n ΔV) = p V0.\nLời giải chi tiết:\nThể tích khí mỗi lần bơm: ΔV = 11 · 42 = 462 cm3 = 0,462 lít.\na) Áp suất khí trong bóng sau 10 lần bơm:\np10 = p0 ·\nV0 + 10 ΔV\nV0\n= 105 · 3 + 10 · 0,462 3 = 2,54 · 105 Pa\nb) Để đạt p = 5 · 105 Pa:\nn =\n(p - p0) V0\np0 ΔV = (5 · 105 - 105) · 3 105 · 0,462 ≈ 25,97 ⇒ ít nhất 26 lần bơm\nTrọn bộ Đề cương Cuối kỳ 1 – Vật lý 12 (2026–2027) · Đóng gói một file duy nhất, không dùng JavaScript, hỗ trợ xem\nđẹp trên điện thoại và xuất PDF A4."
+            "sampleAnswer": "Công thức: Thể tích khí mỗi lần bơm: ΔV = S · h. Đẳng nhiệt sau n lần bơm: p_0 (V_0 + n ΔV) = p V_0.\nLời giải chi tiết:\nThể tích khí mỗi lần bơm: ΔV = 11 · 42 = 462 cm³ = 0,462 lít.\na) Áp suất khí trong bóng sau 10 lần bơm:\np10 = p_0 ·\nV_0 + 10 ΔV\nV_0\n= 105 · 3 + 10 · 0,462 3 = 2,54 · 10⁵ Pa\nb) Để đạt p = 5 · 10⁵ Pa:\nn =\n(p - p_0) V_0\np_0 ΔV = (5 · 105 - 10⁵) · 3 105 · 0,462 ≈ 25,97 ⇒ ít nhất 26 lần bơm\nTrọn bộ Đề cương Cuối kỳ 1 – Vật lý 12 (2026–2027) · Đóng gói một file duy nhất, không dùng JavaScript, hỗ trợ xem\nđẹp trên điện thoại và xuất PDF A4."
           }
         ]
       },
@@ -6961,7 +7018,7 @@
               "nhiệt hóa hơi của chất đó."
             ],
             "correctIndex": 0,
-            "explanation": "Công thức: c = Q m Δt (đơn vị: J/(kg·K)). Theo định nghĩa, nhiệt dung riêng của một chất là nhiệt lượng cần truyền cho 1 kg chất đó để nhiệt độ tăng thêm 1°C (hoặc 1 K)."
+            "explanation": "Công thức: c = $\\frac{Q}{m\\Delta t}$ (đơn vị: J/(kg·K)). Theo định nghĩa, nhiệt dung riêng của một chất là nhiệt lượng cần truyền cho 1 kg chất đó để nhiệt độ tăng thêm 1°C (hoặc 1 K)."
           },
           {
             "id": "vl-d1-p1-3",
@@ -6997,7 +7054,7 @@
               "J/(kg·K)."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: L = Q m ⇒ đơn vị J/kg.. Nhiệt lượng có đơn vị J, khối lượng có đơn vị kg, nên L có đơn vị J/kg."
+            "explanation": "Công thức: L = $\\frac{Q}{m}$ ⇒ đơn vị J/kg. Nhiệt lượng có đơn vị J, khối lượng có đơn vị kg, nên L có đơn vị J/kg."
           },
           {
             "id": "vl-d1-p1-10",
@@ -7021,7 +7078,7 @@
               "Q < 0 và A < 0."
             ],
             "correctIndex": 2,
-            "explanation": "Công thức: Quy ước dấu trong ΔU = A + Q: hệ nhận nhiệt Q > 0; hệ sinh công A < 0.. Khí nhận nhiệt ⇒ Q > 0; khí thực hiện (sinh) công ⇒ A < 0."
+            "explanation": "Công thức: Quy ước dấu trong ΔU = A + Q: hệ nhận nhiệt Q > 0; hệ sinh công A < 0. Khí nhận nhiệt ⇒ Q > 0; khí thực hiện (sinh) công ⇒ A < 0."
           },
           {
             "id": "vl-d1-p1-13",
@@ -7073,15 +7130,15 @@
           },
           {
             "id": "vl-d1-p1-48",
-            "question": "Một lượng khí lí tưởng được nhốt trong một bình kín có mật độ phân tử là μ, động năng trung bình phân tử là Ed. Áp suất chất khí tác dụng lên thành bình theo mô hình động học phân tử là",
+            "question": "Một lượng khí lí tưởng được nhốt trong một bình kín có mật độ phân tử là μ, động năng trung bình phân tử là E_đ. Áp suất chất khí tác dụng lên thành bình theo mô hình động học phân tử là",
             "options": [
-              "p = 1 3 μ Ed.",
-              "p = 3 2 μ Ed.",
-              "p = 2 3 μ Ed.",
-              "p = 1 3 Ed μ ."
+              "p = 1 3 μ E_đ.",
+              "p = 3 2 μ E_đ.",
+              "p = $\\frac{2}{3}\\mu E_đ$.",
+              "p = 1 3 E_đ μ ."
             ],
             "correctIndex": 2,
-            "explanation": "Công thức: p = 1 3 μ m v2 = 2 3 μ Ed."
+            "explanation": "Công thức: p = 1 3 μ mv² = 2 3 μ E_đ."
           },
           {
             "id": "vl-d1-p1-55",
@@ -7093,13 +7150,13 @@
               "Áp suất chất khí tăng, động năng trung bình của các phân tử khí tăng."
             ],
             "correctIndex": 0,
-            "explanation": "Công thức: Ed = 3 2 k T và p T = const (đẳng tích).. Làm lạnh ⇒ T giảm ⇒ Ed giảm và p giảm."
+            "explanation": "Công thức: $E_đ = \\frac{3}{2}kT$ và p T = const (đẳng tích). Làm lạnh ⇒ T giảm ⇒ E_đ giảm và p giảm."
           }
         ],
         "part2": [
           {
             "id": "vl-d1-p2-64",
-            "context": "Người ta đun nóng chảy hoàn toàn 2 kg đồng (Copper) từ nhiệt độ ban đầu 30°C. Biết đồng có nhiệt độ nóng chảy là 1085°C, nhiệt dung riêng là 380 J/(kg·K), nhiệt nóng chảy riêng là 1,8 · 105 J/kg.\n(Công thức: Nung nóng chất rắn: Q1 = m c (tnc - t0) | Nóng chảy hoàn toàn ở nhiệt độ nóng chảy: Q2 = λ m)",
+            "context": "Người ta đun nóng chảy hoàn toàn 2 kg đồng (Copper) từ nhiệt độ ban đầu 30°C. Biết đồng có nhiệt độ nóng chảy là 1085°C, nhiệt dung riêng là 380 J/(kg·K), nhiệt nóng chảy riêng là 1,8 · 10⁵ J/kg.\n(Công thức: Nung nóng chất rắn: Q1 = m c (t_nc - t_0) | Nóng chảy hoàn toàn ở nhiệt độ nóng chảy: Q2 = λ m)",
             "statements": [
               {
                 "key": "a",
@@ -7109,9 +7166,9 @@
               },
               {
                 "key": "b",
-                "text": "Ở nhiệt độ nóng chảy, nhiệt lượng cần cung cấp để 2 kg đồng nóng chảy hoàn toàn là 6,3 · 104 J.",
+                "text": "Ở nhiệt độ nóng chảy, nhiệt lượng cần cung cấp để 2 kg đồng nóng chảy hoàn toàn là 6,3 · 10⁴ J.",
                 "answer": false,
-                "explanation": "Q2 = λ m = 1,8 · 105 · 2 = 3,6 · 105 J."
+                "explanation": "Q2 = λ m = 1,8 · 105 · 2 = 3,6 · 10⁵ J."
               },
               {
                 "key": "c",
@@ -7129,7 +7186,7 @@
           },
           {
             "id": "vl-d1-p2-66",
-            "context": "Một nhóm học sinh tiến hành thí nghiệm đo sự phụ thuộc của áp suất khí p vào nhiệt độ tuyệt đối T của một lượng khí xác định. Bình chứa không khí A có thể tích 3,5 lít... Cho áp suất khí quyển p0 = 760 mmHg, khối lượng mol của không khí là 29 g/mol. Bảng số liệu: LẦN ĐO 1 2 3 4 5 t (°C) 25 32 40 50 62 Δ h (mm) 152 159 184 218 256\n(Công thức: Áp suất khí trong bình (áp kế chữ U thông khí quyển): p = p0 + Δ h | Tỉ số đẳng tích: p T = p0 + Δ h t + 273 | Phương trình Clapeyron: pV = m M R T ⇒ m = p T · V M R (với R = 62,36 mmHg·L/(mol·K)))",
+            "context": "Một nhóm học sinh tiến hành thí nghiệm đo sự phụ thuộc của áp suất khí p vào nhiệt độ tuyệt đối T của một lượng khí xác định. Bình chứa không khí A có thể tích 3,5 lít. Cho áp suất khí quyển p_0 = 760 mmHg, khối lượng mol của không khí là 29 g/mol. Bảng số liệu: LẦN ĐO 1 2 3 4 5 t (°C) 25 32 40 50 62 Δ h (mm) 152 159 184 218 256\n(Công thức: Áp suất khí trong bình (áp kế chữ U thông khí quyển): p = p_0 + Δ h | Tỉ số đẳng tích: p T = p_0 + Δ h t + 273 | Phương trình Clapeyron: pV = m M R T ⇒ m = p T · V M R (với R = 62,36 mmHg·L/(mol·K)))",
             "statements": [
               {
                 "key": "a",
@@ -7141,7 +7198,7 @@
                 "key": "b",
                 "text": "Áp suất khí trong bình tại nhiệt độ 25°C là 152 mmHg.",
                 "answer": false,
-                "explanation": "152 mmHg chỉ là độ chênh lệch Δ h. Áp suất thực trong bình là p = p0 + Δ h = 760 + 152 = 912 mmHg."
+                "explanation": "152 mmHg chỉ là độ chênh lệch Δ h. Áp suất thực trong bình là p = p_0 + Δ h = 760 + 152 = 912 mmHg."
               },
               {
                 "key": "c",
@@ -7163,33 +7220,33 @@
             "id": "vl-d1-p3-78",
             "title": "Câu 78 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Cho biết nước đá có nhiệt nóng chảy riêng là λ = 3,4 · 105 J/kg và nhiệt dung riêng c = 2,09 · 103 J/(kg·K). Nhiệt lượng cần cung cấp để làm nóng chảy cục nước đá khối lượng 50 g và đang có nhiệt độ -20°C có giá trị bằng bao nhiêu kJ? (Làm tròn đến hàng đơn vị)",
+            "prompt": "Cho biết nước đá có nhiệt nóng chảy riêng là λ = 3,4 · 10⁵ J/kg và nhiệt dung riêng c = 2,09 · 10³ J/(kg·K). Nhiệt lượng cần cung cấp để làm nóng chảy cục nước đá khối lượng 50 g và đang có nhiệt độ -20°C có giá trị bằng bao nhiêu kJ? (Làm tròn đến hàng đơn vị)",
             "rubric": "Đáp số: 19 (kJ)",
-            "sampleAnswer": "Công thức: Q = m c (0 - t0) + λ m\nLời giải: Đổi m = 0,05 kg.\nQ = 0,05 · 2,09 · 103 · [0 - (-20)] + 0,05 ·\n3,4 · 105 = 2090 + 17 000 = 19 090 J =\n19,09 kJ\nĐáp số: 19 (kJ)"
+            "sampleAnswer": "Công thức: Q = m c (0 - t_0) + λ m\nLời giải: Đổi m = 0,05 kg.\nQ = 0,05 · 2,09 · 103 · [0 - (-20)] + 0,05 ·\n3,4 · 10⁵ = 2090 + 17 000 = 19 090 J =\n19,09 kJ\nĐáp số: 19 (kJ)"
           },
           {
             "id": "vl-d1-p3-85",
             "title": "Câu 85 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Hydrogen lỏng có khối lượng mol là 2 g/mol và khối lượng riêng là 70,85 kg/m3. Lấy NA = 6,02 · 1023 mol-1. Số phân tử có trong 1 lít hydrogen lỏng là x · 1025. Tính giá trị của x (làm tròn đến hàng phần trăm).",
+            "prompt": "Hydrogen lỏng có khối lượng mol là 2 g/mol và khối lượng riêng là 70,85 kg/m³. Lấy N_A = 6,02 · 10²³ mol⁻¹. Số phân tử có trong 1 lít hydrogen lỏng là x · 1025. Tính giá trị của x (làm tròn đến hàng phần trăm).",
             "rubric": "Đáp số: 2,13",
-            "sampleAnswer": "Công thức: N = n · NA = m M NA = ρ V M NA\nLời giải: Đổi V = 1 lít = 10-3 m3, M = 2 · 10-3\nkg/mol.\nN = 70,85 · 10-3\n2 · 10-3 · 6,02 · 1023 ≈ 2,1326 ·\n1025 ⇒ x ≈ 2,13\nĐáp số: 2,13"
+            "sampleAnswer": "Công thức: N = n · N_A = m M N_A = ρ V M N_A\nLời giải: Đổi V = 1 lít = 10⁻³ m³, M = 2 · 10⁻³\nkg/mol.\nN = 70,85 · 10⁻³\n2 · 10⁻³ · 6,02 · 1023 ≈ 2,1326 ·\n1025 ⇒ x ≈ 2,13\nĐáp số: 2,13"
           },
           {
             "id": "vl-d1-p3-87",
             "title": "Câu 87 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Một bình chứa 8 g khí lí tưởng có áp suất 2 · 105 Pa. Tốc độ căn quân phương của phân tử trong bình là 300 m/s. Thể tích của bình là bao nhiêu lít?",
+            "prompt": "Một bình chứa 8 g khí lí tưởng có áp suất 2 · 10⁵ Pa. Tốc độ căn quân phương của phân tử trong bình là 300 m/s. Thể tích của bình là bao nhiêu lít?",
             "rubric": "Đáp số: 1,2 (lít)",
-            "sampleAnswer": "Công thức: p = 1 3 ρ v2 = 1 3 m V vrms 2 ⇒ V = m vrms 2 3 p\nLời giải: Đổi m = 8 g = 8 · 10-3 kg.\nV = 8 · 10-3 · 3002\n3 · 2 · 105 = 1,2 · 10-3 m3 = 1,2\nlít\nĐáp số: 1,2 (lít)"
+            "sampleAnswer": "Công thức: p = 1 3 ρ v2 = 1 3 m V v_rms² ⇒ V = m v_rms² 3 p\nLời giải: Đổi m = 8 g = 8 · 10⁻³ kg.\nV = 8 · 10⁻³ · 3002\n3 · 2 · 10⁵ = 1,2 · 10⁻³ m³ = 1,2\nlít\nĐáp số: 1,2 (lít)"
           },
           {
             "id": "vl-d1-p3-90",
             "title": "Câu 90 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Bóng thám không vỏ bằng cao su... Coi quả bóng luôn có dạng hình cầu, vỏ bóng rất mỏng, thể tích vật liệu làm vỏ bóng và lượng khí trong bóng không đổi trong quá trình bay lên. Ở mặt đất có nhiệt độ 27°C, áp suất 1,00 atm, thể tích 30 dm3, độ dày vỏ 0,06 mm. Ở độ cao bóng vỡ, độ dày giảm còn 0,004 mm, nhiệt độ -20°C. Áp suất khí trong bóng khi nổ bằng x · 10-3 atm. Giá trị của x bằng bao nhiêu? (Làm tròn đến hàng phần mười)",
+            "prompt": "Bóng thám không vỏ bằng cao su. Coi quả bóng luôn có dạng hình cầu, vỏ bóng rất mỏng, thể tích vật liệu làm vỏ bóng và lượng khí trong bóng không đổi trong quá trình bay lên. Ở mặt đất có nhiệt độ 27°C, áp suất 1,00 atm, thể tích 30 dm³, độ dày vỏ 0,06 mm. Ở độ cao bóng vỡ, độ dày giảm còn 0,004 mm, nhiệt độ -20°C. Áp suất khí trong bóng khi nổ bằng x · 10⁻³ atm. Giá trị của x bằng bao nhiêu? (Làm tròn đến hàng phần mười)",
             "rubric": "Đáp số: 14,5",
-            "sampleAnswer": "Công thức: Thể tích vật liệu vỏ: Vvỏ = 4π R2 d = const ⇒ R ∝ d-1/2 Thể tích khí trong bóng: V = 4 3 π R3 ∝ R3 ∝ d- 3/2 ⇒ V2 V1 = ( d1 d2 )3/2 Phương trình trạng thái: p1 V1 T1 = p2 V2 T2\nLời giải: T1 = 300 K, T2 = -20 + 273 = 253\nK.\nV2\nV1 = ( 0,06 0,004 )3/2 = 151,5 ≈ 58,095\np2 = p1 ·\nT2\nT1\n·\nV1\nV2\n= 1,00 · 253 300 ·\n1\n58,095 ≈ 0,014517 atm = 14,5 · 10-3\natm\nĐáp số: 14,5"
+            "sampleAnswer": "Công thức: Thể tích vật liệu vỏ: Vvỏ = 4π R2 d = const ⇒ R ∝ d-1/2 Thể tích khí trong bóng: V = 4 3 π R3 ∝ R3 ∝ d- 3/2 ⇒ V_2 V_1 = ( d1 d2 )3/2 Phương trình trạng thái: $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}$\nLời giải: T_1 = 300 K, T_2 = -20 + 273 = 253\nK.\nV_2\nV_1 = ( 0,06 0,004 )3/2 = 151,5 ≈ 58,095\np_2 = p_1 ·\nT_2\nT_1\n·\nV_1\nV_2\n= 1,00 · 253 300 ·\n1\n58,095 ≈ 0,014517 atm = 14,5 · 10⁻³\natm\nĐáp số: 14,5"
           },
           {
             "id": "vl-d1-p3-97",
@@ -7197,15 +7254,15 @@
             "points": 0.5,
             "prompt": "Một lốp xe máy được bơm ở nhiệt độ 27°C tới áp suất 2,00 Bar. Khi đi ngoài trời nắng, nhiệt độ của lốp xe bằng 45°C. Coi thể tích và lượng khí không đổi.",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: Đẳng tích: p1 T1 = p2 T2 .\nLời giải chi tiết:\na) T1 = 27 + 273 = 300 K, T2 = 45 + 273 = 318 K.\np2 = p1 ·\nT2\nT1 = 2,00 · 318 300 = 2,12 Bar\nb) Với pmax = 2,40 Bar:\nTmax = T1 ·\npmax\np1 = 300 · 2,40 2,00 = 360 K ⇒ tmax = 360 - 273 = 87°C"
+            "sampleAnswer": "Công thức: Đẳng tích: $\\frac{p_1}{T_1} = \\frac{p_2}{T_2}$ .\nLời giải chi tiết:\na) T_1 = 27 + 273 = 300 K, T_2 = 45 + 273 = 318 K.\np_2 = p_1 ·\nT_2\nT_1 = 2,00 · 318 300 = 2,12 Bar\nb) Với pmax = 2,40 Bar:\nTmax = T_1 ·\npmax\np_1 = 300 · 2,40 2,00 = 360 K ⇒ tmax = 360 - 273 = 87°C"
           },
           {
             "id": "vl-d1-p3-98",
             "title": "Câu 98 (Tự luận)",
             "points": 0.5,
-            "prompt": "Một lượng khí lí tưởng xác định có áp suất p = 4 · 106 Pa. Số phân tử khí có trong thể tích 2 cm3 là 9,68 · 1020 phân tử. Lấy k = 1,38 · 10-23 J/K.",
+            "prompt": "Một lượng khí lí tưởng xác định có áp suất p = 4 · 10⁶ Pa. Số phân tử khí có trong thể tích 2 cm³ là 9,68 · 1020 phân tử. Lấy k = 1,38 · 10⁻²³ J/K.",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: μ = N V ; p = 2 3 μ Ed; Ed = 3 2 k T.\nLời giải chi tiết:\na) Đổi V = 2 cm3 = 2 · 10-6 m3. Mật độ phân tử:\nμ = 9,68 · 1020\n2 · 10-6 = 4,84 · 1026 m-3\nĐộng năng tịnh tiến trung bình của mỗi phân tử:\nEd = 3 p 2 μ = 3 · 4 · 106 2 · 4,84 · 1026 ≈ 1,24 · 10-20 J\nb) Nhiệt độ khối khí theo thang Kelvin:\nT = 2 Ed\n3 k\n= p μ k = 4 · 106 4,84 · 1026 · 1,38 · 10-23 ≈ 598,9 K"
+            "sampleAnswer": "Công thức: μ = $\\frac{N}{V}$ ; p = $\\frac{2}{3}\\mu E_đ$; $E_đ = \\frac{3}{2}kT$.\nLời giải chi tiết:\na) Đổi V = 2 cm³ = 2 · 10⁻⁶ m³. Mật độ phân tử:\nμ = 9,68 · 1020\n2 · 10⁻⁶ = 4,84 · 1026 m⁻³\nĐộng năng tịnh tiến trung bình của mỗi phân tử:\nE_đ = 3 p 2 μ = 3 · 4 · 106 2 · 4,84 · 1026 ≈ 1,24 · 10⁻²⁰ J\nb) Nhiệt độ khối khí theo thang Kelvin:\nT = 2 E_đ\n3 k\n= p μ k = 4 · 106 4,84 · 1026 · 1,38 · 10⁻²³ ≈ 598,9 K"
           }
         ]
       },
@@ -7224,7 +7281,7 @@
               "10 kg."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: λ = Q m (khi m = 1 kg thì λ = Q).. Theo định nghĩa nhiệt nóng chảy riêng tính cho 1 kg chất."
+            "explanation": "Công thức: λ = $\\frac{Q}{m}$ (khi m = 1 kg thì λ = Q). Theo định nghĩa nhiệt nóng chảy riêng tính cho 1 kg chất."
           },
           {
             "id": "vl-d2-p1-9",
@@ -7308,7 +7365,7 @@
               "VT = hằng số."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: Định luật Boyle (đẳng nhiệt): pV = hằng số."
+            "explanation": "Công thức: Định luật Boyle (đẳng nhiệt): $pV = \\text{hằng số}$."
           },
           {
             "id": "vl-d2-p1-36",
@@ -7320,7 +7377,7 @@
               "khối lượng riêng giảm và nội năng không đổi."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: pV = const, ρ = m V , Uklt chỉ phụ thuộc T.. T không đổi ⇒ nội năng không đổi. p tăng ⇒ V giảm ⇒ ρ = m V tăng."
+            "explanation": "Công thức: pV = const, ρ = $\\frac{m}{V}$ , Uklt chỉ phụ thuộc T. T không đổi ⇒ nội năng không đổi. p tăng ⇒ V giảm ⇒ ρ = $\\frac{m}{V}$ tăng."
           },
           {
             "id": "vl-d2-p1-38",
@@ -7350,19 +7407,19 @@
             "id": "vl-d2-p1-50",
             "question": "Gọi p là áp suất chất khí, μ là mật độ phân tử khí, m là khối lượng của phân tử chất khí, v2 là trung bình của bình phương tốc độ. Công thức nào sau đây mô tả đúng mối liên hệ giữa các đại lượng?",
             "options": [
-              "p = 2 3 μ m v2.",
-              "p = 1 3 μ m v2.",
-              "p = 3 2 μ m v2.",
-              "p = 3 μ m v2."
+              "p = 2 3 μ mv².",
+              "p = 1 3 μ mv².",
+              "p = 3 2 μ mv².",
+              "p = 3 μ mv²."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: p = 1 3 μ m v2."
+            "explanation": "Công thức: p = 1 3 μ mv²."
           }
         ],
         "part2": [
           {
             "id": "vl-d2-p2-63",
-            "context": "Đổ 1,5 lít nước ở 20°C vào một ấm nhôm có khối lượng 600 gam và sau đó đun bằng bếp điện. Sau 35 phút thì đã có 30% khối lượng nước đã hóa hơi ở nhiệt độ 100°C. Biết rằng 75% nhiệt lượng mà bếp cung cấp được dùng vào việc đun ấm nước. Nhiệt dung riêng của nước là 4190 J/(kg·K), của nhôm là 880 J/(kg·K), nhiệt hóa hơi của nước ở 100°C là 2,26 · 106 J/kg, khối lượng riêng của nước là 1 kg/lít.\n(Công thức: mn = D · V = 1,5 kg; mAl = 0,6 kg; Δt = 100 - 20 = 80°C | Qcó ích = (mn cn + mAl cAl)Δt + mhóa hơi L | Qtoàn phần = | Qcó ích | H | Công suất bếp: P = | Qtoàn phần | τ)",
+            "context": "Đổ 1,5 lít nước ở 20°C vào một ấm nhôm có khối lượng 600 gam và sau đó đun bằng bếp điện. Sau 35 phút thì đã có 30% khối lượng nước đã hóa hơi ở nhiệt độ 100°C. Biết rằng 75% nhiệt lượng mà bếp cung cấp được dùng vào việc đun ấm nước. Nhiệt dung riêng của nước là 4190 J/(kg·K), của nhôm là 880 J/(kg·K), nhiệt hóa hơi của nước ở 100°C là 2,26 · 10⁶ J/kg, khối lượng riêng của nước là 1 kg/lít.\n(Công thức: m_n = D · V = 1,5 kg; mAl = 0,6 kg; Δt = 100 - 20 = 80°C | $Q_{có\\ ích}$ = (m_n c_n + mAl cAl)Δt + mhóa hơi L | $Q_{toàn\\ phần}$ = | $Q_{có\\ ích}$ | H | Công suất bếp: P = | $Q_{toàn\\ phần}$ | τ)",
             "statements": [
               {
                 "key": "a",
@@ -7374,43 +7431,43 @@
                 "key": "b",
                 "text": "Nhiệt lượng cung cấp cho nước và ấm nhôm xấp xỉ 1,56 kJ.",
                 "answer": false,
-                "explanation": "Qcó ích = (1,5 · 4190 + 0,6 · 880) · 80 + (0,3 · 1,5) · 2,26 · 106 = 502 800 + 42 240 + 1 017 000 = 1 562 040 J ≈ 1562 kJ (không phải 1,56 kJ)."
+                "explanation": "$Q_{có\\ ích}$ = (1,5 · 4190 + 0,6 · 880) · 80 + (0,3 · 1,5) · 2,26 · 10⁶ = 502 800 + 42 240 + 1 017 000 = 1 562 040 J ≈ 1562 kJ (không phải 1,56 kJ)."
               },
               {
                 "key": "c",
                 "text": "Điện năng cung cấp cho ấm xấp xỉ bằng 2,083 kJ.",
                 "answer": false,
-                "explanation": "Qtoàn phần = 1 562 040 0,75 = 2 082 720 J ≈ 2082,7 kJ (đề sai đơn vị 1000 lần)."
+                "explanation": "$Q_{toàn\\ phần}$ = $\\frac{1\\,562\\,040}{0{,}75}$ = 2 082 720 J ≈ 2082,7 kJ (đề sai đơn vị 1000 lần)."
               },
               {
                 "key": "d",
                 "text": "Công suất bếp điện là 991,77 W.",
                 "answer": true,
-                "explanation": "P = 2 082 720 35 · 60 = 2 082 720 2100 ≈ 991,77 W."
+                "explanation": "P = $\\frac{2\\,082\\,720}{35 \\cdot 60}$ = $\\frac{2\\,082\\,720}{2100}$ ≈ 991,77 W."
               }
             ]
           },
           {
             "id": "vl-d2-p2-69",
-            "context": "Một khối khí lí tưởng ở trạng thái (1) có V1 = 3 lít, p1 = 105 N/m2, T1 = 300 K biến đổi đẳng tích đến trạng thái (2) có T2 = 450 K. Sau đó biến đổi đẳng áp đến trạng thái (3) có T3 = 750 K và cuối cùng giãn đẳng nhiệt đến trạng thái (4) có V4 = 7,5 lít.\n(Công thức: (1) → (2) đẳng tích: | p1 | T1 = | p2 | T2 | (2) → (3) đẳng áp: | V2 | T2 = | V3 | T3 | (3) → (4) đẳng nhiệt: p3 V3 = p4 V4)",
+            "context": "Một khối khí lí tưởng ở trạng thái (1) có V_1 = 3 lít, p_1 = 10⁵ N/m², T_1 = 300 K biến đổi đẳng tích đến trạng thái (2) có T_2 = 450 K. Sau đó biến đổi đẳng áp đến trạng thái (3) có T_3 = 750 K và cuối cùng giãn đẳng nhiệt đến trạng thái (4) có V_4 = 7,5 lít.\n(Công thức: (1) → (2) đẳng tích: | p_1 | T_1 = | p_2 | T_2 | (2) → (3) đẳng áp: | V_2 | T_2 = | V_3 | T_3 | (3) → (4) đẳng nhiệt: p_3 V_3 = p_4 V_4)",
             "statements": [
               {
                 "key": "a",
-                "text": "Áp suất của khối khí ở trạng thái (2) bằng 1,5 · 105 N/m2.",
+                "text": "Áp suất của khối khí ở trạng thái (2) bằng 1,5 · 10⁵ N/m².",
                 "answer": true,
-                "explanation": "p2 = p1 · T2 T1 = 105 · 450 300 = 1,5 · 105 N/m2."
+                "explanation": "p_2 = p_1 · T_2 T_1 = 105 · 450 300 = 1,5 · 10⁵ N/m²."
               },
               {
                 "key": "b",
                 "text": "Thể tích của khối khí ở trạng thái (3) bằng 4 (l).",
                 "answer": false,
-                "explanation": "V3 = V2 · T3 T2 = 3 · 750 450 = 5 lít."
+                "explanation": "V_3 = V_2 · T_3 T_2 = 3 · 750 450 = 5 lít."
               },
               {
                 "key": "c",
-                "text": "Áp suất của khối khí ở trạng thái (4) bằng 2 · 105 N/m2.",
+                "text": "Áp suất của khối khí ở trạng thái (4) bằng 2 · 10⁵ N/m².",
                 "answer": false,
-                "explanation": "p4 = p3 V3 V4 = 1,5 · 105 · 5 7,5 = 105 N/m2."
+                "explanation": "p_4 = p_3 V_3 V_4 = 1,5 · 105 · 5 7,5 = 10⁵ N/m²."
               },
               {
                 "key": "d",
@@ -7426,9 +7483,9 @@
             "id": "vl-d2-p3-76",
             "title": "Câu 76 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Một bếp củi có hiệu suất 30% khi đun nước. Biết nước có nhiệt dung riêng 4200 J/(kg·K) và năng suất tỏa nhiệt của củi khô là 107 J/kg. Từ 1 kg củi khô có thể đun sôi được bao nhiêu kg nước ở nhiệt độ 30°C từ bếp củi này? (Làm tròn một chữ số thập phân)",
+            "prompt": "Một bếp củi có hiệu suất 30% khi đun nước. Biết nước có nhiệt dung riêng 4200 J/(kg·K) và năng suất tỏa nhiệt của củi khô là 10⁷ J/kg. Từ 1 kg củi khô có thể đun sôi được bao nhiêu kg nước ở nhiệt độ 30°C từ bếp củi này? (Làm tròn một chữ số thập phân)",
             "rubric": "Đáp số: 10,2 (kg)",
-            "sampleAnswer": "Công thức: Qthu = H · Qtỏa ⇔ mn c (tsôi - t0) = H · q mcủi\nLời giải: mn = 0,3 · 107 · 1 4200 · (100 - 30) = 3 000 000 294 000 ≈\n10,20 kg\nĐáp số: 10,2 (kg)"
+            "sampleAnswer": "Công thức: Q_thu = H · Q_tỏa ⇔ m_n c (t_sôi - t_0) = H · q mcủi\nLời giải: m_n = 0,3 · 107 · 1 4200 · (100 - 30) = 3 000 000 294 000 ≈\n10,20 kg\nĐáp số: 10,2 (kg)"
           },
           {
             "id": "vl-d2-p3-82",
@@ -7436,7 +7493,7 @@
             "points": 0.25,
             "prompt": "Một lốp nhất định có thể tích 30 lít bên trong có không khí ở áp suất 2 atm. Dùng bơm không khí để bơm lốp sao cho áp suất bên trong lốp phải đạt 2,5 atm. Bỏ qua sự thay đổi nhiệt độ. Thể tích không khí ở áp suất 1 atm cần bơm là bao nhiêu lít? (Làm tròn đến hàng đơn vị)",
             "rubric": "Đáp số: 15 (lít)",
-            "sampleAnswer": "Công thức: Đẳng nhiệt (định luật Boyle) cho lượng khí lúc đầu + khí bơm vào: p1 V + p0 Vbơm = p2 V\nLời giải: Vbơm =\n(p2 - p1) V\np0 = (2,5 - 2) · 30 1 = 15\nlít\nĐáp số: 15 (lít)"
+            "sampleAnswer": "Công thức: Đẳng nhiệt (định luật Boyle) cho lượng khí lúc đầu + khí bơm vào: p_1 V + p_0 Vbơm = p_2 V\nLời giải: Vbơm =\n(p_2 - p_1) V\np_0 = (2,5 - 2) · 30 1 = 15\nlít\nĐáp số: 15 (lít)"
           },
           {
             "id": "vl-d2-p3-83",
@@ -7444,7 +7501,7 @@
             "points": 0.25,
             "prompt": "Một bình có dung tích 5 lít chứa 12,8 g một chất khí lí tưởng, khi nhiệt độ khí trong bình là 27°C thì gây ra áp suất 200 kPa. Khối lượng mol của khí này là bao nhiêu g/mol? (Làm tròn đến hàng đơn vị)",
             "rubric": "Đáp số: 32 (g/mol)",
-            "sampleAnswer": "Công thức: p V = m M R T ⇒ M = m R T p V\nLời giải: Đổi V = 5 · 10-3 m3, T = 300 K, p =\n2 · 105 Pa.\nM = 12,8 · 8,31 · 300 2 · 105 · 5 · 10-3 ≈ 31,91 g/mol ≈\n32 g/mol\nĐáp số: 32 (g/mol)"
+            "sampleAnswer": "Công thức: p V = m M R T ⇒ M = m R T p V\nLời giải: Đổi V = 5 · 10⁻³ m³, T = 300 K, p =\n2 · 10⁵ Pa.\nM = 12,8 · 8,31 · 300 2 · 105 · 5 · 10⁻³ ≈ 31,91 g/mol ≈\n32 g/mol\nĐáp số: 32 (g/mol)"
           },
           {
             "id": "vl-d2-p3-86",
@@ -7452,7 +7509,7 @@
             "points": 0.25,
             "prompt": "Một khí lí tưởng ở 27°C gồm helium và argon. Biết khối lượng mol của helium và của argon lần lượt là 4 g/mol và 40 g/mol. Tỉ số giữa tốc độ căn quân phương của helium và của argon là bao nhiêu? (Làm tròn đến hàng phần trăm)",
             "rubric": "Đáp số: 3,16",
-            "sampleAnswer": "Công thức: vrms = √ 3 R T M ⇒ vHe vAr = √ MAr MHe\nLời giải: vHe\nvAr\n= √ 40 4 = √10 ≈ 3,16\nĐáp số: 3,16"
+            "sampleAnswer": "Công thức: v_rms = √ 3 R T M ⇒ vHe vAr = √ MAr MHe\nLời giải: vHe\nvAr\n= √ 40 4 = √10 ≈ 3,16\nĐáp số: 3,16"
           },
           {
             "id": "vl-d2-p3-93",
@@ -7460,15 +7517,15 @@
             "points": 0.5,
             "prompt": "Người ta dùng một lò hồ quang điện để nấu chảy một khối kim loại nặng 29 kg. Biết mỗi phút lò cung cấp 400 kJ. Theo đồ thị: Đoạn AB: τ = 0 → 50 phút, nhiệt độ tăng từ 30°C → 1530°C (nóng lên ở thể rắn). Đoạn BC: τ = 50 → 70 phút (trong 20 phút), nhiệt độ không đổi ở 1530°C (nóng chảy).",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: QAB = m c Δt; QBC = λ m.\nLời giải chi tiết:\na) Nhiệt lượng trong giai đoạn AB: QAB = 50 · 400 = 20 000 kJ = 2 · 107 J.\nc = QAB\nm Δt\n= 2 · 107\n29 · (1530 - 30)\n≈ 459,77 J/(kg·K)\nb) Nhiệt lượng trong giai đoạn BC: QBC = (70 - 50) · 400 = 8000 kJ = 8 · 106 J.\nλ = QBC\nm\n= 8 · 106\n29\n≈ 2,76 · 105 J/kg"
+            "sampleAnswer": "Công thức: QAB = m c Δt; QBC = λ m.\nLời giải chi tiết:\na) Nhiệt lượng trong giai đoạn AB: QAB = 50 · 400 = 20 000 kJ = 2 · 10⁷ J.\nc = QAB\nm Δt\n= 2 · 10⁷\n29 · (1530 - 30)\n≈ 459,77 J/(kg·K)\nb) Nhiệt lượng trong giai đoạn BC: QBC = (70 - 50) · 400 = 8000 kJ = 8 · 10⁶ J.\nλ = QBC\nm\n= 8 · 10⁶\n29\n≈ 2,76 · 10⁵ J/kg"
           },
           {
             "id": "vl-d2-p3-99",
             "title": "Câu 99 (Tự luận)",
             "points": 0.5,
-            "prompt": "Khi bắt đầu chu kỳ nén của một động cơ đốt trong, xi-lanh chứa không khí có V1 = 500 cm3, p1 = 105 Pa, t1 = 27°C. Kết thúc chu kỳ nén: V2 = 45 cm3, t2 = 467°C. Biết M = 29 g/mol, R = 8,31 J/(mol·K).",
+            "prompt": "Khi bắt đầu chu kỳ nén của một động cơ đốt trong, xi-lanh chứa không khí có V_1 = 500 cm³, p_1 = 10⁵ Pa, t_1 = 27°C. Kết thúc chu kỳ nén: V_2 = 45 cm³, t_2 = 467°C. Biết M = 29 g/mol, R = 8,31 J/(mol·K).",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: p1 V1 = m M R T1; p1 V1 T1 = p2 V2 T2 .\nLời giải chi tiết:\na) Đổi V1 = 5 · 10-4 m3, T1 = 300 K.\nm =\np1 V1 M\nR T1 = 105 · 5 · 10-4 · 29 8,31 · 300 ≈ 0,582 g\nb) Đổi T2 = 467 + 273 = 740 K.\np2 = p1 ·\nV1\nV2 ·\nT2\nT1 = 105 · 500 45 · 740 300 ≈ 2,74 · 106 Pa"
+            "sampleAnswer": "Công thức: p_1 V_1 = m M R T_1; $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}$ .\nLời giải chi tiết:\na) Đổi V_1 = 5 · 10⁻⁴ m³, T_1 = 300 K.\nm =\np_1 V_1 M\nR T_1 = 105 · 5 · 10⁻⁴ · 29 8,31 · 300 ≈ 0,582 g\nb) Đổi T_2 = 467 + 273 = 740 K.\np_2 = p_1 ·\nV_1\nV_2 ·\nT_2\nT_1 = 105 · 500 45 · 740 300 ≈ 2,74 · 10⁶ Pa"
           }
         ]
       },
@@ -7487,19 +7544,19 @@
               "nhiệt độ của khối nhôm cao nhất."
             ],
             "correctIndex": 2,
-            "explanation": "Công thức: Q = m c Δt ⇒ Δt = Q m c. Cùng Q và m nên độ tăng nhiệt độ Δt tỉ lệ nghịch với nhiệt dung riêng c. Vì cnhôm > csắt > cđồng nên Δtđồng lớn nhất, suy ra nhiệt độ khối đồng cao nhất."
+            "explanation": "Công thức: Q = m c Δt ⇒ Δt = $\\frac{Q}{mc}$. Cùng Q và m nên độ tăng nhiệt độ Δt tỉ lệ nghịch với nhiệt dung riêng c. Vì c_nhôm > c_sắt > c_đồng nên Δt_đồng lớn nhất, suy ra nhiệt độ khối đồng cao nhất."
           },
           {
             "id": "vl-d3-p1-4",
-            "question": "Nhiệt nóng chảy riêng của đồng là 1,8 · 105 J/kg có ý nghĩa gì?",
+            "question": "Nhiệt nóng chảy riêng của đồng là 1,8 · 10⁵ J/kg có ý nghĩa gì?",
             "options": [
-              "Mỗi kilôgam đồng tỏa ra nhiệt lượng 1,8 · 105 J khi hóa lỏng hoàn toàn.",
-              "Khối đồng cần thu nhiệt lượng 1,8 · 105 J để hóa lỏng.",
-              "Khối đồng sẽ tỏa ra nhiệt lượng 1,8 · 105 J khi nóng chảy hoàn toàn.",
-              "Mỗi kilôgam đồng cần thu nhiệt lượng 1,8 · 105 J để hóa lỏng hoàn toàn ở nhiệt độ nóng chảy."
+              "Mỗi kilôgam đồng tỏa ra nhiệt lượng 1,8 · 10⁵ J khi hóa lỏng hoàn toàn.",
+              "Khối đồng cần thu nhiệt lượng 1,8 · 10⁵ J để hóa lỏng.",
+              "Khối đồng sẽ tỏa ra nhiệt lượng 1,8 · 10⁵ J khi nóng chảy hoàn toàn.",
+              "Mỗi kilôgam đồng cần thu nhiệt lượng 1,8 · 10⁵ J để hóa lỏng hoàn toàn ở nhiệt độ nóng chảy."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: λ = Q m ⇒ Q = λ m. Nhiệt nóng chảy riêng là nhiệt lượng cần cung cấp cho 1 kg chất đó chuyển hoàn toàn từ thể rắn sang thể lỏng ở nhiệt độ nóng chảy."
+            "explanation": "Công thức: λ = $\\frac{Q}{m}$ ⇒ Q = λ m. Nhiệt nóng chảy riêng là nhiệt lượng cần cung cấp cho 1 kg chất đó chuyển hoàn toàn từ thể rắn sang thể lỏng ở nhiệt độ nóng chảy."
           },
           {
             "id": "vl-d3-p1-14",
@@ -7511,7 +7568,7 @@
               "luôn không đổi."
             ],
             "correctIndex": 0,
-            "explanation": "Công thức: ΔU = Q (khi V = const ⇒ A = 0).. Tăng nhiệt độ làm động năng trung bình các phân tử tăng, thế năng tương tác không đổi (do V không đổi) nên nội năng tăng."
+            "explanation": "Công thức: ΔU = Q (khi V = const ⇒ A = 0). Tăng nhiệt độ làm động năng trung bình các phân tử tăng, thế năng tương tác không đổi (do V không đổi) nên nội năng tăng."
           },
           {
             "id": "vl-d3-p1-18",
@@ -7591,7 +7648,7 @@
             "options": [
               "Hình 3 (p theo V là đường thẳng đứng vuông góc trục V).",
               "Hình 4 (V theo T(K) đi qua gốc tọa độ).",
-              "Hình 1 (V theo t(°C) cắt trục tung tại V0).",
+              "Hình 1 (V theo t(°C) cắt trục tung tại V_0).",
               "Hình 2 (p theo V là đường nằm ngang)."
             ],
             "correctIndex": 0,
@@ -7619,13 +7676,13 @@
               "tăng tỉ lệ thuận với áp suất."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: p = μ k T ⇒ μ = p k T .. Khi T = const, mật độ phân tử μ tỉ lệ thuận với áp suất p. Nén khí làm p tăng nên μ tăng tỉ lệ thuận với p. PHẦN 05 Trắc nghiệm Đúng / Sai (Câu 61 – 70) Lưu ý: Câu 63 (ý b, c) đề gốc in nhầm đơn vị kJ nhỏ đi 1000 lần; Câu 66 (ý d) tính ra ~4,93 g ≈ 5 g thay vì 4 g — đều đã chú thích rõ."
+            "explanation": "Công thức: p = μ k T ⇒ μ = p k T . Khi T = const, mật độ phân tử μ tỉ lệ thuận với áp suất p. Nén khí làm p tăng nên μ tăng tỉ lệ thuận với p. PHẦN 05 Trắc nghiệm Đúng / Sai (Câu 61 – 70) Lưu ý: Câu 63 (ý b, c) đề gốc in nhầm đơn vị kJ nhỏ đi 1000 lần; Câu 66 (ý d) tính ra ~4,93 g ≈ 5 g thay vì 4 g — đều đã chú thích rõ."
           }
         ],
         "part2": [
           {
             "id": "vl-d3-p2-65",
-            "context": "Sinh viên ngày xưa thường dùng thiết bị gọi là “sục điện” để đun nước... Một sinh viên dùng chiếc sục điện có ghi 2500 W - 220 V để đun 11 lít nước ở 15°C chứa trong một xô nhựa. Ổ điện cắm sục có hiệu điện thế là 220 V. Nước thu được 92,4% nhiệt do dây xoắn kép tỏa ra. Biết khối lượng riêng của nước là 1000 kg/m3, nhiệt dung riêng của nước là 4200 J/(kg·K). Nhiệt độ sôi của nước là 100°C.\n(Công thức: m = D · V = 11 kg | Qthu = m c (tsôi - t0) và H · P · τ = Qthu | Phương trình cân bằng nhiệt khi pha nước: Qtỏa = Qthu ⇔ m1 c (t1 - t) = m2 c (t - t2))",
+            "context": "Sinh viên ngày xưa thường dùng thiết bị gọi là “sục điện” để đun nước. Một sinh viên dùng chiếc sục điện có ghi 2500 W - 220 V để đun 11 lít nước ở 15°C chứa trong một xô nhựa. Ổ điện cắm sục có hiệu điện thế là 220 V. Nước thu được 92,4% nhiệt do dây xoắn kép tỏa ra. Biết khối lượng riêng của nước là 1000 kg/m³, nhiệt dung riêng của nước là 4200 J/(kg·K). Nhiệt độ sôi của nước là 100°C.\n(Công thức: m = D · V = 11 kg | Q_thu = m c (t_sôi - t_0) và H · P · τ = Q_thu | Phương trình cân bằng nhiệt khi pha nước: Q_tỏa = Q_thu ⇔ m_1 c (t_1 - t) = m² c (t - t_2))",
             "statements": [
               {
                 "key": "a",
@@ -7637,13 +7694,13 @@
                 "key": "b",
                 "text": "Để đun sôi nước trong xô, sinh viên đó cần đun trong 22,5 phút.",
                 "answer": false,
-                "explanation": "Qthu = 11 · 4200 · (100 - 15) = 3 927 000 J. Thời gian: τ = 3 927 000 0,924 · 2500 = 1700 s ≈ 28,33 phút."
+                "explanation": "Q_thu = 11 · 4200 · (100 - 15) = 3 927 000 J. Thời gian: τ = 3 927 000 0,924 · 2500 = 1700 s ≈ 28,33 phút."
               },
               {
                 "key": "c",
                 "text": "Muốn có nước tắm ở 40°C, sinh viên đó cần pha thêm 26,4 lít nước ở 15°C vào 11 lít nước sôi.",
                 "answer": true,
-                "explanation": "m2 · (40 - 15) = 11 · (100 - 40) ⇒ m2 = 660 25 = 26,4 kg ⇒ 26,4 lít."
+                "explanation": "m² · (40 - 15) = 11 · (100 - 40) ⇒ m² = 660 25 = 26,4 kg ⇒ 26,4 lít."
               },
               {
                 "key": "d",
@@ -7655,19 +7712,19 @@
           },
           {
             "id": "vl-d3-p2-70",
-            "context": "Một lượng khí chứa trong một bình thép kín được nung nóng. Bỏ qua sự thay đổi thể tích của bình chứa.\n(Công thức: Khối lượng riêng: ρ = m V = N · m0 V | Mật độ phân tử: μ = N V | Động năng/tốc độ phân tử: Ed = 3 2 k T)",
+            "context": "Một lượng khí chứa trong một bình thép kín được nung nóng. Bỏ qua sự thay đổi thể tích của bình chứa.\n(Công thức: Khối lượng riêng: ρ = $\\frac{m}{V}$ = N · m_0 V | Mật độ phân tử: μ = $\\frac{N}{V}$ | Động năng/tốc độ phân tử: $E_đ = \\frac{3}{2}kT$)",
             "statements": [
               {
                 "key": "a",
                 "text": "Khối lượng riêng của chất khí trong bình tăng lên.",
                 "answer": false,
-                "explanation": "Bình kín (m = const) và V = const ⇒ ρ = m V không đổi."
+                "explanation": "Bình kín (m = const) và V = const ⇒ ρ = $\\frac{m}{V}$ không đổi."
               },
               {
                 "key": "b",
                 "text": "Mật độ phân tử trong bình tăng lên.",
                 "answer": false,
-                "explanation": "N và V đều không đổi nên μ = N V không đổi."
+                "explanation": "N và V đều không đổi nên μ = $\\frac{N}{V}$ không đổi."
               },
               {
                 "key": "c",
@@ -7677,9 +7734,9 @@
               },
               {
                 "key": "d",
-                "text": "Nếu mỗi phân tử khí có khối lượng 3,3 · 10-25 kg; bình có thể tích 20 cm3 và số phân tử khí trong bình là 1030 thì khối lượng riêng của chất khí là 16,5 · 103 kg/cm3.",
+                "text": "Nếu mỗi phân tử khí có khối lượng 3,3 · 10⁻²⁵ kg; bình có thể tích 20 cm³ và số phân tử khí trong bình là 1030 thì khối lượng riêng của chất khí là 16,5 · 103 kg/cm³.",
                 "answer": true,
-                "explanation": "ρ = N · m0 V = 1030 · 3,3 · 10-25 20 cm3 = 16 500 kg/cm3 = 16,5 · 103 kg/cm3."
+                "explanation": "ρ = N · m_0 V = 1030 · 3,3 · 10⁻²⁵ 20 cm³ = 16 500 kg/cm³ = 16,5 · 103 kg/cm³."
               }
             ]
           }
@@ -7689,7 +7746,7 @@
             "id": "vl-d3-p3-73",
             "title": "Câu 73 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Phanh xe tải chuyển đổi thế năng hấp dẫn thành nội năng của vật liệu phanh... Lấy g = 9,8 m/s2. Độ tăng nội năng của vật liệu phanh bằng bao nhiêu kJ nếu vật liệu phanh giữ lại 10% năng lượng từ một chiếc xe tải nặng 10 tấn khi xuống dốc cao 75,0 m với tốc độ không đổi? (Làm tròn đến chữ số hàng đơn vị)",
+            "prompt": "Phanh xe tải chuyển đổi thế năng hấp dẫn thành nội năng của vật liệu phanh. Lấy g = 9,8 m/s². Độ tăng nội năng của vật liệu phanh bằng bao nhiêu kJ nếu vật liệu phanh giữ lại 10% năng lượng từ một chiếc xe tải nặng 10 tấn khi xuống dốc cao 75,0 m với tốc độ không đổi? (Làm tròn đến chữ số hàng đơn vị)",
             "rubric": "Đáp số: 735 (kJ)",
             "sampleAnswer": "Công thức: ΔU = H · m g h\nLời giải: Đổi m = 10 tấn = 10 000 kg.\nΔU = 0,1 · 10 000 · 9,8 · 75,0 = 735 000\nJ = 735 kJ\nĐáp số: 735 (kJ)"
           },
@@ -7697,9 +7754,9 @@
             "id": "vl-d3-p3-84",
             "title": "Câu 84 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Một khối khí nhất định có thể tích 100 cm3 ở 27°C. Nếu áp suất của khí không đổi và thể tích của nó tăng lên tới 120 cm3 thì nhiệt độ của khí là bao nhiêu °C? (Làm tròn đến hàng đơn vị)",
+            "prompt": "Một khối khí nhất định có thể tích 100 cm³ ở 27°C. Nếu áp suất của khí không đổi và thể tích của nó tăng lên tới 120 cm³ thì nhiệt độ của khí là bao nhiêu °C? (Làm tròn đến hàng đơn vị)",
             "rubric": "Đáp số: 87 (°C)",
-            "sampleAnswer": "Công thức: Đẳng áp: V1 T1 = V2 T2\nLời giải: T1 = 27 + 273 = 300 K.\nT2 = T1 ·\nV2\nV1 = 300 · 120 100 = 360 K ⇒ t2\n= 360 - 273 = 87°C\nĐáp số: 87 (°C)"
+            "sampleAnswer": "Công thức: Đẳng áp: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$\nLời giải: T_1 = 27 + 273 = 300 K.\nT_2 = T_1 ·\nV_2\nV_1 = 300 · 120 100 = 360 K ⇒ t_2\n= 360 - 273 = 87°C\nĐáp số: 87 (°C)"
           },
           {
             "id": "vl-d3-p3-88",
@@ -7707,7 +7764,7 @@
             "points": 0.25,
             "prompt": "Khi nhiệt độ trong phòng (thông khí với bên ngoài) tăng thêm 3°C thì 1% khối lượng không khí trong phòng sẽ thoát ra ngoài. Nhiệt độ ban đầu trong phòng là bao nhiêu °C? (Làm tròn đến hàng đơn vị)",
             "rubric": "Đáp số: 24 (°C)",
-            "sampleAnswer": "Công thức: p V = m M R T. Vì phòng thông khí với bên ngoài nên p, V, M, R không đổi ⇒ m T = const.\nLời giải: Khối lượng khí còn lại: m2 = 0,99 m1.\nNhiệt độ lúc sau: T2 = T1 + 3.\nm1 T1 = 0,99 m1 (T1 + 3) ⇒ 0,01 T1 =\n2,97 ⇒ T1 = 297 K\nt1 = 297 - 273 = 24°C\nĐáp số: 24 (°C)"
+            "sampleAnswer": "Công thức: p V = m M R T. Vì phòng thông khí với bên ngoài nên p, V, M, R không đổi ⇒ m T = const.\nLời giải: Khối lượng khí còn lại: m² = 0,99 m_1.\nNhiệt độ lúc sau: T_2 = T_1 + 3.\nm_1 T_1 = 0,99 m_1 (T_1 + 3) ⇒ 0,01 T_1 =\n2,97 ⇒ T_1 = 297 K\nt_1 = 297 - 273 = 24°C\nĐáp số: 24 (°C)"
           },
           {
             "id": "vl-d3-p3-89",
@@ -7715,23 +7772,23 @@
             "points": 0.25,
             "prompt": "Một lốp xe có thể tích 8 lít chứa không khí ở áp suất 1 atm. Dùng một bộ bơm hơi có thể tích 1 lít để bơm hơi cho lốp xe. Coi thể tích lốp và nhiệt độ không đổi. Áp suất khí quyển là 1 atm. Để áp suất không khí trong lốp đạt 2,5 atm thì phải bơm bao nhiêu lần?",
             "rubric": "Đáp số: 12 (lần)",
-            "sampleAnswer": "Công thức: Đẳng nhiệt: p0 (V0 + n ΔV) = p V0 ⇒ n = (p - p0) V0 p0 ΔV\nLời giải: n = (2,5 - 1) · 8 1 · 1 = 12 lần\nĐáp số: 12 (lần)"
+            "sampleAnswer": "Công thức: Đẳng nhiệt: p_0 (V_0 + n ΔV) = p V_0 ⇒ n = (p - p_0) V_0 p_0 ΔV\nLời giải: n = (2,5 - 1) · 8 1 · 1 = 12 lần\nĐáp số: 12 (lần)"
           },
           {
             "id": "vl-d3-p3-91",
             "title": "Câu 91 (Tự luận)",
             "points": 0.5,
-            "prompt": "Một ấm điện khi hoạt động bình thường có điện trở R = 100 Ω và cường độ dòng điện qua ấm là I = 3 A. Dùng ấm để đun sôi 3 lít nước ở nhiệt độ ban đầu là 20°C thì thời gian đun nước là 25 phút. Biết c = 4200 J/(kg·K), D = 1000 kg/m3, nhiệt độ sôi 100°C.",
+            "prompt": "Một ấm điện khi hoạt động bình thường có điện trở R = 100 Ω và cường độ dòng điện qua ấm là I = 3 A. Dùng ấm để đun sôi 3 lít nước ở nhiệt độ ban đầu là 20°C thì thời gian đun nước là 25 phút. Biết c = 4200 J/(kg·K), D = 1000 kg/m³, nhiệt độ sôi 100°C.",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: P = I2 R; Qtỏa = P τ; Qthu = m c (t2 - t1); H = Qthu Qtỏa · 100%.\nLời giải chi tiết:\na) Công suất của ấm điện:\nP = I2 R = 32 · 100 = 900 W\nĐổi τ = 25 phút = 1500 s. Nhiệt lượng ấm tỏa ra:\nQtỏa = P · τ = 900 · 1500 = 1 350 000 J = 1,35 MJ\nb) Khối lượng nước: m = 3 kg. Nhiệt lượng nước thu vào để sôi:\nQthu = m c Δt = 3 · 4200 · (100 - 20) = 1 008 000 J\nHiệu suất của ấm điện:\nH = 1 008 000 1 350 000 · 100% ≈ 74,67%"
+            "sampleAnswer": "Công thức: P = I²R; Q_tỏa = P τ; Q_thu = m c (t_2 - t_1); H = $\\frac{Q_{thu}}{Q_{tỏa}} \\cdot 100\\%$.\nLời giải chi tiết:\na) Công suất của ấm điện:\nP = I²R = 3² · 100 = 900 W\nĐổi τ = 25 phút = 1500 s. Nhiệt lượng ấm tỏa ra:\nQ_tỏa = P · τ = 900 · 1500 = 1 350 000 J = 1,35 MJ\nb) Khối lượng nước: m = 3 kg. Nhiệt lượng nước thu vào để sôi:\nQ_thu = m c Δt = 3 · 4200 · (100 - 20) = 1 008 000 J\nHiệu suất của ấm điện:\nH = $\\frac{1\\,008\\,000}{1\\,350\\,000} \\cdot 100\\%$ ≈ 74,67%"
           },
           {
             "id": "vl-d3-p3-94",
             "title": "Câu 94 (Tự luận)",
             "points": 0.5,
-            "prompt": "Cho đồ thị biểu diễn sự thay đổi nhiệt độ của một khối chất lỏng theo nhiệt lượng cung cấp, biết c = 2500 J/(kg·K). Theo đồ thị: Đoạn AB: T tăng từ 20°C → 80°C khi Q từ 0 → 1,8 · 105 J. Đoạn BC: T = 80°C không đổi (hóa hơi) khi Q từ 1,8 · 105 J → 12,6 · 105 J.",
+            "prompt": "Cho đồ thị biểu diễn sự thay đổi nhiệt độ của một khối chất lỏng theo nhiệt lượng cung cấp, biết c = 2500 J/(kg·K). Theo đồ thị: Đoạn AB: T tăng từ 20°C → 80°C khi Q từ 0 → 1,8 · 10⁵ J. Đoạn BC: T = 80°C không đổi (hóa hơi) khi Q từ 1,8 · 10⁵ J → 12,6 · 10⁵ J.",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: QAB = m c ΔT; QBC = L m.\nLời giải chi tiết:\na) Khối lượng chất lỏng:\nm = QAB\nc ΔT = 1,8 · 105 2500 · (80 - 20) = 1,8 · 105 1,5 · 105 = 1,2 kg\nb) Nhiệt hóa hơi riêng của chất lỏng:\nL = QBC\nm\n= (12,6 - 1,8) · 105\n1,2\n= 10,8 · 105\n1,2\n= 9 · 105 J/kg"
+            "sampleAnswer": "Công thức: QAB = m c ΔT; QBC = L m.\nLời giải chi tiết:\na) Khối lượng chất lỏng:\nm = QAB\nc ΔT = 1,8 · 105 2500 · (80 - 20) = 1,8 · 105 1,5 · 10⁵ = 1,2 kg\nb) Nhiệt hóa hơi riêng của chất lỏng:\nL = QBC\nm\n= (12,6 - 1,8) · 10⁵\n1,2\n= 10,8 · 10⁵\n1,2\n= 9 · 10⁵ J/kg"
           }
         ]
       },
@@ -7762,7 +7819,7 @@
               "chuyển động nhanh hơn."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: Ed = 3 2 k T. Nhiệt độ tăng ⇒ động năng trung bình và tốc độ chuyển động nhiệt của các phân tử tăng."
+            "explanation": "Công thức: $E_đ = \\frac{3}{2}kT$. Nhiệt độ tăng ⇒ động năng trung bình và tốc độ chuyển động nhiệt của các phân tử tăng."
           },
           {
             "id": "vl-d4-p1-25",
@@ -7802,15 +7859,15 @@
           },
           {
             "id": "vl-d4-p1-43",
-            "question": "Một lượng khí xác định biến đổi trạng thái theo đồ thị hình bên: từ (1) đến (1') đẳng tích (V1 = V1'? Nhìn kỹ hình: (1) và (1') nằm trên cùng đường đẳng nhiệt T1; (1') và (2) cùng thể tích V2; (2) nằm trên đường đẳng nhiệt T2). Mối quan hệ giữa các thông số trạng thái là",
+            "question": "Một lượng khí xác định biến đổi trạng thái theo đồ thị hình bên: từ (1) đến (1') đẳng tích (V_1 = V_1'? Nhìn kỹ hình: (1) và (1') nằm trên cùng đường đẳng nhiệt T_1; (1') và (2) cùng thể tích V_2; (2) nằm trên đường đẳng nhiệt T_2). Mối quan hệ giữa các thông số trạng thái là",
             "options": [
-              "p1 T1 = p2 T2 .",
-              "p' T2 = p2 T1 .",
-              "V1 T1 = V2 T2 .",
-              "p1 V2 = p' V1 ."
+              "$\\frac{p_1}{T_1} = \\frac{p_2}{T_2}$ .",
+              "p' T_2 = p_2 T_1 .",
+              "$\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$ .",
+              "p_1 V_2 = p' V_1 ."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: Quá trình đẳng nhiệt (1) → (1'): p1 V1 = p' V2 ⇔ p1 V2 = p' V1 .. Từ đồ thị, hai điểm (1) và (1') nằm trên cùng đường hypebol đẳng nhiệt T1 nên p1 V1 = p' V2 ⇔ p1 V2 = p' V1 ."
+            "explanation": "Công thức: Quá trình đẳng nhiệt (1) → (1'): p_1 V_1 = p' V_2 ⇔ p_1 V_2 = p' V_1 . Từ đồ thị, hai điểm (1) và (1') nằm trên cùng đường hypebol đẳng nhiệt T_1 nên p_1 V_1 = p' V_2 ⇔ p_1 V_2 = p' V_1 ."
           },
           {
             "id": "vl-d4-p1-45",
@@ -7826,15 +7883,15 @@
           },
           {
             "id": "vl-d4-p1-47",
-            "question": "Mối liên hệ giữa hằng số Boltzmann k, số Avogadro NA và hằng số khí lí tưởng R là",
+            "question": "Mối liên hệ giữa hằng số Boltzmann k, số Avogadro N_A và hằng số khí lí tưởng R là",
             "options": [
-              "k = NA R .",
-              "k = R NA .",
-              "k = R · NA.",
-              "k = R2 NA ."
+              "k = N_A R .",
+              "k = R N_A .",
+              "k = R · N_A.",
+              "k = R2 N_A ."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: k = R NA ≈ 1,38 · 10-23 J/K."
+            "explanation": "Công thức: k = R N_A ≈ 1,38 · 10⁻²³ J/K."
           },
           {
             "id": "vl-d4-p1-49",
@@ -7846,7 +7903,7 @@
               "nhiệt độ của vật càng cao."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: Ed = 3 2 k T."
+            "explanation": "Công thức: $E_đ = \\frac{3}{2}kT$."
           },
           {
             "id": "vl-d4-p1-52",
@@ -7858,7 +7915,7 @@
               "Thể tích tăng, nhiệt độ không đổi."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: ΔU = A + Q. Khi Q = 0 (đoạn nhiệt) thì ΔU = A.. Khi thể tích giảm (khí bị nén), khí nhận công (A > 0). Nếu không trao đổi nhiệt (Q = 0), ΔU = A > 0 ⇒ nhiệt độ khí tăng."
+            "explanation": "Công thức: ΔU = A + Q. Khi Q = 0 (đoạn nhiệt) thì ΔU = A. Khi thể tích giảm (khí bị nén), khí nhận công (A > 0). Nếu không trao đổi nhiệt (Q = 0), ΔU = A > 0 ⇒ nhiệt độ khí tăng."
           },
           {
             "id": "vl-d4-p1-53",
@@ -7882,13 +7939,13 @@
               "Khi nhiệt độ không đổi, áp suất tăng nếu thể tích tăng."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: p V = const.. Khi nhiệt độ không đổi, p tỉ lệ nghịch với V, nên V tăng thì p phải giảm."
+            "explanation": "Công thức: p V = const. Khi nhiệt độ không đổi, p tỉ lệ nghịch với V, nên V tăng thì p phải giảm."
           }
         ],
         "part2": [
           {
             "id": "vl-d4-p2-61",
-            "context": "Cung cấp nhiệt lượng 1,5 J cho một khối khí trong một xilanh đặt nằm ngang. Chất khí nở ra đẩy pít-tông đi một đoạn 6 cm. Biết lực ma sát giữa pít-tông và xilanh có độ lớn là 20 N, diện tích tiết diện của pít-tông là 1 cm2. Coi pít-tông chuyển động thẳng đều và áp suất bên phải pít-tông bằng 0.\n(Công thức: Độ lớn công: |A| = F · s (vì chuyển động đều nên lực đẩy khí F = Fms) | Định luật I NĐLH: ΔU = A + Q (khí nhận nhiệt Q > 0, khí sinh công A < 0) | Áp suất: p = F S | Độ biến thiên thể tích: ΔV = S · s)",
+            "context": "Cung cấp nhiệt lượng 1,5 J cho một khối khí trong một xilanh đặt nằm ngang. Chất khí nở ra đẩy pít-tông đi một đoạn 6 cm. Biết lực ma sát giữa pít-tông và xilanh có độ lớn là 20 N, diện tích tiết diện của pít-tông là 1 cm². Coi pít-tông chuyển động thẳng đều và áp suất bên phải pít-tông bằng 0.\n(Công thức: Độ lớn công: |A| = F · s (vì chuyển động đều nên lực đẩy khí F = F_ms) | Định luật I NĐLH: ΔU = A + Q (khí nhận nhiệt Q > 0, khí sinh công A < 0) | Áp suất: p = $\\frac{F}{S}$ | Độ biến thiên thể tích: ΔV = S · s)",
             "statements": [
               {
                 "key": "a",
@@ -7904,15 +7961,15 @@
               },
               {
                 "key": "c",
-                "text": "Trong quá trình dãn nở, áp suất của chất khí là 2 · 105 Pa.",
+                "text": "Trong quá trình dãn nở, áp suất của chất khí là 2 · 10⁵ Pa.",
                 "answer": true,
-                "explanation": "p = F S = 20 1 · 10-4 = 2 · 105 Pa."
+                "explanation": "p = $\\frac{F}{S}$ = $\\frac{20}{1 \\cdot 10^{-4}}$ = 2 · 10⁵ Pa."
               },
               {
                 "key": "d",
                 "text": "Thể tích khí trong xilanh tăng 6 lít.",
                 "answer": false,
-                "explanation": "ΔV = S · s = 10-4 · 0,06 = 6 · 10-6 m3 = 0,006 lít (không phải 6 lít)."
+                "explanation": "ΔV = S · s = 10⁻⁴ · 0,06 = 6 · 10⁻⁶ m³ = 0,006 lít (không phải 6 lít)."
               }
             ]
           },
@@ -7960,17 +8017,17 @@
             "id": "vl-d4-p3-72",
             "title": "Câu 72 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Một quả bóng khối lượng 100 g rơi từ độ cao 10,0 m xuống sàn và nảy lên được 7,00 m (được giữ lại ở độ cao này). Lấy g = 9,80 m/s2. Độ biến thiên nội năng của hệ gồm quả bóng, mặt sàn và không khí bằng bao nhiêu J?",
+            "prompt": "Một quả bóng khối lượng 100 g rơi từ độ cao 10,0 m xuống sàn và nảy lên được 7,00 m (được giữ lại ở độ cao này). Lấy g = 9,80 m/s². Độ biến thiên nội năng của hệ gồm quả bóng, mặt sàn và không khí bằng bao nhiêu J?",
             "rubric": "Đáp số: 2,94 (J)",
-            "sampleAnswer": "Công thức: ΔU = Wt1 - Wt2 = m g (h1 - h2)\nLời giải: Cơ năng bị mất chuyển hóa thành nội\nnăng của hệ:\nΔU = 0,1 · 9,80 · (10,0 - 7,00) = 2,94 J\nĐáp số: 2,94 (J)"
+            "sampleAnswer": "Công thức: ΔU = W_t1 - W_t2 = m g (h_1 - h_2)\nLời giải: Cơ năng bị mất chuyển hóa thành nội\nnăng của hệ:\nΔU = 0,1 · 9,80 · (10,0 - 7,00) = 2,94 J\nĐáp số: 2,94 (J)"
           },
           {
             "id": "vl-d4-p3-80",
             "title": "Câu 80 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Cho hằng số Boltzmann k = 1,38 · 10-23 J/K. Động năng trung bình của phân tử khí lí tưởng ở 40°C có giá trị là x · 10-21 J. Tính giá trị của x (làm tròn đến hàng phần mười).",
+            "prompt": "Cho hằng số Boltzmann k = 1,38 · 10⁻²³ J/K. Động năng trung bình của phân tử khí lí tưởng ở 40°C có giá trị là x · 10⁻²¹ J. Tính giá trị của x (làm tròn đến hàng phần mười).",
             "rubric": "Đáp số: 6,5",
-            "sampleAnswer": "Công thức: Ed = 3 2 k T\nLời giải: Đổi T = 40 + 273 = 313 K.\nEd = 1,5 · 1,38 · 10-23 · 313 ≈ 6,479 ·\n10-21 J ⇒ x ≈ 6,5\nĐáp số: 6,5"
+            "sampleAnswer": "Công thức: $E_đ = \\frac{3}{2}kT$\nLời giải: Đổi T = 40 + 273 = 313 K.\nE_đ = 1,5 · 1,38 · 10⁻²³ · 313 ≈ 6,479 ·\n10⁻²¹ J ⇒ x ≈ 6,5\nĐáp số: 6,5"
           },
           {
             "id": "vl-d4-p3-81",
@@ -7978,23 +8035,23 @@
             "points": 0.25,
             "prompt": "Một chất khí mà các phân tử có vận tốc trung bình là 1760 m/s ở 0°C. Tốc độ căn quân phương của các phân tử khí này ở nhiệt độ 1000°C là bao nhiêu km/s? (Làm tròn đến hàng phần mười)",
             "rubric": "Đáp số: 3,8 (km/s)",
-            "sampleAnswer": "Công thức: vrms = √ 3 R T M ∝ √T ⇒ v2 v1 = √ T2 T1\nLời giải: T1 = 0 + 273 = 273 K, T2 = 1000 +\n273 = 1273 K.\nv2 = 1760 · √ 1273 273 ≈ 3801 m/s ≈ 3,8\nkm/s\nĐáp số: 3,8 (km/s)"
+            "sampleAnswer": "Công thức: v_rms = √ 3 R T M ∝ √T ⇒ $\\frac{v_2}{v_1} = \\sqrt{\\frac{T_2}{T_1}}$\nLời giải: T_1 = 0 + 273 = 273 K, T_2 = 1000 +\n273 = 1273 K.\nv2 = 1760 · √ 1273 273 ≈ 3801 m/s ≈ 3,8\nkm/s\nĐáp số: 3,8 (km/s)"
           },
           {
             "id": "vl-d4-p3-92",
             "title": "Câu 92 (Tự luận)",
             "points": 0.5,
-            "prompt": "Để xác định nhiệt độ của một lò, người ta đưa vào lò một miếng sắt khối lượng 75 g, rồi thả vào một nhiệt lượng kế khối lượng 200 g chứa 500 g nước ở 30°C. Khi cân bằng nhiệt, nhiệt độ nước tăng lên 45°C. Biết cn = 4200 J/(kg·K), cFe = 478 J/(kg·K), cnlk = 418 J/(kg·K).",
+            "prompt": "Để xác định nhiệt độ của một lò, người ta đưa vào lò một miếng sắt khối lượng 75 g, rồi thả vào một nhiệt lượng kế khối lượng 200 g chứa 500 g nước ở 30°C. Khi cân bằng nhiệt, nhiệt độ nước tăng lên 45°C. Biết c_n = 4200 J/(kg·K), c_Fe = 478 J/(kg·K), c_nlk = 418 J/(kg·K).",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: Qthu = (mn cn + mnlk cnlk)(t - t1); Qtỏa = mFe cFe (tlò - t); cân bằng nhiệt: Qtỏa = Qthu.\nLời giải chi tiết:\na) Nhiệt lượng nước và nhiệt lượng kế thu vào:\nQthu = (0,5 · 4200 + 0,2 · 418)(45 - 30) = (2100 + 83,6) · 15 = 32 754 J\nb) Do Qtỏa = Qthu:\n0,075 · 478 · (tlò - 45) = 32 754 ⇒ tlò - 45 ≈ 913,64 ⇒ tlò ≈ 958,6°C"
+            "sampleAnswer": "Công thức: Q_thu = (m_n c_n + m_nlk c_nlk)(t - t_1); Q_tỏa = m_Fe c_Fe (t_lò - t); cân bằng nhiệt: Q_tỏa = Q_thu.\nLời giải chi tiết:\na) Nhiệt lượng nước và nhiệt lượng kế thu vào:\nQ_thu = (0,5 · 4200 + 0,2 · 418)(45 - 30) = (2100 + 83,6) · 15 = 32 754 J\nb) Do Q_tỏa = Q_thu:\n0,075 · 478 · (t_lò - 45) = 32 754 ⇒ t_lò - 45 ≈ 913,64 ⇒ t_lò ≈ 958,6°C"
           },
           {
             "id": "vl-d4-p3-96",
             "title": "Câu 96 (Tự luận)",
             "points": 0.5,
-            "prompt": "Một quả bóng bay được bơm khí helium đến thể tích V0 ở nhiệt độ 20°C. Khi mang ra ngoài nắng, nhiệt độ tăng lên 40°C. Áp suất không đổi và quả bóng chỉ dãn nở tối đa 1,101 V0.",
+            "prompt": "Một quả bóng bay được bơm khí helium đến thể tích V_0 ở nhiệt độ 20°C. Khi mang ra ngoài nắng, nhiệt độ tăng lên 40°C. Áp suất không đổi và quả bóng chỉ dãn nở tối đa 1,101 V_0.",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: Đẳng áp: V V0 = T T0 .\nLời giải chi tiết:\na) T0 = 20 + 273 = 293 K, T = 40 + 273 = 313 K.\nV\nV0 = 313 293 ≈ 1,0683\nb) Khi Vmax = 1,101 V0:\nTmax = T0 ·\nVmax\nV0\n= 293 · 1,101 ≈ 322,59 K ⇒ tmax ≈ 49,6°C"
+            "sampleAnswer": "Công thức: Đẳng áp: V V_0 = T T_0 .\nLời giải chi tiết:\na) T_0 = 20 + 273 = 293 K, T = 40 + 273 = 313 K.\nV\nV_0 = 313 293 ≈ 1,0683\nb) Khi Vmax = 1,101 V_0:\nTmax = T_0 ·\nVmax\nV_0\n= 293 · 1,101 ≈ 322,59 K ⇒ tmax ≈ 49,6°C"
           }
         ]
       },
@@ -8013,7 +8070,7 @@
               "Q > 0, A > 0."
             ],
             "correctIndex": 1,
-            "explanation": "Công thức: Quy ước dấu trong ΔU = A + Q: hệ tỏa nhiệt Q < 0; hệ nhận công A > 0.. Khí tỏa nhiệt ⇒ Q < 0; khí nhận công ⇒ A > 0."
+            "explanation": "Công thức: Quy ước dấu trong ΔU = A + Q: hệ tỏa nhiệt Q < 0; hệ nhận công A > 0. Khí tỏa nhiệt ⇒ Q < 0; khí nhận công ⇒ A > 0."
           },
           {
             "id": "vl-d5-p1-16",
@@ -8041,15 +8098,15 @@
           },
           {
             "id": "vl-d5-p1-20",
-            "question": "Trong thời tiết mùa đông giá lạnh trong phòng học nếu sờ tay vào song sắt cửa sổ ta có cảm giác lạnh nhưng khi sờ vào bàn gỗ ta cảm thấy đỡ lạnh hơn. Gọi T1, T2, T3 lần lượt là nhiệt độ của tay, song sắt cửa sổ, gỗ. Phát biểu nào sau đây đúng?",
+            "question": "Trong thời tiết mùa đông giá lạnh trong phòng học nếu sờ tay vào song sắt cửa sổ ta có cảm giác lạnh nhưng khi sờ vào bàn gỗ ta cảm thấy đỡ lạnh hơn. Gọi T_1, T_2, T_3 lần lượt là nhiệt độ của tay, song sắt cửa sổ, gỗ. Phát biểu nào sau đây đúng?",
             "options": [
-              "T3 = T1 > T2.",
-              "T3 = T1 < T2.",
-              "T1 < T2 = T3.",
-              "T1 > T2 = T3."
+              "T_3 = T_1 > T_2.",
+              "T_3 = T_1 < T_2.",
+              "T_1 < T_2 = T_3.",
+              "T_1 > T_2 = T_3."
             ],
             "correctIndex": 3,
-            "explanation": "Song sắt và gỗ đều ở cùng nhiệt độ phòng nên T2 = T3 < T1 (nhiệt độ cơ thể tay cao hơn). Sắt dẫn nhiệt tốt hơn gỗ nên lấy nhiệt từ tay nhanh hơn, gây cảm giác lạnh hơn."
+            "explanation": "Song sắt và gỗ đều ở cùng nhiệt độ phòng nên T_2 = T_3 < T_1 (nhiệt độ cơ thể tay cao hơn). Sắt dẫn nhiệt tốt hơn gỗ nên lấy nhiệt từ tay nhanh hơn, gây cảm giác lạnh hơn."
           },
           {
             "id": "vl-d5-p1-27",
@@ -8079,13 +8136,13 @@
             "id": "vl-d5-p1-32",
             "question": "Phương trình trạng thái của khí lí tưởng là",
             "options": [
-              "p1 V1 T2 = p2 V2 T1 .",
-              "p1 T1 = p2 T2 .",
-              "p1 V1 T1 = p2 V2 T2 .",
-              "V1 T1 = V2 T2 ."
+              "p_1 V_1 T_2 = p_2 V_2 T_1 .",
+              "$\\frac{p_1}{T_1} = \\frac{p_2}{T_2}$ .",
+              "$\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}$ .",
+              "$\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$ ."
             ],
             "correctIndex": 2,
-            "explanation": "Công thức: p V T = hằng số ⇔ p1 V1 T1 = p2 V2 T2 ."
+            "explanation": "Công thức: p V T = hằng số ⇔ $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}$ ."
           },
           {
             "id": "vl-d5-p1-42",
@@ -8094,7 +8151,7 @@
               "V T = const.",
               "V ∼ 1 T .",
               "V ∼ T.",
-              "V1 T1 = V2 T2 ."
+              "$\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$ ."
             ],
             "correctIndex": 1,
             "explanation": "Theo định luật Charles, khi p = const thì V tỉ lệ thuận với T (V ∼ T), không phải tỉ lệ nghịch."
@@ -8109,7 +8166,7 @@
               "bản chất chất khí."
             ],
             "correctIndex": 0,
-            "explanation": "Công thức: Ed = 3 2 k T ⇒ chỉ phụ thuộc nhiệt độ tuyệt đối T."
+            "explanation": "Công thức: $E_đ = \\frac{3}{2}kT$ ⇒ chỉ phụ thuộc nhiệt độ tuyệt đối T."
           },
           {
             "id": "vl-d5-p1-54",
@@ -8121,7 +8178,7 @@
               "hấp thụ nhiệt từ nước."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: ΔU = A + Q = 0 (đẳng nhiệt) ⇒ Q = -A.. Càng lên gần mặt nước, áp suất giảm ⇒ bong bóng dãn nở (V tăng) ⇒ sinh công (A < 0). Vì ΔU = 0 nên Q = -A > 0, tức khí hấp thụ nhiệt từ nước."
+            "explanation": "Công thức: ΔU = A + Q = 0 (đẳng nhiệt) ⇒ Q = -A. Càng lên gần mặt nước, áp suất giảm ⇒ bong bóng dãn nở (V tăng) ⇒ sinh công (A < 0). Vì ΔU = 0 nên Q = -A > 0, tức khí hấp thụ nhiệt từ nước."
           },
           {
             "id": "vl-d5-p1-56",
@@ -8133,7 +8190,7 @@
               "thể tích của bình, số mol khí và nhiệt độ."
             ],
             "correctIndex": 3,
-            "explanation": "Công thức: p = n R T V .. Áp suất phụ thuộc vào số mol khí n, nhiệt độ tuyệt đối T và thể tích bình V."
+            "explanation": "Công thức: p = n R T V . Áp suất phụ thuộc vào số mol khí n, nhiệt độ tuyệt đối T và thể tích bình V."
           },
           {
             "id": "vl-d5-p1-58",
@@ -8151,7 +8208,7 @@
         "part2": [
           {
             "id": "vl-d5-p2-62",
-            "context": "Một bạn dùng bếp gas butan để đun nước khi đi dã ngoại. Bạn đun 2 kg nước trong ấm từ 20°C lên 100°C thì đốt cháy hoàn toàn 0,03 kg khí butan. Biết năng suất tỏa nhiệt của khí butan là 5 · 107 J/kg và nhiệt dung riêng của nước là 4,2 · 103 J/(kg·°C).\n(Công thức: Độ biến thiên nhiệt độ: ΔT(K) = Δt(°C) = t2 - t1 | Nhiệt lượng nước thu: Qthu = mn cn Δt | Nhiệt lượng nhiên liệu tỏa: Qtỏa = q · mnhiên liệu | Hiệu suất bếp: H = | Qthu | Qtỏa · 100%)",
+            "context": "Một bạn dùng bếp gas butan để đun nước khi đi dã ngoại. Bạn đun 2 kg nước trong ấm từ 20°C lên 100°C thì đốt cháy hoàn toàn 0,03 kg khí butan. Biết năng suất tỏa nhiệt của khí butan là 5 · 10⁷ J/kg và nhiệt dung riêng của nước là 4,2 · 10³ J/(kg·°C).\n(Công thức: Độ biến thiên nhiệt độ: ΔT(K) = Δt(°C) = t_2 - t_1 | Nhiệt lượng nước thu: Q_thu = m_n c_n Δt | Nhiệt lượng nhiên liệu tỏa: Q_tỏa = q · mnhiên liệu | Hiệu suất bếp: H = | Q_thu | Q_tỏa · 100%)",
             "statements": [
               {
                 "key": "a",
@@ -8161,27 +8218,27 @@
               },
               {
                 "key": "b",
-                "text": "Nước trong ấm đã hấp thụ 6,72 · 105 J nhiệt lượng.",
+                "text": "Nước trong ấm đã hấp thụ 6,72 · 10⁵ J nhiệt lượng.",
                 "answer": true,
-                "explanation": "Qthu = 2 · 4200 · 80 = 672 000 J = 6,72 · 105 J."
+                "explanation": "Q_thu = 2 · 4200 · 80 = 672 000 J = 6,72 · 10⁵ J."
               },
               {
                 "key": "c",
-                "text": "Nhiệt lượng tỏa ra do khí butan được đốt cháy hoàn toàn là 1,5 · 106 J.",
+                "text": "Nhiệt lượng tỏa ra do khí butan được đốt cháy hoàn toàn là 1,5 · 10⁶ J.",
                 "answer": true,
-                "explanation": "Qtỏa = 0,03 · 5 · 107 = 1,5 · 106 J."
+                "explanation": "Q_tỏa = 0,03 · 5 · 10⁷ = 1,5 · 10⁶ J."
               },
               {
                 "key": "d",
                 "text": "Hiệu suất của bếp gas butan khi đun nước là 44,8%.",
                 "answer": true,
-                "explanation": "H = 6,72 · 105 1,5 · 106 · 100% = 44,8%."
+                "explanation": "H = $\\frac{6{,}72 \\cdot 10^5}{1{,}5 \\cdot 10^6} \\cdot 100\\%$ = 44,8%."
               }
             ]
           },
           {
             "id": "vl-d5-p2-68",
-            "context": "Khảo sát quá trình biến đổi trạng thái của một lượng khí xác định trong hai trường hợp khác nhau ta vẽ được đồ thị biểu diễn trong hệ tọa độ (p, V) trong đó (1), (2) là các đường hypebol. Từ đồ thị: Đường (1) (phía trên) đi qua điểm (V = 10 L, p = 3 · 105 Pa) Đường (2) (phía dưới) đi qua điểm (V = 10 L, p = 1,5 · 105 Pa)\n(Công thức: p V = n R T ⇒ đẳng nhiệt: pV = const. Đường càng xa gốc tọa độ có nhiệt độ | càng cao.)",
+            "context": "Khảo sát quá trình biến đổi trạng thái của một lượng khí xác định trong hai trường hợp khác nhau ta vẽ được đồ thị biểu diễn trong hệ tọa độ (p, V) trong đó (1), (2) là các đường hypebol. Từ đồ thị: Đường (1) (phía trên) đi qua điểm (V = 10 L, p = 3 · 10⁵ Pa) Đường (2) (phía dưới) đi qua điểm (V = 10 L, p = 1,5 · 10⁵ Pa)\n(Công thức: p V = n R T ⇒ đẳng nhiệt: pV = const. Đường càng xa gốc tọa độ có nhiệt độ | càng cao.)",
             "statements": [
               {
                 "key": "a",
@@ -8193,19 +8250,19 @@
                 "key": "b",
                 "text": "Nhiệt độ khí ở đường (1) nhỏ hơn nhiệt độ khí ở đường (2).",
                 "answer": false,
-                "explanation": "Cùng V = 10 L, p1 = 3 · 105 > p2 = 1,5 · 105 ⇒ T1 > T2."
+                "explanation": "Cùng V = 10 L, p_1 = 3 · 105 > p_2 = 1,5 · 105 ⇒ T_1 > T_2."
               },
               {
                 "key": "c",
-                "text": "Ở đường (2) khi áp suất khí bằng 7,5 · 104 N/m2 thì thể tích khí bằng 20 lít.",
+                "text": "Ở đường (2) khi áp suất khí bằng 7,5 · 10⁴ N/m² thì thể tích khí bằng 20 lít.",
                 "answer": true,
-                "explanation": "Trên đường (2): pV = 1,5 · 105 · 10 = 1,5 · 106 ⇒ V = 1,5 · 106 7,5 · 104 = 20 lít."
+                "explanation": "Trên đường (2): pV = 1,5 · 105 · 10 = 1,5 · 106 ⇒ V = 1,5 · 106 7,5 · 10⁴ = 20 lít."
               },
               {
                 "key": "d",
                 "text": "Ở cùng một áp suất, thể tích khí đường (1) luôn gấp đôi thể tích khí ở đường (2).",
                 "answer": true,
-                "explanation": "(pV)1 = 3 · 106 = 2 (pV)2 ⇒ cùng p thì V1 = 2 V2."
+                "explanation": "(pV)1 = 3 · 10⁶ = 2 (pV)2 ⇒ cùng p thì V_1 = 2 V_2."
               }
             ]
           }
@@ -8217,7 +8274,7 @@
             "points": 0.25,
             "prompt": "Một viên đạn bằng chì có khối lượng 3 g đang bay với tốc độ 240 m/s thì cắm ngập vào một tấm gỗ dày. Nếu có 50% cơ năng viên đạn chuyển thành nội năng của nó thì nội năng viên đạn tăng bao nhiêu J?",
             "rubric": "Đáp số: 43,2 (J)",
-            "sampleAnswer": "Công thức: ΔU = H · Wd = H · 1 2 m v2\nLời giải: Đổi m = 3 g = 0,003 kg.\nΔU = 0,5 · 1 2 · 0,003 · 2402 = 43,2 J\nĐáp số: 43,2 (J)"
+            "sampleAnswer": "Công thức: ΔU = H · W_đ = H · $\\frac{1}{2}mv^2$\nLời giải: Đổi m = 3 g = 0,003 kg.\nΔU = 0,5 · $\\frac{1}{2}$ · 0,003 · 240² = 43,2 J\nĐáp số: 43,2 (J)"
           },
           {
             "id": "vl-d5-p3-75",
@@ -8233,31 +8290,31 @@
             "points": 0.25,
             "prompt": "Một miếng kim loại nặng 500 g có nhiệt dung riêng c được nung nóng đến 55°C rồi thả vào một bình kim loại chứa 500 g nước đều ở 20°C. Khi cân bằng nhiệt, nhiệt độ của hệ là 25°C. Biết nhiệt dung của bình kim loại là 300 J/K và nhiệt dung riêng của nước là 4,2 J/(g·K), hệ không trao đổi nhiệt với môi trường bên ngoài. Giá trị của c là bao nhiêu J/(g·K)? (Làm tròn đến chữ số thập phân thứ nhất)",
             "rubric": "Đáp số: 0,8 (J/(g·K))",
-            "sampleAnswer": "Công thức: Qtỏa = Qthu ⇔ mkl c (t1 - t) = (mn cn + Cbình)(t - t2)\nLời giải: Chú ý Cbình = 300 J/K là nhiệt dung\n(đã gồm khối lượng bình).\n500 · c · (55 - 25) = (500 · 4,2 + 300)(25\n- 20)\n15 000 c = 2400 · 5 = 12 000 ⇒ c = 0,8\nJ/(g·K)\nĐáp số: 0,8 (J/(g·K))"
+            "sampleAnswer": "Công thức: Q_tỏa = Q_thu ⇔ mkl c (t_1 - t) = (m_n c_n + Cbình)(t - t_2)\nLời giải: Chú ý Cbình = 300 J/K là nhiệt dung\n(đã gồm khối lượng bình).\n500 · c · (55 - 25) = (500 · 4,2 + 300)(25\n- 20)\n15 000 c = 2400 · 5 = 12 000 ⇒ c = 0,8\nJ/(g·K)\nĐáp số: 0,8 (J/(g·K))"
           },
           {
             "id": "vl-d5-p3-79",
             "title": "Câu 79 (Trả lời ngắn)",
             "points": 0.25,
-            "prompt": "Biết nhiệt dung riêng của nước là 4200 J/(kg·K). Nếu nhiệt lượng cần cung cấp để đun sôi 1,5 kg nước là 3,78 · 105 J thì nhiệt độ ban đầu của nước là bao nhiêu °C? (Làm tròn đến hàng đơn vị)",
+            "prompt": "Biết nhiệt dung riêng của nước là 4200 J/(kg·K). Nếu nhiệt lượng cần cung cấp để đun sôi 1,5 kg nước là 3,78 · 10⁵ J thì nhiệt độ ban đầu của nước là bao nhiêu °C? (Làm tròn đến hàng đơn vị)",
             "rubric": "Đáp số: 40 (°C)",
-            "sampleAnswer": "Công thức: Q = m c (100 - t0) ⇒ t0 = 100 - Q m c\nLời giải: Δt = 3,78 · 105\n1,5 · 4200\n= 60°C ⇒ t0 = 100 - 60\n= 40°C\nĐáp số: 40 (°C)"
+            "sampleAnswer": "Công thức: Q = m c (100 - t_0) ⇒ t_0 = 100 - Q m c\nLời giải: Δt = 3,78 · 10⁵\n1,5 · 4200\n= 60°C ⇒ t_0 = 100 - 60\n= 40°C\nĐáp số: 40 (°C)"
           },
           {
             "id": "vl-d5-p3-95",
             "title": "Câu 95 (Tự luận)",
             "points": 0.5,
-            "prompt": "Một khối khí chứa 3,01 · 1023 phân tử khí nitơ (N2) ở nhiệt độ 27°C và có khối lượng riêng 1,37 kg/m3. Sau khi nung nóng đẳng áp, khí có nhiệt độ 147°C. Biết M = 28 g/mol, NA = 6,02 · 1023 mol-1.",
+            "prompt": "Một khối khí chứa 3,01 · 1023 phân tử khí nitơ (N2) ở nhiệt độ 27°C và có khối lượng riêng 1,37 kg/m³. Sau khi nung nóng đẳng áp, khí có nhiệt độ 147°C. Biết M = 28 g/mol, N_A = 6,02 · 10²³ mol⁻¹.",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: n = N NA ; m = n M; V1 = m ρ ; đẳng áp: V1 T1 = V2 T2 .\nLời giải chi tiết:\na) Số mol khí: n = 3,01 · 1023\n6,02 · 1023 = 0,5 mol.\nKhối lượng khí: m = 0,5 · 28 = 14 g = 0,014 kg.\nThể tích ban đầu:\nV1 = m ρ = 0,014 1,37 ≈ 0,01022 m3 = 10,22 lít\nb) T1 = 27 + 273 = 300 K, T2 = 147 + 273 = 420 K.\nV2 = V1 ·\nT2\nT1\n= 10,22 · 420 300 ≈ 14,31 lít (0,01431 m3)"
+            "sampleAnswer": "Công thức: n = N N_A ; m = n M; V_1 = m ρ ; đẳng áp: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$ .\nLời giải chi tiết:\na) Số mol khí: n = 3,01 · 10²³\n6,02 · 10²³ = 0,5 mol.\nKhối lượng khí: m = 0,5 · 28 = 14 g = 0,014 kg.\nThể tích ban đầu:\nV_1 = m ρ = 0,014 1,37 ≈ 0,01022 m³ = 10,22 lít\nb) T_1 = 27 + 273 = 300 K, T_2 = 147 + 273 = 420 K.\nV_2 = V_1 ·\nT_2\nT_1\n= 10,22 · 420 300 ≈ 14,31 lít (0,01431 m³)"
           },
           {
             "id": "vl-d5-p3-100",
             "title": "Câu 100 (Tự luận)",
             "points": 0.5,
-            "prompt": "Một học sinh dùng bơm tay để bơm không khí vào một quả bóng cao su có dung tích 3 lít, áp suất ban đầu trong bóng bằng áp suất khí quyển 105 Pa. Mỗi lần bơm, độ dịch chuyển của pít-tông là 42 cm, tiết diện pít-tông là 11 cm2. Coi thể tích bóng và nhiệt độ không đổi.",
+            "prompt": "Một học sinh dùng bơm tay để bơm không khí vào một quả bóng cao su có dung tích 3 lít, áp suất ban đầu trong bóng bằng áp suất khí quyển 10⁵ Pa. Mỗi lần bơm, độ dịch chuyển của pít-tông là 42 cm, tiết diện pít-tông là 11 cm². Coi thể tích bóng và nhiệt độ không đổi.",
             "rubric": "Trình bày đầy đủ công thức, đổi đơn vị chuẩn SI, thay số và kết luận đơn vị.",
-            "sampleAnswer": "Công thức: Thể tích khí mỗi lần bơm: ΔV = S · h. Đẳng nhiệt sau n lần bơm: p0 (V0 + n ΔV) = p V0.\nLời giải chi tiết:\nThể tích khí mỗi lần bơm: ΔV = 11 · 42 = 462 cm3 = 0,462 lít.\na) Áp suất khí trong bóng sau 10 lần bơm:\np10 = p0 ·\nV0 + 10 ΔV\nV0\n= 105 · 3 + 10 · 0,462 3 = 2,54 · 105 Pa\nb) Để đạt p = 5 · 105 Pa:\nn =\n(p - p0) V0\np0 ΔV = (5 · 105 - 105) · 3 105 · 0,462 ≈ 25,97 ⇒ ít nhất 26 lần bơm\nTrọn bộ Đề cương Cuối kỳ 1 – Vật lý 12 (2026–2027) · Đóng gói một file duy nhất, không dùng JavaScript, hỗ trợ xem\nđẹp trên điện thoại và xuất PDF A4."
+            "sampleAnswer": "Công thức: Thể tích khí mỗi lần bơm: ΔV = S · h. Đẳng nhiệt sau n lần bơm: p_0 (V_0 + n ΔV) = p V_0.\nLời giải chi tiết:\nThể tích khí mỗi lần bơm: ΔV = 11 · 42 = 462 cm³ = 0,462 lít.\na) Áp suất khí trong bóng sau 10 lần bơm:\np10 = p_0 ·\nV_0 + 10 ΔV\nV_0\n= 105 · 3 + 10 · 0,462 3 = 2,54 · 10⁵ Pa\nb) Để đạt p = 5 · 10⁵ Pa:\nn =\n(p - p_0) V_0\np_0 ΔV = (5 · 105 - 10⁵) · 3 105 · 0,462 ≈ 25,97 ⇒ ít nhất 26 lần bơm\nTrọn bộ Đề cương Cuối kỳ 1 – Vật lý 12 (2026–2027) · Đóng gói một file duy nhất, không dùng JavaScript, hỗ trợ xem\nđẹp trên điện thoại và xuất PDF A4."
           }
         ]
       }
@@ -14951,6 +15008,23 @@
         }
       }
 
+
+      function getOnlineUserCount() {
+        try {
+          if (typeof _sbOnlineMap !== 'undefined' && _sbOnlineMap && _sbOnlineMap.size > 0) {
+            return Math.max(1, _sbOnlineMap.size);
+          }
+        } catch (_) {}
+        return 1;
+      }
+      function updateOnlineUserBadge() {
+        const el = document.getElementById('aetherOnlineCount');
+        if (el) el.textContent = String(getOnlineUserCount());
+      }
+
+      if (!window.__aetherOnlineTimer) {
+        window.__aetherOnlineTimer = setInterval(updateOnlineUserBadge, 5000);
+      }
       function joinSupabaseLobbyChannel() {
         if (!_sbClient || _sbLobbyChannel) return;
         const me = getRoomMe();
@@ -14983,6 +15057,7 @@
           });
           _sbOnlineMap = map;
           _sbRoomsMap = rMap;
+          updateOnlineUserBadge();
           if (!document.getElementById('studyInviteModal')?.classList.contains('hidden')) {
             loadAndRenderInviteUsers();
           }
@@ -19738,8 +19813,14 @@ Bài:${draft.slice(0, 700)}`;
                 <span><i data-lucide="circle-check-big"></i><b data-countup="${totals.p2}">${totals.p2}</b> câu đúng/sai</span>
               </div>
             </div>
-            <div class="aether-core-stage" aria-hidden="true">
-              <canvas id="aetherHeroCoreCanvas" width="320" height="220"></canvas>
+            <div class="aether-core-col">
+              <div class="aether-core-stage" aria-hidden="true">
+                <canvas id="aetherHeroCoreCanvas" width="320" height="220"></canvas>
+              </div>
+              <div id="aetherOnlineBadge" class="aether-online-pill" role="status" aria-live="polite" title="Số người đang truy cập trực tuyến">
+                <span class="aether-online-dot" aria-hidden="true"></span>
+                <span><b id="aetherOnlineCount">${getOnlineUserCount()}</b> : người online</span>
+              </div>
             </div>
           </section>
           <section aria-labelledby="subject-heading">
