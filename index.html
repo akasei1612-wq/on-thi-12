@@ -15516,6 +15516,11 @@
           if (isOnline) {
             _sbDevicesMap.set(payload.deviceId, { ...payload, lastSeenAt: nowIso });
             Promise.resolve(_sbLobbyChannel.track(payload)).catch(() => {});
+            if (_sbMonitorChannel && _sbMonitorSubscribed) {
+              Promise.resolve(_sbMonitorChannel.track(payload)).catch(() => {});
+            } else if (!_sbMonitorChannel && typeof initSupabaseMonitorRealtime === 'function') {
+              initSupabaseMonitorRealtime();
+            }
           } else {
             _sbDevicesMap.delete(payload.deviceId);
             if (sendBroadcast) {
