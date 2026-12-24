@@ -15685,6 +15685,9 @@
               });
             }
           });
+          const nextSig = Array.from(devMap.keys()).sort().join('|');
+          const devicesChanged = (nextSig !== _lastSbDeviceSignature);
+          _lastSbDeviceSignature = nextSig;
           _sbOnlineMap = map;
           _sbDevicesMap = devMap;
           _sbRoomsMap = rMap;
@@ -15695,7 +15698,9 @@
           if (!document.getElementById('studyRoomModal')?.classList.contains('hidden') && _studyRoomModalMode === 'join') {
             loadAndRenderJoinRooms();
           }
-          if (!document.getElementById('adminStatsModal')?.classList.contains('hidden')) {
+          if (devicesChanged) {
+            notifyAdminGuestActivityChanged();
+          } else if (!document.getElementById('adminStatsModal')?.classList.contains('hidden')) {
             renderAdminStats(true);
           }
         });
@@ -15723,9 +15728,7 @@
             });
             _sbDevicesMap.delete(dKey);
           });
-          if (!document.getElementById('adminStatsModal')?.classList.contains('hidden')) {
-            renderAdminStats(true);
-          }
+          notifyAdminGuestActivityChanged();
         });
         ch.on('broadcast', { event: 'device_presence' }, ({ payload }) => {
           if (!payload || !payload.deviceId) return;
@@ -15747,9 +15750,7 @@
           if (rec.isOnline) _sbDevicesMap.set(dKey, rec);
           else _sbDevicesMap.delete(dKey);
           upsertSbDeviceHistoryRecord(rec);
-          if (!document.getElementById('adminStatsModal')?.classList.contains('hidden')) {
-            renderAdminStats(true);
-          }
+          notifyAdminGuestActivityChanged();
         });
         ch.on('broadcast', { event: 'room_event' }, ({ payload }) => {
           handleIncomingRealtimePayload(payload || {});
@@ -17073,6 +17074,36 @@
       }
 
       let adminStatsTimerId = null;
+      const ADMIN_MAX_GUESTS = 20;
+      let _guestRefreshCountdown = 5;
+      let _guestRefreshLocked = false;
+      let _guestChangePending = false;
+      let _lastSbDeviceSignature = '';
+
+      function updateGuestRefreshBadgeUI() {
+        const el = document.getElementById('adminGuestRefreshBadge');
+        if (!el) return;
+        if (_guestRefreshLocked) {
+          el.textContent = 'Khóa 1s';
+          el.title = 'Tạm khóa ở 1s để tiết kiệm API — sẽ tự mở khóa khi có thiết bị vào hoặc ra';
+          el.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300/70 dark:border-slate-700';
+        } else {
+          el.textContent = `${_guestRefreshCountdown}s`;
+          el.title = 'Tự động cập nhật danh sách hoạt động chưa đăng nhập';
+          el.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/60';
+        }
+      }
+
+      function notifyAdminGuestActivityChanged() {
+        _guestChangePending = true;
+        _guestRefreshLocked = false;
+        _guestRefreshCountdown = 5;
+        const m = document.getElementById('adminStatsModal');
+        if (m && !m.classList.contains('hidden')) {
+          renderAdminStats(true);
+        }
+        updateGuestRefreshBadgeUI();
+      }
       function formatShortTime(iso) {
         if (!iso) return '—';
         try { return new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }); }
@@ -17346,18 +17377,45 @@
           .map(([userKey, u]) => ({ ...u, _userKey: userKey }))
           .sort((a, b) => new Date(b.lastActiveAt || 0) - new Date(a.lastActiveAt || 0));
 
-        // Sort guests newest first, keep max 10 devices and drop older entries past #10
+        // Merge newly entered unauthenticated Supabase devices so newest always appear on top
+        if (typeof _sbDevicesMap !== 'undefined' && _sbDevicesMap && store.guests) {
+          _sbDevicesMap.forEach((d) => {
+            if (!d || d.userKey) return;
+            const dIp = d.ip || 'Không rõ';
+            const dDev = d.device || 'Thiết bị web';
+            const k = `${dIp}|${dDev}`;
+            const enteredIso = d.sessionEnteredAt || d.lastSeenAt || new Date().toISOString();
+            if (!store.guests[k]) {
+              store.guests[k] = {
+                ip: dIp,
+                device: dDev,
+                visits: 1,
+                examCount: 0,
+                firstSeenAt: enteredIso,
+                lastActiveAt: enteredIso,
+                subjects: {}
+              };
+              mutated = true;
+            } else if (new Date(enteredIso) > new Date(store.guests[k].lastActiveAt || 0)) {
+              store.guests[k].lastActiveAt = enteredIso;
+              mutated = true;
+            }
+          });
+        }
+
+        // Sort guests newest first, keep max 20 devices and auto-drop oldest past #20
         const guestEntries = Object.entries(store.guests || {})
-          .sort((a, b) => new Date((b[1] && b[1].lastActiveAt) || 0) - new Date((a[1] && a[1].lastActiveAt) || 0));
-        if (guestEntries.length > 10) {
+          .sort((a, b) => new Date((b[1] && (b[1].lastActiveAt || b[1].firstSeenAt)) || 0)
+            - new Date((a[1] && (a[1].lastActiveAt || a[1].firstSeenAt)) || 0));
+        if (guestEntries.length > ADMIN_MAX_GUESTS) {
           const trimmed = {};
-          guestEntries.slice(0, 10).forEach(([k, v]) => { trimmed[k] = v; });
+          guestEntries.slice(0, ADMIN_MAX_GUESTS).forEach(([k, v]) => { trimmed[k] = v; });
           store.guests = trimmed;
           mutated = true;
         }
         if (mutated) saveUserStore(store);
 
-        const guestList = guestEntries.slice(0, 10).map(([, v]) => v);
+        const guestList = guestEntries.slice(0, ADMIN_MAX_GUESTS).map(([, v]) => v);
         const totalUsers = list.length;
         const totalGuests = guestList.length;
         const totalExams = list.reduce((acc, u) => acc + (Number(u.examCount) || 0), 0)
@@ -17376,7 +17434,7 @@
           updEl.textContent = `${sbTag} | ${fbTag} • ${new Date().toLocaleTimeString('vi-VN')}`;
         }
         if (userCntEl) userCntEl.textContent = `${totalUsers}`;
-        if (guestCntEl) guestCntEl.textContent = `${totalGuests} / 10 thiết bị`;
+        if (guestCntEl) guestCntEl.textContent = `${totalGuests} / ${ADMIN_MAX_GUESTS} thiết bị`;
 
         if (sumEl) {
           sumEl.innerHTML = `
@@ -17385,7 +17443,7 @@
               <div class="text-lg sm:text-xl font-black text-brand-600 dark:text-brand-400 leading-tight mt-0.5">${totalUsers}</div>
             </div>
             <div class="rounded-xl bg-amber-50/90 dark:bg-amber-950/35 px-3 py-2.5 border border-amber-200/70 dark:border-amber-800/60">
-              <div class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">Khách (tối đa 10)</div>
+              <div class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">Khách (tối đa ${ADMIN_MAX_GUESTS})</div>
               <div class="text-lg sm:text-xl font-black text-amber-600 dark:text-amber-400 leading-tight mt-0.5">${totalGuests}</div>
             </div>
             <div class="rounded-xl bg-sky-50/90 dark:bg-sky-950/35 px-3 py-2.5 border border-sky-200/70 dark:border-sky-800/60">
@@ -17499,10 +17557,31 @@
         renderAdminStats(true);
         syncFromFirestoreToLocal();
         m.classList.remove('hidden');
+        _guestRefreshCountdown = 5;
+        _guestRefreshLocked = false;
+        _guestChangePending = false;
+        updateGuestRefreshBadgeUI();
         if (adminStatsTimerId) clearInterval(adminStatsTimerId);
         adminStatsTimerId = setInterval(() => {
-          if (!m.classList.contains('hidden')) renderAdminStats();
-        }, 3000);
+          if (m.classList.contains('hidden')) return;
+          if (_guestRefreshLocked) {
+            updateGuestRefreshBadgeUI();
+            return;
+          }
+          _guestRefreshCountdown -= 1;
+          if (_guestRefreshCountdown <= 1) {
+            if (_guestChangePending) {
+              _guestChangePending = false;
+              _guestRefreshCountdown = 5;
+              renderAdminStats(true);
+            } else {
+              // Không có thiết bị vào/ra -> tạm khóa ở 1s để tránh ngốn API
+              _guestRefreshCountdown = 1;
+              _guestRefreshLocked = true;
+            }
+          }
+          updateGuestRefreshBadgeUI();
+        }, 1000);
       }
 
       function closeAdminStatsModal() {
@@ -31585,7 +31664,10 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Hoạt động chưa đăng nhập</div>
-            <span id="adminGuestCountBadge" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">0 / 10 thiết bị</span>
+            <div class="flex items-center gap-1.5">
+              <span id="adminGuestRefreshBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/60">5s</span>
+              <span id="adminGuestCountBadge" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">0 / 20 thiết bị</span>
+            </div>
           </div>
           <div id="adminGuestStatsRows" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
