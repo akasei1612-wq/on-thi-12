@@ -946,10 +946,33 @@
     .sci-frac > .sci-den {
       padding: 0.06em 0.22em 0;
     }
+    .sci-sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+      margin: 0 0.08em;
+    }
+    .sci-sqrt-sign {
+      display: inline-flex;
+      align-items: center;
+      font-size: 1.1em;
+      line-height: 1;
+      padding-right: 0.02em;
+      transform: scaleY(1.15);
+      transform-origin: center bottom;
+      user-select: none;
+    }
+    .sci-sqrt-sign.is-tall {
+      font-size: 1.38em;
+      transform: scaleY(1.38) translateY(-0.04em);
+      margin-right: 0.03em;
+    }
     .sci-rad {
-      border-top: 1px solid currentColor;
-      padding: 0 0.12em;
-      margin-left: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      border-top: 1.4px solid currentColor;
+      padding: 0.14em 0.2em 0.02em 0.14em;
+      line-height: 1.15;
     }
       .sci-math-block {
         display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
@@ -17765,74 +17788,183 @@ Bài:${draft.slice(0, 700)}`;
         inf: '<span class="sci-fn">inf</span>', deg: '°'
       };
 
+      function sciReadBraced(str, pos) {
+        let i = pos;
+        while (i < str.length && /\s/.test(str[i])) i++;
+        if (str[i] !== '{') return null;
+        let depth = 0;
+        const start = i + 1;
+        for (; i < str.length; i++) {
+          if (str[i] === '\\') { i++; continue; }
+          if (str[i] === '{') depth++;
+          else if (str[i] === '}') {
+            depth--;
+            if (depth === 0) return { content: str.slice(start, i), next: i + 1 };
+          }
+        }
+        return null;
+      }
+
+      function sciParseLatexTokens(input) {
+        let s = String(input || '');
+        if (!s) return '';
+        let out = '';
+        let i = 0;
+        const bbMap = { R: 'ℝ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ', C: 'ℂ' };
+
+        while (i < s.length) {
+          const ch = s[i];
+          if (ch === '\\') {
+            // Backslash + whitespace/punctuation
+            const next = s[i + 1];
+            if (next === ' ') { out += '&nbsp;'; i += 2; continue; }
+            if (next === ',' || next === ':' || next === ';') { out += '&ensp;'; i += 2; continue; }
+            if (next === '!') { i += 2; continue; }
+            if (next === '{' || next === '}' || next === '_' || next === '%' || next === '$' || next === '&') {
+              out += next; i += 2; continue;
+            }
+            if (next === '\\') { out += '<br>'; i += 2; continue; }
+
+            // Read command name
+            const m = s.slice(i + 1).match(/^([A-Za-z]+)/);
+            if (!m) { out += ch; i++; continue; }
+            const cmd = m[1];
+            const after = i + 1 + cmd.length;
+
+            if (cmd === 'left' || cmd === 'right') {
+              let j = after;
+              while (j < s.length && /\s/.test(s[j])) j++;
+              if (s[j] === '.') { i = j + 1; continue; }
+              if (s[j] === '\\' && (s[j + 1] === '{' || s[j + 1] === '}')) {
+                out += s[j + 1]; i = j + 2; continue;
+              }
+              i = j;
+              continue;
+            }
+            if (cmd === 'frac' || cmd === 'dfrac' || cmd === 'tfrac') {
+              const a1 = sciReadBraced(s, after);
+              const a2 = a1 ? sciReadBraced(s, a1.next) : null;
+              if (a1 && a2) {
+                const num = sciParseLatexTokens(a1.content);
+                const den = sciParseLatexTokens(a2.content);
+                out += `<span class="sci-frac"><span class="sci-num">${num}</span><span class="sci-den">${den}</span></span>`;
+                i = a2.next;
+                continue;
+              }
+            }
+            if (cmd === 'binom') {
+              const a1 = sciReadBraced(s, after);
+              const a2 = a1 ? sciReadBraced(s, a1.next) : null;
+              if (a1 && a2) {
+                out += `(<span class="sci-frac"><span class="sci-num" style="border:none">${sciParseLatexTokens(a1.content)}</span><span class="sci-den">${sciParseLatexTokens(a2.content)}</span></span>)`;
+                i = a2.next;
+                continue;
+              }
+            }
+            if (cmd === 'sqrt') {
+              let j = after;
+              let rootIdx = '';
+              while (j < s.length && /\s/.test(s[j])) j++;
+              if (s[j] === '[') {
+                const endBr = s.indexOf(']', j + 1);
+                if (endBr !== -1) { rootIdx = s.slice(j + 1, endBr); j = endBr + 1; }
+              }
+              const arg = sciReadBraced(s, j);
+              if (arg) {
+                const inner = sciParseLatexTokens(arg.content);
+                const isTall = inner.includes('sci-frac');
+                const idxHtml = rootIdx ? `<span class="sci-root-idx">${sciParseLatexTokens(rootIdx)}</span>` : '';
+                out += `<span class="sci-sqrt">${idxHtml}<span class="sci-sqrt-sign${isTall ? ' is-tall' : ''}">√</span><span class="sci-rad">${inner}</span></span>`;
+                i = arg.next;
+                continue;
+              }
+            }
+            if (cmd === 'text' || cmd === 'mathrm' || cmd === 'textrm' || cmd === 'operatorname') {
+              const arg = sciReadBraced(s, after);
+              if (arg) {
+                out += `<span class="sci-fn">${arg.content.replace(/\\ /g, '&nbsp;')}</span>`;
+                i = arg.next;
+                continue;
+              }
+            }
+            if (cmd === 'mathbf' || cmd === 'textbf' || cmd === 'boldsymbol') {
+              const arg = sciReadBraced(s, after);
+              if (arg) {
+                out += `<strong>${sciParseLatexTokens(arg.content)}</strong>`;
+                i = arg.next;
+                continue;
+              }
+            }
+            if (cmd === 'mathit') {
+              const arg = sciReadBraced(s, after);
+              if (arg) {
+                out += `<i>${sciParseLatexTokens(arg.content)}</i>`;
+                i = arg.next;
+                continue;
+              }
+            }
+            if (cmd === 'mathbb') {
+              const arg = sciReadBraced(s, after);
+              if (arg) {
+                out += bbMap[arg.content.trim()] || arg.content;
+                i = arg.next;
+                continue;
+              }
+            }
+            if (cmd === 'vec') {
+              const arg = sciReadBraced(s, after);
+              if (arg) { out += `<span class="sci-vec">${sciParseLatexTokens(arg.content)}</span>`; i = arg.next; continue; }
+            }
+            if (cmd === 'overline' || cmd === 'bar') {
+              const arg = sciReadBraced(s, after);
+              if (arg) { out += `<span class="sci-bar">${sciParseLatexTokens(arg.content)}</span>`; i = arg.next; continue; }
+            }
+            if (cmd === 'widehat' || cmd === 'hat') {
+              const arg = sciReadBraced(s, after);
+              if (arg) { out += `<span class="sci-hat">${sciParseLatexTokens(arg.content)}</span>`; i = arg.next; continue; }
+            }
+            if (Object.prototype.hasOwnProperty.call(SCI_LATEX_SYMBOLS, cmd)) {
+              out += SCI_LATEX_SYMBOLS[cmd];
+            } else {
+              out += cmd;
+            }
+            i = after;
+            continue;
+          }
+
+          if (ch === '^' || ch === '_') {
+            const tag = ch === '^' ? 'sup' : 'sub';
+            const cls = ch === '^' ? 'sci-sup' : 'sci-sub';
+            const arg = sciReadBraced(s, i + 1);
+            if (arg) {
+              out += `<${tag} class="${cls}">${sciParseLatexTokens(arg.content)}</${tag}>`;
+              i = arg.next;
+              continue;
+            }
+            const mTok = s.slice(i + 1).match(/^([A-Za-z0-9+\-°\u00C0-\u1EF9]+)/);
+            if (mTok) {
+              out += `<${tag} class="${cls}">${mTok[1]}</${tag}>`;
+              i += 1 + mTok[1].length;
+              continue;
+            }
+            out += ch;
+            i++;
+            continue;
+          }
+
+          out += ch;
+          i++;
+        }
+        return out;
+      }
+
       function convertSimpleLatexExpr(expr, isBlock = false) {
         let s = String(expr || '').trim();
         if (!s) return '';
-        // Strip \left and \right sizing directives
-        s = s.replace(/\\(?:left|right)\s*([()\[\]|.{}\\]|\\\{|\\\})/g, (_, d) => {
-          if (d === '.' || d === '\\') return '';
-          if (d === '\\{') return '{';
-          if (d === '\\}') return '}';
-          return d;
-        });
-        s = s.replace(/\\(?:left|right)\b/g, '');
-        // Spacing commands \, \; \! \:
-        s = s.replace(/\\[,;:!]/g, ' ');
-        // Escaped braces / percent / dollar / ampersand
-        s = s.replace(/\\([{}_%$&])/g, '$1');
-        // Normalize \dfrac / \tfrac -> \frac
-        s = s.replace(/\\[dt]frac\b/g, '\\frac');
-        // Protect \text{...}, \mathrm{...}, \mathbf{...}, \textbf{...}, \operatorname{...}
-        const textSlots = [];
-        s = s.replace(/\\(?:text|mathrm|textrm|operatorname)\{([^{}]*)\}/g, (_, inner) => {
-          textSlots.push(`<span class="sci-fn">${inner}</span>`);
-          return `\x01TXT${textSlots.length - 1}\x02`;
-        });
-        s = s.replace(/\\(?:mathbf|textbf|boldsymbol)\{([^{}]*)\}/g, (_, inner) => {
-          textSlots.push(`<strong>${inner}</strong>`);
-          return `\x01TXT${textSlots.length - 1}\x02`;
-        });
-        s = s.replace(/\\mathit\{([^{}]*)\}/g, (_, inner) => {
-          textSlots.push(`<i>${inner}</i>`);
-          return `\x01TXT${textSlots.length - 1}\x02`;
-        });
-        // \mathbb{R} -> ℝ, etc.
-        const bbMap = { R: 'ℝ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ', C: 'ℂ' };
-        s = s.replace(/\\mathbb\{([A-Za-z])\}/g, (_, ch) => bbMap[ch] || ch);
-        // \vec{x}, \overline{x}, \bar{x}, \hat{x}
-        for (let i = 0; i < 2; i++) {
-          s = s.replace(/\\vec\{([^{}]*)\}/g, '<span class="sci-vec">$1</span>');
-          s = s.replace(/\\(?:overline|bar)\{([^{}]*)\}/g, '<span class="sci-bar">$1</span>');
-          s = s.replace(/\\(?:widehat|hat)\{([^{}]*)\}/g, '<span class="sci-hat">$1</span>');
-        }
-        // \frac{a}{b} trước \sqrt để hỗ trợ cả \sqrt{\frac{3RT}{M}} và \frac{-b \pm \sqrt{\Delta}}{2a}
-        for (let pass = 0; pass < 4; pass++) {
-          s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,
-            '<span class="sci-frac"><span class="sci-num">$1</span><span class="sci-den">$2</span></span>');
-          s = s.replace(/\\sqrt\[([^\[\]]+)\]\{([^{}]*)\}/g, '<span class="sci-root-idx">$1</span>√<span class="sci-rad">$2</span>');
-          s = s.replace(/\\sqrt\{([^{}]*)\}/g, '√<span class="sci-rad">$1</span>');
-        }
-        // \binom{n}{k}
-        s = s.replace(/\\binom\{([^{}]*)\}\{([^{}]*)\}/g,
-          '(<span class="sci-frac"><span class="sci-num" style="border:none">$1</span><span class="sci-den">$2</span></span>)');
-        // Operators
         s = s.replace(/&lt;=&gt;/g, '⇌').replace(/&lt;=/g, '≤').replace(/&gt;=/g, '≥').replace(/!=|&lt;&gt;/g, '≠');
-        // Replace \command symbols
-        s = s.replace(/\\([A-Za-z]+)/g, (m, cmd) => (Object.prototype.hasOwnProperty.call(SCI_LATEX_SYMBOLS, cmd) ? SCI_LATEX_SYMBOLS[cmd] : cmd));
-        // ^{...} and _{...} (supports nested braces via 2 passes + Vietnamese chars)
-        for (let i = 0; i < 2; i++) {
-          s = s.replace(/\^\{([^{}]*)\}/g, '<sup class="sci-sup">$1</sup>');
-          s = s.replace(/_\{([^{}]*)\}/g, '<sub class="sci-sub">$1</sub>');
-        }
-        // Single tokens ^x and _x (including Vietnamese letters)
-        s = s.replace(/\^([A-Za-z0-9+\-°]+)/g, '<sup class="sci-sup">$1</sup>');
-        s = s.replace(/_([A-Za-z0-9\u00C0-\u1EF9]+)/g, '<sub class="sci-sub">$1</sub>');
-        // Clean stray braces
-        s = s.replace(/\\{1,2}\s*$/g, '');
-        // Restore text slots
-        s = s.replace(/\x01TXT(\d+)\x02/g, (_, idx) => textSlots[Number(idx)] || '');
-        if (isBlock) return `<div class="sci-math-block">${s}</div>`;
-        return `<span class="sci-math">${s}</span>`;
+        const rendered = sciParseLatexTokens(s);
+        if (isBlock) return `<div class="sci-math-block">${rendered}</div>`;
+        return `<span class="sci-math">${rendered}</span>`;
       }
 
             function renderQuestionImage(imgSrc) {
@@ -18021,7 +18153,7 @@ Bài:${draft.slice(0, 700)}`;
           .replace(/~=/g, '≈');
 
         // 3b. Căn bậc hai dạng chữ thô √(...) -> dấu căn có gạch trên
-        safe = safe.replace(/√\(([^()]{1,40})\)/g, '√<span class="sci-rad">$1</span>');
+        safe = safe.replace(/√\(([^()]{1,40})\)/g, '<span class="sci-sqrt"><span class="sci-sqrt-sign">√</span><span class="sci-rad">$1</span></span>');
 
         // 4. Chỉ số dưới kiểu thô cho Toán / Lí / Hóa (hỗ trợ cả tiếng Việt: Q_tỏa, t_lò, E_đ, v_rms, x_1, v_0)
         safe = safe.replace(/(?<![A-Za-z0-9_])([A-Za-z\u00C0-\u1EF9])_([A-Za-z0-9\u00C0-\u1EF9]{1,6})(?![A-Za-z0-9_])/g, (m, sym, sub) => {
@@ -22408,7 +22540,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
                   ${vlFormulaCard('Khối lượng nước đun sôi', String.raw`m_n = \frac{H \cdot q \cdot m_{nhiên\ liệu}}{c \cdot \Delta t}`, '1 lít nước = 1 kg', 'violet')}
                   ${vlFormulaCard('Nhiệt độ lò nung', String.raw`t_{lò} = t_{cb} + \frac{Q_{thu}}{m_{Fe} c_{Fe}}`, 'Câu 92', 'violet')}
                   ${vlFormulaCard('Đun đá từ t₀ < 0°C', String.raw`Q = m c_{đá}(0 - t_0) + \lambda m`, '2 giai đoạn', 'violet')}
-                  ${vlFormulaCard('Đồ thị nhiệt – thời gian', String.raw`Q_{ngang} = \lambda m\ ;\ Q_{xiên} = mc\Delta t`, 'Q = P·Δτ', 'violet')}
+                  ${vlFormulaCard('Đồ thị nhiệt – thời gian', String.raw`Q_{ngang} = \lambda m \quad;\quad Q_{xiên} = mc\Delta t`, 'Q = P·Δτ', 'violet')}
                 </div>
               </section>
 
