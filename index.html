@@ -740,7 +740,7 @@
       .subject-icon { width: 46px; height: 46px; border-radius: 14px; }
       footer { text-align: center; }
     }
-    @media(max-width:380px) { #openImportModalBtn span, .subject-toolbar h2 span { display: none; } }
+    @media(max-width:380px) { #openImportModalBtn span { display: none; } }
 
     /* Subject Card Thanos Snap Disintegration — Ultra-Smooth GPU-Only (0.7s total: 0.42s sweep + 0.28s reveal) */
     .subjects.is-dissolving {
@@ -794,8 +794,8 @@
     #thanosSnapCanvas {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       z-index: 75;
       will-change: contents;
@@ -3884,9 +3884,12 @@
         width: clamp(168px, 50vw, 240px) !important;
         height: clamp(142px, 40vw, 192px) !important;
       }
-      #aetherHeroCoreCanvas {
-        width: 100% !important;
-        height: 100% !important;
+      .aether-core-stage > #aetherHeroCoreCanvas {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
       }
 
       /* Section toolbar: title on one line, buttons cleanly grouped below */
@@ -3952,6 +3955,48 @@
       transform: scale(0.84);
       transform-origin: bottom left;
     }
+
+    /* Dynamic sticky offset for exam timer bar so it never hides under header */
+    .sticky.top-16 {
+      top: var(--header-offset, 64px) !important;
+    }
+
+    /* Modals & drawers safe-area height across all mobile browsers */
+    .exam-drawer-panel {
+      max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Screen-share & room video safety */
+    video {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Keep long words/URLs/codes inside exam cards and rooms from overflowing */
+    .exam-card, .q-card, .exam-drawer-panel {
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    @media (max-width: 639px) {
+      /* Compact exam bottom action buttons so they fit cleanly on narrow phones */
+      button[aria-label="Câu trước"],
+      button[aria-label="Câu tiếp"] {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+      }
+
+      /* Safe bottom padding on exam screens so floating buttons don't cover controls */
+      .pb-24 {
+        padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)) !important;
+      }
+
+      /* Keep emoji/reaction rows and horizontal pill strips scrollable instead of overflowing */
+      .overflow-x-auto {
+        -webkit-overflow-scrolling: touch;
+      }
+    }
   </style>
 
   <script id="adaptiveDeviceScript">
@@ -3969,6 +4014,11 @@
         else if (vw <= 1023) tier = 'md';
         root.setAttribute('data-device', tier);
         root.setAttribute('data-orientation', vw > vh ? 'landscape' : 'portrait');
+        var hdr = document.querySelector('.site-header');
+        if (hdr) {
+          var h = Math.round(hdr.getBoundingClientRect().height);
+          if (h > 0) root.style.setProperty('--header-offset', (h + 4) + 'px');
+        }
       }
 
       applyAdaptiveDeviceLayout();
@@ -33160,8 +33210,8 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
     #aetherBgCanvas {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       z-index: 0;
       opacity: 0.72;
@@ -34478,8 +34528,8 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
     #throwFxCanvas {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       z-index: 9998;
     }
