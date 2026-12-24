@@ -3178,6 +3178,47 @@
       50% { transform: scale(1.28); opacity: 0.65; }
     }
 
+  
+    /* ---------- Per-Subject Live Online Counter (replaces arrow-up-right) ---------- */
+    .subject-live-badge {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.36rem;
+      padding: 0.28rem 0.62rem;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      flex-shrink: 0;
+      color: #d1fae5;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(53, 230, 160, 0.34);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    html:not(.dark) .subject-live-badge {
+      color: #065f46;
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .subject-card:hover .subject-live-badge {
+      transform: scale(1.05);
+      border-color: rgba(53, 230, 160, 0.62);
+      background: rgba(16, 185, 129, 0.2);
+    }
+    .subject-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #35E6A0;
+      box-shadow: 0 0 8px rgba(53, 230, 160, 0.85);
+      flex-shrink: 0;
+    }
+    .subject-live-badge.is-active .subject-live-dot {
+      animation: anOnlinePulse 1.8s ease-in-out infinite;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="./tts-engine.js" defer></script>
@@ -15017,9 +15058,47 @@
         } catch (_) {}
         return 1;
       }
+      function getSubjectOnlineCount(subjectId) {
+        if (!subjectId) return 0;
+        let count = 0;
+        try {
+          if (typeof _sbOnlineMap !== 'undefined' && _sbOnlineMap) {
+            _sbOnlineMap.forEach((u) => {
+              if (u && u.subjectId === subjectId) count++;
+            });
+          }
+        } catch (_) {}
+        return count;
+      }
+      function updateSubjectOnlineBadges() {
+        document.querySelectorAll('[data-subject-live]').forEach((badge) => {
+          const sid = badge.getAttribute('data-subject-live');
+          const cnt = getSubjectOnlineCount(sid);
+          const numEl = badge.querySelector('.subject-live-num');
+          if (numEl) numEl.textContent = String(cnt);
+          badge.classList.toggle('is-active', cnt > 0);
+        });
+      }
       function updateOnlineUserBadge() {
         const el = document.getElementById('aetherOnlineCount');
         if (el) el.textContent = String(getOnlineUserCount());
+        updateSubjectOnlineBadges();
+      }
+      let _lastTrackedSubjectId = undefined;
+      function syncCurrentSubjectPresence(force = false) {
+        const curSid = (typeof state !== 'undefined' && state.view !== 'home' && state.subjectId) ? String(state.subjectId) : null;
+        if (!force && curSid === _lastTrackedSubjectId) return;
+        _lastTrackedSubjectId = curSid;
+        try {
+          if (typeof _sbLobbyChannel !== 'undefined' && _sbLobbyChannel && typeof getRoomMe === 'function') {
+            const me = getRoomMe();
+            const payload = { id: me.id, name: me.name, onlineAt: Date.now(), subjectId: curSid };
+            if (typeof _studyCurrentRoom !== 'undefined' && _studyCurrentRoom && _studyCurrentRoom.status !== 'closed' && _studyCurrentRoom.hostId === me.id) {
+              payload.hostingRoom = _studyCurrentRoom;
+            }
+            Promise.resolve(_sbLobbyChannel.track(payload)).catch(() => {});
+          }
+        } catch (_) {}
       }
 
       if (!window.__aetherOnlineTimer) {
@@ -15041,6 +15120,7 @@
               map.set(String(item.id), {
                 id: String(item.id),
                 name: String(item.name || 'Học sinh'),
+                subjectId: item.subjectId ? String(item.subjectId) : null,
                 online: true,
                 lastSeen: Date.now()
               });
@@ -15072,7 +15152,7 @@
           if (status === 'SUBSCRIBED') {
             _sbStatus = 'Đã kết nối trực tiếp • Supabase Realtime';
             try {
-              await ch.track({ id: me.id, name: me.name, onlineAt: Date.now() });
+              await ch.track({ id: me.id, name: me.name, onlineAt: Date.now(), subjectId: (state.view !== "home" && state.subjectId) ? state.subjectId : null });
             } catch (_) {}
           }
         });
@@ -19401,6 +19481,7 @@ Bài:${draft.slice(0, 700)}`;
         if (!root) return;
 
 
+        syncCurrentSubjectPresence();
         let html = '';
         switch (state.view) {
           case 'home': html = renderHomeView(); break;
@@ -19787,6 +19868,7 @@ Bài:${draft.slice(0, 700)}`;
           const st = getSubjectStats(subj.id);
           const historyCount = getSubjectHistory(subj.id).length;
           const accentClass = ACCENT_MAP[subj.accent] || ACCENT_MAP.indigo;
+          const subjOnline = getSubjectOnlineCount(subj.id);
           return `
             <button type="button" data-select-subject="${subj.id}" class="subject-card card-hover bg-white dark:bg-slate-900">
               <span class="subject-icon ${accentClass}"><i data-lucide="${subj.icon}"></i></span>
@@ -19797,7 +19879,10 @@ Bài:${draft.slice(0, 700)}`;
                   ${historyCount > 0 ? `<span class="text-emerald-600 dark:text-emerald-400">${historyCount} lượt</span>` : ''}
                 </span>
               </span>
-              <i data-lucide="arrow-up-right" class="subject-arrow"></i>
+              <span class="subject-live-badge ${subjOnline > 0 ? 'is-active' : ''}" data-subject-live="${subj.id}" title="Số người đang ôn môn ${escapeHtml(subj.name)}">
+                <span class="subject-live-num">${subjOnline}</span>
+                <span class="subject-live-dot" aria-hidden="true"></span>
+              </span>
             </button>
           `;
         }).join('');
