@@ -15381,6 +15381,7 @@
       const SUPABASE_CFG_LOCAL_KEY = 'on_thi_12_supabase_cfg_v1';
       let _sbClient = null;
       let _sbLobbyChannel = null;
+      let _sbLobbySubscribed = false;
       let _sbRoomChannel = null;
       let _sbRoomChannelId = '';
       let _sbOnlineMap = new Map(); // id -> { id, name, online, lastSeen }
@@ -15757,17 +15758,29 @@
           upsertSbDeviceHistoryRecord(rec);
           notifyAdminGuestActivityChanged();
         });
+        ch.on('broadcast', { event: 'mirror_request_state' }, ({ payload }) => {
+          if (_isMirrorPreviewMode) return;
+          const myDevId = (typeof getStableDeviceId === 'function') ? getStableDeviceId() : '';
+          if (payload && payload.deviceId && payload.deviceId !== myDevId) return;
+          const meta = getCurrentSectionMeta();
+          broadcastDeviceActivity({ kind: 'view', ...meta }, true);
+        });
         ch.on('broadcast', { event: 'room_event' }, ({ payload }) => {
           handleIncomingRealtimePayload(payload || {});
         });
         ch.subscribe(async (status) => {
           if (status === 'SUBSCRIBED') {
+            _sbLobbySubscribed = true;
             _sbStatus = 'Đã kết nối trực tiếp • Supabase Realtime';
             try {
               const p = buildSupabasePresencePayload({ onlineAt: Date.now(), lastSeenAt: new Date().toISOString() });
               _sbDevicesMap.set(p.deviceId, p);
               upsertSbDeviceHistoryRecord(p);
               await ch.track(p);
+              // Phát ngay vị trí hiện tại trong web sau khi kết nối Supabase
+              setTimeout(() => {
+                broadcastDeviceActivity({ kind: 'view', ...getCurrentSectionMeta() }, true);
+              }, 250);
             } catch (_) {}
           }
         });
@@ -16760,6 +16773,8 @@
       })();
       const _webSessionEnteredAt = new Date().toISOString();
       let _lastActivityBroadcastAt = 0;
+      let _lastMoveBroadcastAt = 0;
+      let _lastScrollBroadcastAt = 0;
       let _activityTrackerBound = false;
       let _lastBroadcastViewSig = '';
 
@@ -16788,6 +16803,27 @@
         'room-exam': 'Thi phòng học nhóm'
       };
 
+      function detectVisibleSectionHeading() {
+        try {
+          const root = document.getElementById('appRoot') || document.body;
+          const headings = root.querySelectorAll('h1, h2, h3');
+          let best = '';
+          let bestDist = Infinity;
+          for (const h of headings) {
+            const rect = h.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) continue;
+            if (rect.bottom < 0 || rect.top > window.innerHeight * 0.75) continue;
+            const dist = Math.abs(rect.top - 90);
+            const txt = String(h.textContent || '').replace(/\s+/g, ' ').trim();
+            if (txt && txt.length >= 2 && dist < bestDist) {
+              bestDist = dist;
+              best = txt.slice(0, 60);
+            }
+          }
+          return best;
+        } catch (_) { return ''; }
+      }
+
       function getCurrentSectionMeta() {
         const curView = (typeof state !== 'undefined' && state.view) ? String(state.view) : 'home';
         const curSub = (typeof state !== 'undefined' && state.subjectId) ? String(state.subjectId) : '';
@@ -16795,13 +16831,25 @@
         const docEl = document.documentElement;
         const maxScroll = Math.max(1, (docEl.scrollHeight || 1) - (window.innerHeight || 0));
         const scrollPct = Math.min(100, Math.max(0, ((window.scrollY || 0) / maxScroll) * 100));
-        return { view: curView, viewLabel, subjectId: curSub, scrollPct };
+        const sectionHeading = detectVisibleSectionHeading();
+        return { view: curView, viewLabel, subjectId: curSub, scrollPct, sectionHeading };
       }
 
       function broadcastDeviceActivity(extra = {}, force = false) {
         if (_isMirrorPreviewMode) return;
         const now = Date.now();
-        if (!force && now - _lastActivityBroadcastAt < 150) return;
+        const kind = extra && extra.kind ? String(extra.kind) : '';
+        if (!force) {
+          if (kind === 'move') {
+            if (now - _lastMoveBroadcastAt < 180) return;
+            _lastMoveBroadcastAt = now;
+          } else if (kind === 'scroll') {
+            if (now - _lastScrollBroadcastAt < 200) return;
+            _lastScrollBroadcastAt = now;
+          } else if (now - _lastActivityBroadcastAt < 120) {
+            return;
+          }
+        }
         _lastActivityBroadcastAt = now;
         try {
           if (typeof _sbLobbyChannel === 'undefined' || !_sbLobbyChannel) return;
@@ -16868,18 +16916,22 @@
         window.addEventListener('click', (ev) => {
           const w = Math.max(1, window.innerWidth || 1);
           const h = Math.max(1, window.innerHeight || 1);
-          const el = ev.target && ev.target.closest ? ev.target.closest('button, a, [role="button"]') : null;
+          const rawEl = ev.target;
+          const el = rawEl && rawEl.closest ? rawEl.closest('button, a, [role="button"], label, [data-action]') : rawEl;
           let label = '';
-          if (el && el.tagName !== 'INPUT' && el.type !== 'password') {
-            label = String(el.getAttribute('aria-label') || el.textContent || el.tagName || '').replace(/\s+/g, ' ').trim().slice(0, 48);
+          if (el && el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA' && el.type !== 'password') {
+            label = String(el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || el.tagName || '')
+              .replace(/\s+/g, ' ').trim().slice(0, 56);
+          } else if (el && el.tagName === 'INPUT' && el.type !== 'password') {
+            label = el.type === 'radio' || el.type === 'checkbox' ? `Chọn ${el.type}` : 'Ô nhập liệu';
           }
           broadcastDeviceActivity({
             kind: 'click',
-            label: label || (ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : 'trang'),
+            label: label || (rawEl && rawEl.tagName ? rawEl.tagName.toLowerCase() : 'trang'),
             xPct: Math.min(100, Math.max(0, (ev.clientX / w) * 100)),
             yPct: Math.min(100, Math.max(0, (ev.clientY / h) * 100))
           }, true);
-        }, { passive: true });
+        }, { passive: true, capture: true });
         window.addEventListener('scroll', () => {
           broadcastDeviceActivity({ kind: 'scroll' }, false);
         }, { passive: true });
@@ -20832,6 +20884,20 @@ Bài:${draft.slice(0, 700)}`;
           if (_vSig !== _lastBroadcastViewSig) {
             _lastBroadcastViewSig = _vSig;
             broadcastDeviceActivity({ kind: 'view', ..._curMeta }, true);
+            if (typeof _sbLobbyChannel !== 'undefined' && _sbLobbyChannel && _sbLobbySubscribed) {
+              try {
+                const _p = buildSupabasePresencePayload({
+                  view: _curMeta.view,
+                  viewLabel: _curMeta.viewLabel,
+                  subjectId: _curMeta.subjectId || null,
+                  sectionHeading: _curMeta.sectionHeading || '',
+                  scrollPct: _curMeta.scrollPct,
+                  onlineAt: Date.now(),
+                  lastSeenAt: new Date().toISOString()
+                });
+                Promise.resolve(_sbLobbyChannel.track(_p)).catch(() => {});
+              } catch (_) {}
+            }
           }
         }
         let html = '';

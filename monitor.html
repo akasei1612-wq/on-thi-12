@@ -162,9 +162,12 @@
           <div id="metaSubject" class="font-bold text-sky-300 mt-0.5 truncate">—</div>
         </div>
       </div>
-      <div class="px-3.5 py-1.5 border-b border-slate-800/70 flex items-center justify-between gap-2 text-[10.5px] text-slate-400">
-        <span id="targetViewLabel" class="truncate">Trang: —</span>
-        <span id="targetScrollLabel" class="font-mono shrink-0">Cuộn: 0%</span>
+      <div class="px-3.5 py-2 border-b border-slate-800/70 space-y-1 bg-slate-900/40 text-[10.5px]">
+        <div class="flex items-center justify-between gap-2 text-slate-300">
+          <span id="targetViewLabel" class="truncate font-semibold">Vị trí: —</span>
+          <span id="targetScrollLabel" class="font-mono shrink-0 text-sky-300 font-bold">Cuộn: 0%</span>
+        </div>
+        <div id="targetHeadingLabel" class="text-[10px] text-emerald-300/90 truncate">Mục đang xem: —</div>
       </div>
       <div id="activityFeed" class="flex-1 overflow-y-auto p-2.5 space-y-1.5 text-xs">
         <div class="text-center text-slate-500 py-8 text-[11px]">Đang chờ tín hiệu hành động từ thiết bị...</div>
@@ -191,6 +194,19 @@
     let userPickedMode = false;
     let durationTimer = null;
     let lastKnownSyncPayload = null;
+    let lobbyChannelRef = null;
+    let lastScrollLogAt = 0;
+
+    function requestTargetState() {
+      if (!lobbyChannelRef) return;
+      try {
+        Promise.resolve(lobbyChannelRef.send({
+          type: 'broadcast',
+          event: 'mirror_request_state',
+          payload: { deviceId: targetDeviceId || '' }
+        })).catch(() => {});
+      } catch (_) {}
+    }
 
     function syncMirrorIframe(payload) {
       if (!payload) return;
@@ -209,6 +225,7 @@
     const targetDurationEl = document.getElementById('targetDuration');
     const targetViewLabel = document.getElementById('targetViewLabel');
     const targetScrollLabel = document.getElementById('targetScrollLabel');
+    const targetHeadingLabel = document.getElementById('targetHeadingLabel');
     const metaEnteredEl = document.getElementById('metaEntered');
     const metaSubjectEl = document.getElementById('metaSubject');
     const activityFeedEl = document.getElementById('activityFeed');
@@ -326,6 +343,7 @@
       activityLogs.length = 0;
       renderFeed();
       updateTargetHeader();
+      requestTargetState();
     });
 
     function updateTargetHeader() {
@@ -349,8 +367,9 @@
       metaEnteredEl.textContent = fmtClock(d.sessionEnteredAt);
       metaSubjectEl.textContent = d.subjectId || 'Trang chủ';
       if (d.viewLabel || d.view) {
-        targetViewLabel.textContent = `Phần: ${d.viewLabel || d.view}`;
-        syncMirrorIframe({ view: d.view || 'home', subjectId: d.subjectId || '' });
+        targetViewLabel.textContent = `Vị trí: ${d.viewLabel || d.view}`;
+        if (d.sectionHeading) targetHeadingLabel.textContent = `Mục đang xem: ${d.sectionHeading}`;
+        syncMirrorIframe({ view: d.view || 'home', subjectId: d.subjectId || '', scrollPct: d.scrollPct });
       }
       const enteredMs = d.sessionEnteredAt ? new Date(d.sessionEnteredAt).getTime() : 0;
       targetDurationEl.textContent = enteredMs ? fmtDuration(Date.now() - enteredMs) : '—';
@@ -408,7 +427,8 @@
       if (!targetDeviceId) targetDeviceId = msg.deviceId;
 
       const displayView = msg.viewLabel || msg.view;
-      if (displayView) targetViewLabel.textContent = `Phần: ${displayView}`;
+      if (displayView) targetViewLabel.textContent = `Vị trí: ${displayView}`;
+      if (msg.sectionHeading) targetHeadingLabel.textContent = `Mục đang xem: ${msg.sectionHeading}`;
       if (msg.subjectId !== undefined) metaSubjectEl.textContent = msg.subjectId || 'Trang chủ';
       if (typeof msg.scrollPct === 'number') {
         targetScrollLabel.textContent = `Cuộn: ${Math.round(msg.scrollPct)}%`;
@@ -427,9 +447,15 @@
       syncMirrorIframe(msg);
 
       if (msg.kind === 'click') {
-        pushLog('click', `Nhấn: ${msg.label || 'phần tử'}`, `Tại: ${displayView || '—'} (${Math.round(msg.xPct || 0)}%, ${Math.round(msg.yPct || 0)}%)`);
+        pushLog('click', `Nhấn: ${msg.label || 'phần tử'}`, `Tại: ${displayView || '—'}${msg.sectionHeading ? ' › ' + msg.sectionHeading : ''}`);
       } else if (msg.kind === 'view') {
-        pushLog('view', `Đang xem: ${displayView || '—'}`, msg.subjectId ? `Môn: ${msg.subjectId}` : 'Trang chủ');
+        pushLog('view', `Đang xem: ${displayView || '—'}`, msg.sectionHeading || (msg.subjectId ? `Môn: ${msg.subjectId}` : 'Trang chủ'));
+      } else if (msg.kind === 'scroll') {
+        const nowTs = Date.now();
+        if (nowTs - lastScrollLogAt > 1200) {
+          lastScrollLogAt = nowTs;
+          pushLog('scroll', `Cuộn tới ${Math.round(msg.scrollPct || 0)}%`, msg.sectionHeading || displayView || '');
+        }
       } else if (msg.kind === 'visibility') {
         pushLog('presence', msg.hidden ? 'Người dùng chuyển sang tab khác' : 'Người dùng quay lại tab web', '');
       }
@@ -458,9 +484,15 @@
             next.set(dKey, item);
           });
         });
+        const hadTarget = devicesMap.has(targetDeviceId);
         devicesMap.clear();
         next.forEach((v, k) => devicesMap.set(k, v));
         renderDeviceSelect();
+        if (!hadTarget && devicesMap.has(targetDeviceId)) {
+          const cur = devicesMap.get(targetDeviceId);
+          pushLog('presence', 'Đã bắt tín hiệu thiết bị đang Online', cur?.viewLabel ? `Vị trí: ${cur.viewLabel}` : '');
+          requestTargetState();
+        }
       });
 
       ch.on('broadcast', { event: 'device_activity' }, ({ payload }) => {
@@ -476,9 +508,12 @@
         }
       });
 
+      lobbyChannelRef = ch;
       ch.subscribe((status) => {
         if (status === 'SUBSCRIBED') {
           connStatusEl.textContent = 'Đã kết nối Supabase Realtime • Đang nhận sự kiện trực tiếp';
+          setTimeout(requestTargetState, 300);
+          setTimeout(requestTargetState, 1200);
         } else {
           connStatusEl.textContent = `Trạng thái kết nối: ${status}`;
         }
