@@ -798,7 +798,7 @@
       height: 100%;
       pointer-events: none;
       z-index: 75;
-      will-change: contents;
+      will-change: auto;
     }
 
     /* Accessibility: Respect Reduced Motion */
@@ -862,7 +862,7 @@
       pointer-events: none;
       z-index: 9999;
       filter: drop-shadow(0 0 12px rgba(254, 240, 138, 0.78)) drop-shadow(0 0 22px rgba(125, 211, 252, 0.55));
-      will-change: transform, left, top, opacity;
+      will-change: transform, opacity;
     }
     .flying-room-emoji.is-3d-flight img.i3d {
       width: 48px !important;
@@ -2700,7 +2700,7 @@
       pointer-events: none;
       transform: translate(-50%, -50%);
       filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.3));
-      will-change: left, top, transform, opacity;
+      will-change: transform, opacity;
     }
     .room-slot-hit {
       animation: roomSlotHit 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -4033,6 +4033,74 @@
       window.applyAdaptiveDeviceLayout = applyAdaptiveDeviceLayout;
     })();
   </script>
+
+  <style id="scrollPerfBoostStyles">
+    /* Isolate full-screen background canvas so its animations never invalidate scroll tiles */
+    #aetherBgCanvas {
+      transform: translate3d(0, 0, 0);
+      contain: strict;
+    }
+
+    /* Smooth native momentum scrolling without heavy repaint storms */
+    html {
+      scroll-behavior: auto;
+    }
+
+    /* Contain layout/style inside cards so scrolling/hovering one card doesn't relayout siblings */
+    .subject-card,
+    .exam-card,
+    .q-card {
+      contain: layout style;
+    }
+
+    /* Mobile & touch devices: eliminate stacked backdrop-filter blur over animated canvas
+       (the #1 cause of blurry/missing GPU tiles during fast scrolling on Android Chrome & iOS Safari) */
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      #aetherCursorLight {
+        display: none !important;
+      }
+
+      /* Keep crisp frosted dark-glass look using rich translucent fills instead of expensive live blur on every scrolling card */
+      .study-banner,
+      .subject-card,
+      .exam-card,
+      .q-card,
+      .subject-live-badge,
+      #aetherOnlineBadge,
+      .exam-stats span {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        will-change: auto !important;
+      }
+
+      /* Subtle rich surface depth to preserve Aether Nexus glass vibe without GPU blur cost */
+      html.dark .study-banner {
+        background-color: rgba(11, 18, 37, 0.86) !important;
+      }
+      html.dark .subject-card {
+        background-color: rgba(13, 21, 42, 0.84) !important;
+      }
+
+      /* Keep a single lightweight blur only on fixed header */
+      .site-header {
+        backdrop-filter: blur(6px) !important;
+        -webkit-backdrop-filter: blur(6px) !important;
+      }
+
+      /* Avoid heavy blur on floating utilities pill during scroll */
+      #extHubFab {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+
+      /* Prevent Tailwind backdrop-blur-sm/md on scrolling cards from causing tile drops */
+      main .backdrop-blur-sm,
+      main .backdrop-blur-md {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+  </style>
 </head>
 <body class="text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
   <div id="scrollProgressBar" aria-hidden="true"></div>
@@ -16656,11 +16724,60 @@
         catch (e) { return '—'; }
       }
 
+      function showAdminIpPopover(ip, deviceName) {
+        const pop = document.getElementById('adminIpPopover');
+        const valEl = document.getElementById('adminIpPopoverValue');
+        const devEl = document.getElementById('adminIpPopoverDevice');
+        if (!pop || !valEl || !devEl) return;
+        valEl.textContent = ip || 'Không rõ';
+        devEl.textContent = deviceName || 'Thiết bị không xác định';
+        pop.classList.remove('hidden');
+      }
+
+      function hideAdminIpPopover() {
+        document.getElementById('adminIpPopover')?.classList.add('hidden');
+      }
+
+      function initAdminIpPopover() {
+        const pop = document.getElementById('adminIpPopover');
+        if (!pop || pop.dataset.bound === '1') return;
+        pop.dataset.bound = '1';
+        pop.addEventListener('click', (ev) => {
+          if (ev.target === pop) hideAdminIpPopover();
+        });
+        document.getElementById('adminIpCloseBtn')?.addEventListener('click', hideAdminIpPopover);
+        document.getElementById('adminIpCopyBtn')?.addEventListener('click', () => {
+          const txt = document.getElementById('adminIpPopoverValue')?.textContent || '';
+          if (navigator.clipboard && txt) {
+            navigator.clipboard.writeText(txt).then(() => showToast('Đã sao chép địa chỉ IP!')).catch(() => {});
+          }
+        });
+        document.getElementById('adminGuestStatsRows')?.addEventListener('click', (ev) => {
+          const btn = ev.target.closest('button[data-guest-ip]');
+          if (!btn) return;
+          ev.stopPropagation();
+          showAdminIpPopover(btn.getAttribute('data-guest-ip'), btn.getAttribute('data-guest-device'));
+        });
+      }
+
       function renderAdminStats(skipCloudPull) {
+        initAdminIpPopover();
         const store = loadUserStore();
-        if (cleanupAndMergeGuestEntries(store)) saveUserStore(store);
+        let mutated = cleanupAndMergeGuestEntries(store);
         const list = Object.values(store.users || {}).sort((a, b) => new Date(b.lastActiveAt || 0) - new Date(a.lastActiveAt || 0));
-        const guestList = Object.values(store.guests || {}).sort((a, b) => new Date(b.lastActiveAt || 0) - new Date(a.lastActiveAt || 0));
+
+        // Sort guests newest first, keep max 10 devices and drop older entries past #10
+        const guestEntries = Object.entries(store.guests || {})
+          .sort((a, b) => new Date((b[1] && b[1].lastActiveAt) || 0) - new Date((a[1] && a[1].lastActiveAt) || 0));
+        if (guestEntries.length > 10) {
+          const trimmed = {};
+          guestEntries.slice(0, 10).forEach(([k, v]) => { trimmed[k] = v; });
+          store.guests = trimmed;
+          mutated = true;
+        }
+        if (mutated) saveUserStore(store);
+
+        const guestList = guestEntries.slice(0, 10).map(([, v]) => v);
         const totalUsers = list.length;
         const totalGuests = guestList.length;
         const totalExams = list.reduce((acc, u) => acc + (Number(u.examCount) || 0), 0)
@@ -16669,51 +16786,69 @@
         const rowsEl = document.getElementById('adminStatsRows');
         const guestRowsEl = document.getElementById('adminGuestStatsRows');
         const updEl = document.getElementById('adminStatsUpdatedAt');
+        const userCntEl = document.getElementById('adminUserCountBadge');
+        const guestCntEl = document.getElementById('adminGuestCountBadge');
         if (updEl) updEl.textContent = `${_fbSyncStatus} • ${new Date().toLocaleTimeString('vi-VN')}`;
+        if (userCntEl) userCntEl.textContent = `${totalUsers}`;
+        if (guestCntEl) guestCntEl.textContent = `${totalGuests} / 10 thiết bị`;
+
         if (sumEl) {
           sumEl.innerHTML = `
-            <div class="rounded-xl bg-brand-50 dark:bg-brand-950/40 p-3 border border-brand-200/70 dark:border-brand-900/60">
-              <div class="text-[11px] font-semibold text-slate-500">Đã đăng ký</div>
-              <div class="text-xl font-extrabold text-brand-600 dark:text-brand-400">${totalUsers}</div>
+            <div class="rounded-xl bg-brand-50/90 dark:bg-brand-950/35 px-3 py-2.5 border border-brand-200/70 dark:border-brand-800/60">
+              <div class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">Đã đăng ký</div>
+              <div class="text-lg sm:text-xl font-black text-brand-600 dark:text-brand-400 leading-tight mt-0.5">${totalUsers}</div>
             </div>
-            <div class="rounded-xl bg-amber-50 dark:bg-amber-950/40 p-3 border border-amber-200/70 dark:border-amber-900/60">
-              <div class="text-[11px] font-semibold text-slate-500">Chưa đăng nhập</div>
-              <div class="text-xl font-extrabold text-amber-600 dark:text-amber-400">${totalGuests}</div>
+            <div class="rounded-xl bg-amber-50/90 dark:bg-amber-950/35 px-3 py-2.5 border border-amber-200/70 dark:border-amber-800/60">
+              <div class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">Khách (tối đa 10)</div>
+              <div class="text-lg sm:text-xl font-black text-amber-600 dark:text-amber-400 leading-tight mt-0.5">${totalGuests}</div>
             </div>
-            <div class="rounded-xl bg-sky-50 dark:bg-sky-950/40 p-3 border border-sky-200/70 dark:border-sky-900/60">
-              <div class="text-[11px] font-semibold text-slate-500">Lượt truy cập</div>
-              <div class="text-xl font-extrabold text-sky-600 dark:text-sky-400">${store.totalVisits || 0}</div>
+            <div class="rounded-xl bg-sky-50/90 dark:bg-sky-950/35 px-3 py-2.5 border border-sky-200/70 dark:border-sky-800/60">
+              <div class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">Lượt truy cập</div>
+              <div class="text-lg sm:text-xl font-black text-sky-600 dark:text-sky-400 leading-tight mt-0.5">${store.totalVisits || 0}</div>
             </div>
-            <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-3 border border-emerald-200/70 dark:border-emerald-900/60">
-              <div class="text-[11px] font-semibold text-slate-500">Tổng lượt làm bài</div>
-              <div class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">${totalExams}</div>
+            <div class="rounded-xl bg-emerald-50/90 dark:bg-emerald-950/35 px-3 py-2.5 border border-emerald-200/70 dark:border-emerald-800/60">
+              <div class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">Tổng làm bài</div>
+              <div class="text-lg sm:text-xl font-black text-emerald-600 dark:text-emerald-400 leading-tight mt-0.5">${totalExams}</div>
             </div>
           `;
         }
         if (rowsEl) {
           rowsEl.innerHTML = list.length === 0
-            ? `<tr><td colspan="4" class="px-3 py-5 text-center text-slate-500">Chưa có người dùng nào đăng ký trên trình duyệt này.</td></tr>`
+            ? `<tr><td colspan="4" class="px-3 py-4 text-center text-slate-500 dark:text-slate-400">Chưa có người dùng đăng ký.</td></tr>`
             : list.map((u) => `
-              <tr>
-                <td class="px-3 py-2.5 font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(u.displayName)}</td>
-                <td class="px-3 py-2.5 text-center font-bold text-sky-600 dark:text-sky-400">${u.visits || 0}</td>
-                <td class="px-3 py-2.5 text-center font-bold text-emerald-600 dark:text-emerald-400">${u.examCount || 0}</td>
-                <td class="px-3 py-2.5 text-right text-slate-500">${formatShortTime(u.lastActiveAt)}</td>
+              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                <td class="px-3 py-2 font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[140px]">${escapeHtml(u.displayName)}</td>
+                <td class="px-2 py-2 text-center font-bold text-sky-600 dark:text-sky-400">${u.visits || 0}</td>
+                <td class="px-2 py-2 text-center font-bold text-emerald-600 dark:text-emerald-400">${u.examCount || 0}</td>
+                <td class="px-3 py-2 text-right text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatShortTime(u.lastActiveAt)}</td>
               </tr>
             `).join('');
         }
         if (guestRowsEl) {
           guestRowsEl.innerHTML = guestList.length === 0
-            ? `<tr><td colspan="5" class="px-3 py-5 text-center text-slate-500">Chưa ghi nhận hoạt động chưa đăng nhập nào.</td></tr>`
-            : guestList.map((g) => `
-              <tr>
-                <td class="px-3 py-2.5 font-mono text-[11px] sm:text-xs font-semibold text-amber-700 dark:text-amber-300">${escapeHtml(g.ip || 'Không rõ')}</td>
-                <td class="px-3 py-2.5 text-slate-800 dark:text-slate-200">${escapeHtml(g.device || 'Không rõ')}</td>
-                <td class="px-3 py-2.5 text-center font-bold text-sky-600 dark:text-sky-400">${g.visits || 0}</td>
-                <td class="px-3 py-2.5 text-center font-bold text-emerald-600 dark:text-emerald-400">${g.examCount || 0}</td>
-                <td class="px-3 py-2.5 text-right text-slate-500">${formatShortTime(g.lastActiveAt)}</td>
-              </tr>
-            `).join('');
+            ? `<div class="col-span-full rounded-xl border border-dashed border-amber-300/60 dark:border-amber-800/60 px-3 py-5 text-center text-xs text-slate-500 dark:text-slate-400">Chưa ghi nhận thiết bị khách nào.</div>`
+            : guestList.map((g, idx) => {
+                const devName = g.device || 'Không rõ';
+                const ipVal = g.ip || 'Không rõ';
+                return `
+                  <div class="rounded-xl border border-amber-200/80 dark:border-amber-800/50 bg-amber-50/45 dark:bg-amber-950/20 p-2.5 flex flex-col gap-2 min-w-0">
+                    <div class="flex items-start justify-between gap-2 min-w-0">
+                      <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <span class="shrink-0 w-5 h-5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold flex items-center justify-center">${idx + 1}</span>
+                        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate" title="${escapeHtml(devName)}">${escapeHtml(devName)}</span>
+                      </div>
+                      <button type="button" data-guest-ip="${escapeHtml(ipVal)}" data-guest-device="${escapeHtml(devName)}" class="shrink-0 px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-800 dark:text-amber-200 text-[10.5px] font-extrabold tracking-wide transition-colors">IP</button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                      <div class="flex items-center gap-1.5">
+                        <span class="px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold">Vào: ${g.visits || 0}</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">Thi: ${g.examCount || 0}</span>
+                      </div>
+                      <span class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">${formatShortTime(g.lastActiveAt)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('');
         }
       }
 
@@ -16732,6 +16867,7 @@
 
       function closeAdminStatsModal() {
         document.getElementById('adminStatsModal')?.classList.add('hidden');
+        hideAdminIpPopover();
         if (adminStatsTimerId) {
           clearInterval(adminStatsTimerId);
           adminStatsTimerId = null;
@@ -30764,52 +30900,45 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
   </div>
 
   <!-- Live User Stats Modal (unlocked only after valid password) -->
-  <div id="adminStatsModal" class="modal-overlay hidden fixed inset-0 z-[95] flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-    <div class="modal-panel w-full max-w-3xl max-h-[85vh] flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            Thống kê người dùng theo thời gian thực
+  <div id="adminStatsModal" class="modal-overlay hidden fixed inset-0 z-[95] flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-4">
+    <div class="modal-panel w-full max-w-2xl max-h-[90dvh] flex flex-col rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-[#0B1225] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-slate-100 dark:border-slate-800/90 bg-slate-50/70 dark:bg-slate-900/60">
+        <div class="min-w-0">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2 truncate">
+            <span class="w-2.5 h-2.5 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)]"></span>
+            Thống kê thời gian thực
           </h2>
-          <p id="adminStatsUpdatedAt" class="text-[11px] text-slate-500 mt-0.5"></p>
+          <p id="adminStatsUpdatedAt" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate"></p>
         </div>
-        <button type="button" id="closeAdminStatsBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Đóng</button>
+        <button type="button" id="closeAdminStatsBtn" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">Đóng</button>
       </div>
-      <div class="p-5 overflow-y-auto space-y-4">
-        <div id="adminStatsSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center"></div>
+      <div class="p-3.5 sm:p-5 overflow-y-auto space-y-4" style="-webkit-overflow-scrolling: touch;">
+        <div id="adminStatsSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center"></div>
         <div class="space-y-2">
-          <div class="text-xs font-bold uppercase tracking-wide text-slate-500">Người dùng đã đăng ký</div>
-          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-            <table class="w-full text-xs sm:text-sm text-left">
-              <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Người dùng đã đăng ký</div>
+            <span id="adminUserCountBadge" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100/90 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 font-bold">
                 <tr>
-                  <th class="px-3 py-2.5">Tên đăng ký</th>
-                  <th class="px-3 py-2.5 text-center">Lượt truy cập</th>
-                  <th class="px-3 py-2.5 text-center">Lượt làm bài thi</th>
-                  <th class="px-3 py-2.5 text-right">Hoạt động gần nhất</th>
+                  <th class="px-3 py-2">Tên đăng ký</th>
+                  <th class="px-2 py-2 text-center whitespace-nowrap">Truy cập</th>
+                  <th class="px-2 py-2 text-center whitespace-nowrap">Làm bài</th>
+                  <th class="px-3 py-2 text-right whitespace-nowrap">Gần nhất</th>
                 </tr>
               </thead>
-              <tbody id="adminStatsRows" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+              <tbody id="adminStatsRows" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
             </table>
           </div>
         </div>
-        <div class="space-y-2">
-          <div class="text-xs font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Hoạt động chưa đăng nhập (IP &amp; thiết bị)</div>
-          <div class="overflow-x-auto rounded-xl border border-amber-200/80 dark:border-amber-900/60">
-            <table class="w-full text-xs sm:text-sm text-left">
-              <thead class="bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-bold">
-                <tr>
-                  <th class="px-3 py-2.5">Địa chỉ IP</th>
-                  <th class="px-3 py-2.5">Thiết bị / Trình duyệt</th>
-                  <th class="px-3 py-2.5 text-center">Truy cập</th>
-                  <th class="px-3 py-2.5 text-center">Làm bài</th>
-                  <th class="px-3 py-2.5 text-right">Hoạt động gần nhất</th>
-                </tr>
-              </thead>
-              <tbody id="adminGuestStatsRows" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
-            </table>
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Hoạt động chưa đăng nhập</div>
+            <span id="adminGuestCountBadge" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">0 / 10 thiết bị</span>
           </div>
+          <div id="adminGuestStatsRows" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
         <div class="rounded-xl border border-indigo-200/80 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/30 p-3.5 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -34836,7 +34965,7 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
       pointer-events: none;
       z-index: 9999;
       filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
-      will-change: transform, left, top, opacity;
+      will-change: transform, opacity;
       font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
     }
     .room-emoji-btn {
@@ -35219,5 +35348,18 @@ Tạo đúng: ${spec.targetP1} câu part1, ${spec.targetP2} câu part2 (mỗi c�
       });
     })();
   </script>
+
+  <!-- Floating IP Popover (shown only when tapping the "IP" button) -->
+  <div id="adminIpPopover" class="hidden fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-950/45" role="dialog" aria-modal="true" aria-label="Địa chỉ IP thiết bị">
+    <div class="w-full max-w-xs rounded-2xl border border-amber-400/40 bg-white dark:bg-[#0E162B] shadow-2xl p-4 space-y-3 text-center">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Địa chỉ IP thiết bị</div>
+      <div id="adminIpPopoverDevice" class="text-xs text-slate-500 dark:text-slate-400 truncate"></div>
+      <div id="adminIpPopoverValue" class="px-3 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 font-mono text-sm font-extrabold text-amber-800 dark:text-amber-200 select-all break-all"></div>
+      <div class="flex items-center justify-center gap-2 pt-0.5">
+        <button type="button" id="adminIpCopyBtn" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition-colors">Sao chép</button>
+        <button type="button" id="adminIpCloseBtn" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Đóng</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
