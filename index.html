@@ -15445,6 +15445,8 @@
         const deviceLabel = (typeof detectClientDeviceInfo === 'function') ? detectClientDeviceInfo() : 'Thiết bị web';
         const ipVal = (typeof getCachedGuestIp === 'function') ? (getCachedGuestIp() || '') : '';
         const curSid = (typeof state !== 'undefined' && state.view !== 'home' && state.subjectId) ? String(state.subjectId) : null;
+        const curViewName = (typeof state !== 'undefined' && state.view) ? String(state.view) : 'home';
+        const curViewLabel = (typeof VIEW_LABELS_VI !== 'undefined' && VIEW_LABELS_VI[curViewName]) ? VIEW_LABELS_VI[curViewName] : curViewName;
         const enteredIso = (typeof _webSessionEnteredAt !== 'undefined' && _webSessionEnteredAt)
           ? _webSessionEnteredAt
           : new Date().toISOString();
@@ -15458,6 +15460,8 @@
           displayName: String((userRec && userRec.displayName) || ''),
           ip: String(ipVal || ''),
           subjectId: curSid,
+          view: curViewName,
+          viewLabel: curViewLabel,
           isOnline: true,
           onlineAt: Date.now(),
           sessionEnteredAt: enteredIso,
@@ -16757,6 +16761,42 @@
       const _webSessionEnteredAt = new Date().toISOString();
       let _lastActivityBroadcastAt = 0;
       let _activityTrackerBound = false;
+      let _lastBroadcastViewSig = '';
+
+      const VIEW_LABELS_VI = {
+        'home': 'Trang chủ',
+        'subject': 'Trang môn học',
+        'materials': 'Tài liệu ôn tập',
+        'quiz-hub': 'Trung tâm luyện đề',
+        'practice-select': 'Chọn đề luyện tập',
+        'timed-select': 'Chọn đề thi tính giờ',
+        'section-select': 'Chọn đề theo phần',
+        'section-choose': 'Chọn phần làm bài',
+        'practice': 'Đang luyện tập',
+        'timed-setup': 'Thiết lập thi tính giờ',
+        'timed-exam': 'Đang làm bài thi tính giờ',
+        'timed-result': 'Xem kết quả thi',
+        'shuffle-setup': 'Tạo đề trộn',
+        'so-setup': 'Tạo đề Sở',
+        'hoa-spec': 'Chuyên đề Hóa',
+        'battle-hub': 'Khu thi đấu',
+        'battle-bot-setup': 'Đấu với Bot',
+        'battle-pvp-lobby': 'Phòng chờ PvP',
+        'battle-match': 'Đang đấu PvP',
+        'battle-result': 'Kết quả thi đấu',
+        'room-lobby': 'Phòng học nhóm',
+        'room-exam': 'Thi phòng học nhóm'
+      };
+
+      function getCurrentSectionMeta() {
+        const curView = (typeof state !== 'undefined' && state.view) ? String(state.view) : 'home';
+        const curSub = (typeof state !== 'undefined' && state.subjectId) ? String(state.subjectId) : '';
+        const viewLabel = VIEW_LABELS_VI[curView] || curView;
+        const docEl = document.documentElement;
+        const maxScroll = Math.max(1, (docEl.scrollHeight || 1) - (window.innerHeight || 0));
+        const scrollPct = Math.min(100, Math.max(0, ((window.scrollY || 0) / maxScroll) * 100));
+        return { view: curView, viewLabel, subjectId: curSub, scrollPct };
+      }
 
       function broadcastDeviceActivity(extra = {}, force = false) {
         if (_isMirrorPreviewMode) return;
@@ -16765,19 +16805,13 @@
         _lastActivityBroadcastAt = now;
         try {
           if (typeof _sbLobbyChannel === 'undefined' || !_sbLobbyChannel) return;
-          const docEl = document.documentElement;
-          const maxScroll = Math.max(1, (docEl.scrollHeight || 1) - (window.innerHeight || 0));
-          const scrollPct = Math.min(100, Math.max(0, ((window.scrollY || 0) / maxScroll) * 100));
-          const curView = (typeof state !== 'undefined' && state.view) ? String(state.view) : 'home';
-          const curSub = (typeof state !== 'undefined' && state.subjectId) ? String(state.subjectId) : '';
+          const meta = getCurrentSectionMeta();
           Promise.resolve(_sbLobbyChannel.send({
             type: 'broadcast',
             event: 'device_activity',
             payload: {
               deviceId: (typeof getStableDeviceId === 'function') ? getStableDeviceId() : '',
-              view: curView,
-              subjectId: curSub,
-              scrollPct,
+              ...meta,
               ts: now,
               ...extra
             }
@@ -16789,15 +16823,35 @@
         if (_activityTrackerBound) return;
         _activityTrackerBound = true;
         if (_isMirrorPreviewMode) {
-          // Chế độ xem trước chỉ đọc bên trong monitor.html
+          // Chế độ xem trước chỉ đọc bên trong monitor.html: đồng bộ cả phần trang + môn + cuộn
           window.addEventListener('message', (ev) => {
             const d = ev && ev.data;
             if (!d || d.type !== 'mirror_sync' || !d.payload) return;
             const p = d.payload;
+            try {
+              if (typeof state !== 'undefined' && typeof render === 'function' && p.view) {
+                const nextView = String(p.view);
+                const nextSub = p.subjectId ? String(p.subjectId) : null;
+                const safeMirrorViews = new Set([
+                  'home', 'subject', 'materials', 'quiz-hub', 'practice-select',
+                  'timed-select', 'section-select', 'section-choose', 'timed-setup',
+                  'shuffle-setup', 'so-setup', 'hoa-spec', 'battle-hub',
+                  'battle-bot-setup', 'battle-pvp-lobby', 'room-lobby'
+                ]);
+                if (safeMirrorViews.has(nextView) && (state.view !== nextView || (state.subjectId || null) !== nextSub)) {
+                  state.view = nextView;
+                  state.subjectId = nextSub;
+                  window.__skipViewEnter = true;
+                  render();
+                }
+              }
+            } catch (_) {}
             if (typeof p.scrollPct === 'number') {
-              const docEl = document.documentElement;
-              const maxScroll = Math.max(0, (docEl.scrollHeight || 0) - (window.innerHeight || 0));
-              window.scrollTo({ top: Math.round((p.scrollPct / 100) * maxScroll), behavior: 'auto' });
+              setTimeout(() => {
+                const docEl = document.documentElement;
+                const maxScroll = Math.max(0, (docEl.scrollHeight || 0) - (window.innerHeight || 0));
+                window.scrollTo({ top: Math.round((p.scrollPct / 100) * maxScroll), behavior: 'auto' });
+              }, 30);
             }
           });
           return;
@@ -20772,6 +20826,14 @@ Bài:${draft.slice(0, 700)}`;
 
 
         syncCurrentSubjectPresence();
+        if (!_isMirrorPreviewMode) {
+          const _curMeta = getCurrentSectionMeta();
+          const _vSig = `${_curMeta.view}|${_curMeta.subjectId}`;
+          if (_vSig !== _lastBroadcastViewSig) {
+            _lastBroadcastViewSig = _vSig;
+            broadcastDeviceActivity({ kind: 'view', ..._curMeta }, true);
+          }
+        }
         let html = '';
         switch (state.view) {
           case 'home': html = renderHomeView(); break;

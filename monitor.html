@@ -190,6 +190,17 @@
     let currentMode = 'desktop';
     let userPickedMode = false;
     let durationTimer = null;
+    let lastKnownSyncPayload = null;
+
+    function syncMirrorIframe(payload) {
+      if (!payload) return;
+      lastKnownSyncPayload = { ...(lastKnownSyncPayload || {}), ...payload };
+      try {
+        if (mirrorIframe.contentWindow) {
+          mirrorIframe.contentWindow.postMessage({ type: 'mirror_sync', payload: lastKnownSyncPayload }, '*');
+        }
+      } catch (_) {}
+    }
 
     const connStatusEl = document.getElementById('connStatus');
     const deviceSelectEl = document.getElementById('deviceSelect');
@@ -337,6 +348,10 @@
       targetNameLabel.textContent = `${who} • ${dev}`;
       metaEnteredEl.textContent = fmtClock(d.sessionEnteredAt);
       metaSubjectEl.textContent = d.subjectId || 'Trang chủ';
+      if (d.viewLabel || d.view) {
+        targetViewLabel.textContent = `Phần: ${d.viewLabel || d.view}`;
+        syncMirrorIframe({ view: d.view || 'home', subjectId: d.subjectId || '' });
+      }
       const enteredMs = d.sessionEnteredAt ? new Date(d.sessionEnteredAt).getTime() : 0;
       targetDurationEl.textContent = enteredMs ? fmtDuration(Date.now() - enteredMs) : '—';
     }
@@ -392,7 +407,8 @@
       if (targetDeviceId && msg.deviceId !== targetDeviceId) return;
       if (!targetDeviceId) targetDeviceId = msg.deviceId;
 
-      if (msg.view) targetViewLabel.textContent = `Trang: ${msg.view}`;
+      const displayView = msg.viewLabel || msg.view;
+      if (displayView) targetViewLabel.textContent = `Phần: ${displayView}`;
       if (msg.subjectId !== undefined) metaSubjectEl.textContent = msg.subjectId || 'Trang chủ';
       if (typeof msg.scrollPct === 'number') {
         targetScrollLabel.textContent = `Cuộn: ${Math.round(msg.scrollPct)}%`;
@@ -408,16 +424,12 @@
         if (msg.kind === 'click') spawnRipple(px, py);
       }
 
-      try {
-        if (mirrorIframe.contentWindow) {
-          mirrorIframe.contentWindow.postMessage({ type: 'mirror_sync', payload: msg }, '*');
-        }
-      } catch (_) {}
+      syncMirrorIframe(msg);
 
       if (msg.kind === 'click') {
-        pushLog('click', `Nhấn: ${msg.label || 'phần tử'}`, `Vị trí ${Math.round(msg.xPct || 0)}%, ${Math.round(msg.yPct || 0)}%`);
+        pushLog('click', `Nhấn: ${msg.label || 'phần tử'}`, `Tại: ${displayView || '—'} (${Math.round(msg.xPct || 0)}%, ${Math.round(msg.yPct || 0)}%)`);
       } else if (msg.kind === 'view') {
-        pushLog('view', `Mở mục: ${msg.view || '—'}`, msg.subjectId ? `Môn: ${msg.subjectId}` : 'Trang chủ');
+        pushLog('view', `Đang xem: ${displayView || '—'}`, msg.subjectId ? `Môn: ${msg.subjectId}` : 'Trang chủ');
       } else if (msg.kind === 'visibility') {
         pushLog('presence', msg.hidden ? 'Người dùng chuyển sang tab khác' : 'Người dùng quay lại tab web', '');
       }
@@ -476,6 +488,11 @@
       durationTimer = setInterval(updateTargetHeader, 1000);
     }
 
+    mirrorIframe.addEventListener('load', () => {
+      if (lastKnownSyncPayload) {
+        setTimeout(() => syncMirrorIframe(lastKnownSyncPayload), 150);
+      }
+    });
     setPreviewMode('desktop', false);
     startMonitor();
   </script>
