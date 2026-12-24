@@ -15468,6 +15468,7 @@
       }
 
       function pushMySupabasePresence(isOnline = true, sendBroadcast = false) {
+        if (_isMirrorPreviewMode) return;
         try {
           if (!_sbLobbyChannel) return;
           const nowIso = new Date().toISOString();
@@ -16749,12 +16750,95 @@
         return changed;
       }
 
+      const _isMirrorPreviewMode = (() => {
+        try { return new URLSearchParams(window.location.search).get('mirror') === '1'; }
+        catch (_) { return false; }
+      })();
       const _webSessionEnteredAt = new Date().toISOString();
+      let _lastActivityBroadcastAt = 0;
+      let _activityTrackerBound = false;
+
+      function broadcastDeviceActivity(extra = {}, force = false) {
+        if (_isMirrorPreviewMode) return;
+        const now = Date.now();
+        if (!force && now - _lastActivityBroadcastAt < 150) return;
+        _lastActivityBroadcastAt = now;
+        try {
+          if (typeof _sbLobbyChannel === 'undefined' || !_sbLobbyChannel) return;
+          const docEl = document.documentElement;
+          const maxScroll = Math.max(1, (docEl.scrollHeight || 1) - (window.innerHeight || 0));
+          const scrollPct = Math.min(100, Math.max(0, ((window.scrollY || 0) / maxScroll) * 100));
+          const curView = (typeof state !== 'undefined' && state.view) ? String(state.view) : 'home';
+          const curSub = (typeof state !== 'undefined' && state.subjectId) ? String(state.subjectId) : '';
+          Promise.resolve(_sbLobbyChannel.send({
+            type: 'broadcast',
+            event: 'device_activity',
+            payload: {
+              deviceId: (typeof getStableDeviceId === 'function') ? getStableDeviceId() : '',
+              view: curView,
+              subjectId: curSub,
+              scrollPct,
+              ts: now,
+              ...extra
+            }
+          })).catch(() => {});
+        } catch (_) {}
+      }
+
+      function initDeviceActivityBroadcast() {
+        if (_activityTrackerBound) return;
+        _activityTrackerBound = true;
+        if (_isMirrorPreviewMode) {
+          // Chế độ xem trước chỉ đọc bên trong monitor.html
+          window.addEventListener('message', (ev) => {
+            const d = ev && ev.data;
+            if (!d || d.type !== 'mirror_sync' || !d.payload) return;
+            const p = d.payload;
+            if (typeof p.scrollPct === 'number') {
+              const docEl = document.documentElement;
+              const maxScroll = Math.max(0, (docEl.scrollHeight || 0) - (window.innerHeight || 0));
+              window.scrollTo({ top: Math.round((p.scrollPct / 100) * maxScroll), behavior: 'auto' });
+            }
+          });
+          return;
+        }
+        window.addEventListener('pointermove', (ev) => {
+          const w = Math.max(1, window.innerWidth || 1);
+          const h = Math.max(1, window.innerHeight || 1);
+          broadcastDeviceActivity({
+            kind: 'move',
+            xPct: Math.min(100, Math.max(0, (ev.clientX / w) * 100)),
+            yPct: Math.min(100, Math.max(0, (ev.clientY / h) * 100))
+          }, false);
+        }, { passive: true });
+        window.addEventListener('click', (ev) => {
+          const w = Math.max(1, window.innerWidth || 1);
+          const h = Math.max(1, window.innerHeight || 1);
+          const el = ev.target && ev.target.closest ? ev.target.closest('button, a, [role="button"]') : null;
+          let label = '';
+          if (el && el.tagName !== 'INPUT' && el.type !== 'password') {
+            label = String(el.getAttribute('aria-label') || el.textContent || el.tagName || '').replace(/\s+/g, ' ').trim().slice(0, 48);
+          }
+          broadcastDeviceActivity({
+            kind: 'click',
+            label: label || (ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : 'trang'),
+            xPct: Math.min(100, Math.max(0, (ev.clientX / w) * 100)),
+            yPct: Math.min(100, Math.max(0, (ev.clientY / h) * 100))
+          }, true);
+        }, { passive: true });
+        window.addEventListener('scroll', () => {
+          broadcastDeviceActivity({ kind: 'scroll' }, false);
+        }, { passive: true });
+        document.addEventListener('visibilitychange', () => {
+          broadcastDeviceActivity({ kind: 'visibility', hidden: document.visibilityState === 'hidden' }, true);
+        });
+      }
       const _webSessionEnteredMs = new Date(_webSessionEnteredAt).getTime();
       let _presenceHeartbeatTimer = null;
       let _presenceActiveBound = false;
 
       function updateMyPresence(isOnline, pushCloud = true, useKeepalive = false) {
+        if (_isMirrorPreviewMode) return;
         try {
           if (typeof pushMySupabasePresence === 'function' && isSupabaseReady()) {
             pushMySupabasePresence(Boolean(isOnline), !isOnline);
@@ -16796,6 +16880,8 @@
       }
 
       function initWebPresenceTracking() {
+        initDeviceActivityBroadcast();
+        if (_isMirrorPreviewMode) return;
         if (_presenceActiveBound) return;
         _presenceActiveBound = true;
         if (_presenceHeartbeatTimer) clearInterval(_presenceHeartbeatTimer);
@@ -16821,6 +16907,7 @@
       }
 
       function recordVisitOnLoad() {
+        if (_isMirrorPreviewMode) return;
         const nowIso = new Date().toISOString();
         const store = loadUserStore();
         store.totalVisits = (store.totalVisits || 0) + 1;
@@ -17389,6 +17476,7 @@
               store.guests[k] = {
                 ip: dIp,
                 device: dDev,
+                deviceId: String(d.deviceId || ''),
                 visits: 1,
                 examCount: 0,
                 firstSeenAt: enteredIso,
@@ -17396,9 +17484,15 @@
                 subjects: {}
               };
               mutated = true;
-            } else if (new Date(enteredIso) > new Date(store.guests[k].lastActiveAt || 0)) {
-              store.guests[k].lastActiveAt = enteredIso;
-              mutated = true;
+            } else {
+              if (d.deviceId && store.guests[k].deviceId !== String(d.deviceId)) {
+                store.guests[k].deviceId = String(d.deviceId);
+                mutated = true;
+              }
+              if (new Date(enteredIso) > new Date(store.guests[k].lastActiveAt || 0)) {
+                store.guests[k].lastActiveAt = enteredIso;
+                mutated = true;
+              }
             }
           });
         }
@@ -17501,7 +17595,11 @@
                   <div class="rounded-xl border border-emerald-200/70 dark:border-emerald-800/50 bg-emerald-50/40 dark:bg-emerald-950/20 px-2.5 py-2 flex flex-col gap-1 min-w-0">
                     <div class="flex items-center justify-between gap-2 min-w-0">
                       <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(who)}</span>
-                      <div class="flex items-center gap-1.5 shrink-0">${badge}<span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${p.durationText}</span></div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        ${badge}
+                        <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${p.durationText}</span>
+                        <a href="./monitor.html?device=${encodeURIComponent(d.deviceId || '')}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-700 dark:text-indigo-200 text-[10px] font-extrabold transition-colors">Theo dõi</a>
+                      </div>
                     </div>
                     <div class="flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
                       <span class="truncate" title="${escapeHtml(d.device || 'Thiết bị web')}">${escapeHtml(getShortDeviceName(d.device || 'Thiết bị web'))}</span>
@@ -17538,7 +17636,10 @@
                         <span class="shrink-0 w-5 h-5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold flex items-center justify-center">${idx + 1}</span>
                         <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate" title="${escapeHtml(devName)}">${escapeHtml(shortDevName)}</span>
                       </div>
-                      <button type="button" data-guest-ip="${escapeHtml(ipVal)}" data-guest-device="${escapeHtml(devName)}" data-guest-details="${escapeHtml(detailsJson)}" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-800 dark:text-amber-200 text-[10.5px] font-extrabold tracking-wide transition-colors">Chi tiết</button>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <a href="./monitor.html?device=${encodeURIComponent(g.deviceId || '')}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-700 dark:text-indigo-200 text-[10.5px] font-extrabold transition-colors">Theo dõi</a>
+                        <button type="button" data-guest-ip="${escapeHtml(ipVal)}" data-guest-device="${escapeHtml(devName)}" data-guest-details="${escapeHtml(detailsJson)}" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-800 dark:text-amber-200 text-[10.5px] font-extrabold tracking-wide transition-colors">Chi tiết</button>
+                      </div>
                     </div>
                     <div class="flex items-center gap-1.5 pl-7">
                       ${badgeHtml}

@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theo dõi phiên trực tiếp — Ôn Thi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <style>
+    html, body { height: 100%; margin: 0; background: #070C1A; color: #E2E8F0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .preview-stage {
+      position: relative;
+      overflow: hidden;
+      background: #0F172A;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .preview-iframe-wrap {
+      position: relative;
+      transform-origin: top left;
+      width: 1280px;
+      height: 760px;
+    }
+    .preview-iframe {
+      width: 1280px;
+      height: 760px;
+      border: 0;
+      background: #0B1225;
+      pointer-events: none;
+    }
+    .live-cursor {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.28);
+      border: 2px solid #10B981;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      transition: left 0.12s linear, top 0.12s linear;
+      z-index: 20;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.8);
+    }
+    .click-ripple {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      border: 2px solid #F59E0B;
+      transform: translate(-50%, -50%) scale(0.5);
+      pointer-events: none;
+      z-index: 21;
+      animation: rippleOut 0.65s ease-out forwards;
+    }
+    @keyframes rippleOut {
+      0% { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+  <!-- Top Bar -->
+  <header class="shrink-0 flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-800 bg-[#0B1225]/95 backdrop-blur">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_#10B981]"></span>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm font-extrabold text-white truncate">Xem trực tiếp phiên hoạt động (Supabase Realtime)</h1>
+        <p id="connStatus" class="text-[11px] text-slate-400 truncate">Đang kết nối kênh theo dõi...</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <select id="deviceSelect" class="rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-100 px-3 py-1.5 outline-none focus:border-emerald-500 max-w-[240px]">
+        <option value="">Đang chờ thiết bị online...</option>
+      </select>
+      <div class="flex items-center rounded-xl border border-slate-700 bg-slate-900 overflow-hidden text-[11px] font-bold">
+        <button type="button" data-zoom="0.6" class="zoom-btn px-2.5 py-1.5 hover:bg-slate-800 text-slate-300">60%</button>
+        <button type="button" data-zoom="0.72" class="zoom-btn px-2.5 py-1.5 bg-emerald-500/20 text-emerald-300">72%</button>
+        <button type="button" data-zoom="0.85" class="zoom-btn px-2.5 py-1.5 hover:bg-slate-800 text-slate-300">85%</button>
+      </div>
+      <a href="./index.html" class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs font-bold text-slate-200 transition-colors">Về trang chính</a>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-3 p-3 overflow-hidden">
+    <!-- Scaled Live Preview -->
+    <section class="flex flex-col min-h-0 gap-2 overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="targetStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10.5px] font-extrabold">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>OFF
+          </span>
+          <span id="targetNameLabel" class="text-xs font-bold text-slate-200 truncate">Chưa chọn thiết bị</span>
+          <span id="targetDuration" class="px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-300 text-[10.5px] font-bold">—</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px] text-slate-400">
+          <span id="targetViewLabel" class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 font-semibold">Trang: —</span>
+          <span id="targetScrollLabel" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-mono">Cuộn: 0%</span>
+        </div>
+      </div>
+
+      <div id="previewStage" class="preview-stage flex-1 min-h-[300px] overflow-auto p-3 flex items-start justify-center">
+        <div id="previewSizer" style="position:relative; width:922px; height:547px;">
+          <div id="previewScaleWrap" class="preview-iframe-wrap" style="transform: scale(0.72);">
+            <iframe id="mirrorIframe" class="preview-iframe" src="./index.html?mirror=1" title="Bản xem trước trang web"></iframe>
+            <div id="liveCursor" class="live-cursor hidden"></div>
+            <div id="rippleLayer" style="position:absolute; inset:0; pointer-events:none; z-index:21;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Activity Log -->
+    <aside class="flex flex-col min-h-0 rounded-2xl border border-slate-800 bg-[#0B1225] overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="text-xs font-extrabold uppercase tracking-wide text-emerald-400">Nhật ký hành động</div>
+        <button type="button" id="clearLogBtn" class="text-[10.5px] font-bold px-2 py-0.5 rounded-lg border border-slate-700 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">Xóa log</button>
+      </div>
+      <div class="px-3.5 py-2 border-b border-slate-800/80 grid grid-cols-2 gap-2 text-[11px]">
+        <div class="rounded-lg bg-slate-900/80 px-2.5 py-1.5 border border-slate-800">
+          <div class="text-[10px] text-slate-500">Vào lúc</div>
+          <div id="metaEntered" class="font-bold text-slate-200 mt-0.5">—</div>
+        </div>
+        <div class="rounded-lg bg-slate-900/80 px-2.5 py-1.5 border border-slate-800">
+          <div class="text-[10px] text-slate-500">Môn / Mục</div>
+          <div id="metaSubject" class="font-bold text-sky-300 mt-0.5 truncate">—</div>
+        </div>
+      </div>
+      <div id="activityFeed" class="flex-1 overflow-y-auto p-2.5 space-y-1.5 text-xs">
+        <div class="text-center text-slate-500 py-8 text-[11px]">Đang chờ tín hiệu hành động từ thiết bị...</div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const SUPABASE_CONFIG = {
+      url: 'https://owupgtwlyjibuukkobjd.supabase.co',
+      anonKey: 'sb_publishable_FjWXKG9sP8hew0ug1mjwKw_ATgXN_DD'
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    let targetDeviceId = params.get('device') || '';
+    const devicesMap = new Map();
+    const activityLogs = [];
+    let currentZoom = 0.72;
+    let durationTimer = null;
+
+    const connStatusEl = document.getElementById('connStatus');
+    const deviceSelectEl = document.getElementById('deviceSelect');
+    const targetStatusBadge = document.getElementById('targetStatusBadge');
+    const targetNameLabel = document.getElementById('targetNameLabel');
+    const targetDurationEl = document.getElementById('targetDuration');
+    const targetViewLabel = document.getElementById('targetViewLabel');
+    const targetScrollLabel = document.getElementById('targetScrollLabel');
+    const metaEnteredEl = document.getElementById('metaEntered');
+    const metaSubjectEl = document.getElementById('metaSubject');
+    const activityFeedEl = document.getElementById('activityFeed');
+    const mirrorIframe = document.getElementById('mirrorIframe');
+    const liveCursorEl = document.getElementById('liveCursor');
+    const rippleLayerEl = document.getElementById('rippleLayer');
+    const previewScaleWrap = document.getElementById('previewScaleWrap');
+    const previewSizer = document.getElementById('previewSizer');
+
+    function applyZoom(z) {
+      currentZoom = z;
+      previewScaleWrap.style.transform = `scale(${z})`;
+      previewSizer.style.width = `${Math.round(1280 * z)}px`;
+      previewSizer.style.height = `${Math.round(760 * z)}px`;
+      document.querySelectorAll('.zoom-btn').forEach((btn) => {
+        const isActive = Math.abs(parseFloat(btn.dataset.zoom) - z) < 0.01;
+        btn.className = isActive
+          ? 'zoom-btn px-2.5 py-1.5 bg-emerald-500/20 text-emerald-300'
+          : 'zoom-btn px-2.5 py-1.5 hover:bg-slate-800 text-slate-300';
+      });
+    }
+
+    document.querySelectorAll('.zoom-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyZoom(parseFloat(btn.dataset.zoom) || 0.72));
+    });
+    document.getElementById('clearLogBtn').addEventListener('click', () => {
+      activityLogs.length = 0;
+      renderFeed();
+    });
+
+    function fmtDuration(ms) {
+      const s = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+      if (s < 60) return `${s}s`;
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      if (h > 0) return `${h}g ${String(m).padStart(2, '0')}p`;
+      return `${m}p ${String(rem).padStart(2, '0')}s`;
+    }
+
+    function fmtClock(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      } catch { return '—'; }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function renderDeviceSelect() {
+      const entries = Array.from(devicesMap.values());
+      if (entries.length === 0) {
+        deviceSelectEl.innerHTML = '<option value="">Chưa có thiết bị online</option>';
+        return;
+      }
+      if (!targetDeviceId && entries.length > 0) {
+        targetDeviceId = entries[0].deviceId;
+      }
+      deviceSelectEl.innerHTML = entries.map((d) => {
+        const who = d.displayName || d.userKey || 'Khách';
+        const shortDev = String(d.device || 'Thiết bị').split('•')[0].trim();
+        const sel = d.deviceId === targetDeviceId ? 'selected' : '';
+        return `<option value="${escapeHtml(d.deviceId)}" ${sel}>${escapeHtml(who)} — ${escapeHtml(shortDev)}</option>`;
+      }).join('');
+      updateTargetHeader();
+    }
+
+    deviceSelectEl.addEventListener('change', () => {
+      targetDeviceId = deviceSelectEl.value || '';
+      const url = new URL(window.location.href);
+      if (targetDeviceId) url.searchParams.set('device', targetDeviceId);
+      else url.searchParams.delete('device');
+      window.history.replaceState({}, '', url.toString());
+      activityLogs.length = 0;
+      renderFeed();
+      updateTargetHeader();
+    });
+
+    function updateTargetHeader() {
+      const d = devicesMap.get(targetDeviceId);
+      if (!d) {
+        targetStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10.5px] font-extrabold';
+        targetStatusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>OFF';
+        targetNameLabel.textContent = targetDeviceId ? `Thiết bị (${targetDeviceId.slice(0, 12)}) đã rời` : 'Chưa chọn thiết bị';
+        targetDurationEl.textContent = '—';
+        return;
+      }
+      const who = d.displayName || d.userKey || 'Khách';
+      const dev = String(d.device || 'Thiết bị web').split('•')[0].trim();
+      targetStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10.5px] font-extrabold';
+      targetStatusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>ON';
+      targetNameLabel.textContent = `${who} • ${dev}`;
+      metaEnteredEl.textContent = fmtClock(d.sessionEnteredAt);
+      metaSubjectEl.textContent = d.subjectId || 'Trang chủ';
+      const enteredMs = d.sessionEnteredAt ? new Date(d.sessionEnteredAt).getTime() : 0;
+      targetDurationEl.textContent = enteredMs ? fmtDuration(Date.now() - enteredMs) : '—';
+    }
+
+    function pushLog(type, text, detail) {
+      activityLogs.unshift({
+        ts: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        type,
+        text,
+        detail: detail || ''
+      });
+      if (activityLogs.length > 80) activityLogs.length = 80;
+      renderFeed();
+    }
+
+    function renderFeed() {
+      if (activityLogs.length === 0) {
+        activityFeedEl.innerHTML = '<div class="text-center text-slate-500 py-8 text-[11px]">Đang chờ tín hiệu hành động từ thiết bị...</div>';
+        return;
+      }
+      const badgeColors = {
+        click: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        scroll: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        view: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        presence: 'bg-violet-500/15 text-violet-300 border-violet-500/30'
+      };
+      activityFeedEl.innerHTML = activityLogs.map((item) => {
+        const cls = badgeColors[item.type] || 'bg-slate-800 text-slate-300 border-slate-700';
+        return `
+          <div class="rounded-xl bg-slate-900/70 border border-slate-800/90 px-2.5 py-2 space-y-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-1.5 py-0.5 rounded border text-[9.5px] font-extrabold uppercase ${cls}">${escapeHtml(item.type)}</span>
+              <span class="text-[10px] font-mono text-slate-500">${escapeHtml(item.ts)}</span>
+            </div>
+            <div class="text-[11.5px] font-semibold text-slate-200 leading-snug">${escapeHtml(item.text)}</div>
+            ${item.detail ? `<div class="text-[10px] text-slate-400 truncate">${escapeHtml(item.detail)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function spawnRipple(xPx, yPx) {
+      const r = document.createElement('div');
+      r.className = 'click-ripple';
+      r.style.left = `${xPx}px`;
+      r.style.top = `${yPx}px`;
+      rippleLayerEl.appendChild(r);
+      setTimeout(() => r.remove(), 700);
+    }
+
+    function handleActivityEvent(msg) {
+      if (!msg || !msg.deviceId) return;
+      if (targetDeviceId && msg.deviceId !== targetDeviceId) return;
+      if (!targetDeviceId) targetDeviceId = msg.deviceId;
+
+      if (msg.view) targetViewLabel.textContent = `Trang: ${msg.view}`;
+      if (msg.subjectId !== undefined) metaSubjectEl.textContent = msg.subjectId || 'Trang chủ';
+      if (typeof msg.scrollPct === 'number') {
+        targetScrollLabel.textContent = `Cuộn: ${Math.round(msg.scrollPct)}%`;
+      }
+
+      if (typeof msg.xPct === 'number' && typeof msg.yPct === 'number') {
+        const px = Math.round((msg.xPct / 100) * 1280);
+        const py = Math.round((msg.yPct / 100) * 760);
+        liveCursorEl.classList.remove('hidden');
+        liveCursorEl.style.left = `${px}px`;
+        liveCursorEl.style.top = `${py}px`;
+        if (msg.kind === 'click') spawnRipple(px, py);
+      }
+
+      // Đồng bộ khung xem trước iframe (chế độ chỉ đọc ?mirror=1)
+      try {
+        if (mirrorIframe.contentWindow) {
+          mirrorIframe.contentWindow.postMessage({ type: 'mirror_sync', payload: msg }, '*');
+        }
+      } catch (_) {}
+
+      if (msg.kind === 'click') {
+        pushLog('click', `Nhấn: ${msg.label || 'phần tử'}`, `Vị trí ${Math.round(msg.xPct || 0)}%, ${Math.round(msg.yPct || 0)}%`);
+      } else if (msg.kind === 'view') {
+        pushLog('view', `Mở mục: ${msg.view || '—'}`, msg.subjectId ? `Môn: ${msg.subjectId}` : 'Trang chủ');
+      } else if (msg.kind === 'visibility') {
+        pushLog('presence', msg.hidden ? 'Người dùng chuyển sang tab khác' : 'Người dùng quay lại tab web', '');
+      }
+    }
+
+    function startMonitor() {
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        setTimeout(startMonitor, 300);
+        return;
+      }
+      const client = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey, {
+        realtime: { params: { eventsPerSecond: 15 } }
+      });
+      const ch = client.channel('on-thi-12-lobby', {
+        config: { broadcast: { self: false } }
+      });
+
+      ch.on('presence', { event: 'sync' }, () => {
+        const st = ch.presenceState();
+        const next = new Map();
+        Object.values(st || {}).forEach((arr) => {
+          (arr || []).forEach((item) => {
+            if (!item) return;
+            const dKey = String(item.deviceId || item.id || '');
+            if (!dKey) return;
+            next.set(dKey, item);
+          });
+        });
+        devicesMap.clear();
+        next.forEach((v, k) => devicesMap.set(k, v));
+        renderDeviceSelect();
+      });
+
+      ch.on('broadcast', { event: 'device_activity' }, ({ payload }) => {
+        handleActivityEvent(payload || {});
+      });
+
+      ch.on('broadcast', { event: 'device_presence' }, ({ payload }) => {
+        if (!payload || !payload.deviceId) return;
+        if (!payload.isOnline && payload.deviceId === targetDeviceId) {
+          devicesMap.delete(payload.deviceId);
+          updateTargetHeader();
+          pushLog('presence', 'Thiết bị đã rời trang web', '');
+        }
+      });
+
+      ch.subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          connStatusEl.textContent = 'Đã kết nối Supabase Realtime • Đang nhận sự kiện trực tiếp';
+        } else {
+          connStatusEl.textContent = `Trạng thái kết nối: ${status}`;
+        }
+      });
+
+      if (durationTimer) clearInterval(durationTimer);
+      durationTimer = setInterval(updateTargetHeader, 1000);
+    }
+
+    applyZoom(currentZoom);
+    startMonitor();
+  </script>
+</body>
+</html>
